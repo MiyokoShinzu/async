@@ -102,6 +102,13 @@ if (!$classCodeId || $classCodeId < 1) {
     }
 }
 
+/*
+ * Reading activity dropdowns are currently UI-only placeholders.
+ * No reading activity or progress data is fetched or saved here.
+ */
+$readingActivities = [];
+$readingLoadError = "";
+
 include "globals/head.php";
 ?>
 
@@ -116,7 +123,7 @@ include "globals/head.php";
                 <div>
                     <div class="page-eyebrow"><i class="bi bi-journal-check"></i> CLASS MANAGEMENT</div>
                     <h2>Class Gradebook</h2>
-                    <p>Enter student scores for activities, quizzes, and examinations.</p>
+                    <p>Manage student scores, map assigned reading activities, and review reading progress.</p>
                 </div>
                 <a href="class_code.php" class="btn-secondary-custom">
                     <i class="bi bi-arrow-left"></i> Back to Class Codes
@@ -146,6 +153,13 @@ include "globals/head.php";
                     </div>
                 </section>
 
+                <?php if ($readingLoadError): ?>
+                    <div class="page-alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span><?= e($readingLoadError) ?></span>
+                    </div>
+                <?php endif; ?>
+
                 <section class="gradebook-toolbar">
                     <div class="gradebook-title">
                         <div class="section-icon"><i class="bi bi-table"></i></div>
@@ -167,13 +181,18 @@ include "globals/head.php";
 
                 <section class="gradebook-card">
                     <div class="table-note">
-                        <span><i class="bi bi-info-circle"></i> Scroll horizontally to view all grading columns.</span>
-                        <span><i class="bi bi-pencil-square"></i> Blank score fields</span>
+                        <span><i class="bi bi-info-circle"></i> Scroll horizontally to view all grading columns. Select a sample reading label in an ACT header.</span>
+                        <span><i class="bi bi-arrows-move"></i> Drag a cell handle to fill values</span>
                     </div>
 
                     <div class="gradebook-scroll">
                         <table class="gradebook-table" id="gradebookTable">
                             <thead>
+                                <tr class="total-score-header">
+                                    <th class="activity-total-header" colspan="10">ACTIVITY TOTAL SCORE</th>
+                                    <th class="quiz-total-header" colspan="4">QUIZ TOTAL SCORE</th>
+                                    <th class="exam-total-header" colspan="2">EXAM TOTAL SCORE</th>
+                                </tr>
                                 <tr class="group-header">
                                     <th class="student-column student-header" rowspan="2">Student ID / Student Name</th>
                                     <th class="activity-group" colspan="10">Activities</th>
@@ -182,7 +201,15 @@ include "globals/head.php";
                                 </tr>
                                 <tr class="column-header">
                                     <?php for ($i = 1; $i <= 10; $i++): ?>
-                                        <th class="activity-column">ACT <?= $i ?></th>
+                                        <th class="activity-column activity-select-header">
+                                            <span>ACT <?= $i ?></span>
+                                            <select class="reading-activity-select" data-activity-column="<?= $i ?>" aria-label="Select reading activity for Activity <?= $i ?>">
+                                                <option value="">Select reading</option>
+                                                <?php for ($readingOption = 1; $readingOption <= 10; $readingOption++): ?>
+                                                    <option value="reading_<?= $readingOption ?>">Reading Activity <?= $readingOption ?></option>
+                                                <?php endfor; ?>
+                                            </select>
+                                        </th>
                                     <?php endfor; ?>
                                     <?php for ($i = 1; $i <= 4; $i++): ?>
                                         <th class="quiz-column">QUIZ <?= $i ?></th>
@@ -204,38 +231,49 @@ include "globals/head.php";
                                         </td>
 
                                         <?php for ($i = 1; $i <= 10; $i++): ?>
-                                            <td>
-                                                <input
-                                                    class="score-input activity-score"
-                                                    type="text"
-                                                    inputmode="decimal"
-                                                    autocomplete="off"
-                                                    aria-label="<?= e($student["student_id"]) ?> Activity <?= $i ?>"
-                                                    name="grades[<?= e($student["student_id"]) ?>][activity_<?= $i ?>]">
+                                            <td class="score-cell">
+                                                <div class="score-input-wrap">
+                                                    <input
+                                                        class="score-input activity-score"
+                                                        type="text"
+                                                        inputmode="text"
+                                                        autocomplete="off"
+                                                        data-student-id="<?= e($student["student_id"]) ?>"
+                                                        data-activity-column="<?= $i ?>""
+                                                        aria-label=" <?= e($student["student_id"]) ?> Activity <?= $i ?>"
+                                                        name="grades[<?= e($student["student_id"]) ?>][activity_<?= $i ?>]">
+                                                    <span class="fill-handle" title="Drag to fill the same value" aria-hidden="true"></span>
+                                                </div>
                                             </td>
                                         <?php endfor; ?>
 
                                         <?php for ($i = 1; $i <= 4; $i++): ?>
-                                            <td>
-                                                <input
-                                                    class="score-input quiz-score"
-                                                    type="text"
-                                                    inputmode="decimal"
-                                                    autocomplete="off"
-                                                    aria-label="<?= e($student["student_id"]) ?> Quiz <?= $i ?>"
-                                                    name="grades[<?= e($student["student_id"]) ?>][quiz_<?= $i ?>]">
+                                            <td class="score-cell">
+                                                <div class="score-input-wrap">
+                                                    <input
+                                                        class="score-input quiz-score"
+                                                        type="text"
+                                                        inputmode="text"
+                                                        autocomplete="off"
+                                                        aria-label="<?= e($student["student_id"]) ?> Quiz <?= $i ?>"
+                                                        name="grades[<?= e($student["student_id"]) ?>][quiz_<?= $i ?>]">
+                                                    <span class="fill-handle" title="Drag to fill the same value" aria-hidden="true"></span>
+                                                </div>
                                             </td>
                                         <?php endfor; ?>
 
                                         <?php for ($i = 1; $i <= 2; $i++): ?>
-                                            <td>
-                                                <input
-                                                    class="score-input exam-score"
-                                                    type="text"
-                                                    inputmode="decimal"
-                                                    autocomplete="off"
-                                                    aria-label="<?= e($student["student_id"]) ?> Exam <?= $i ?>"
-                                                    name="grades[<?= e($student["student_id"]) ?>][exam_<?= $i ?>]">
+                                            <td class="score-cell">
+                                                <div class="score-input-wrap">
+                                                    <input
+                                                        class="score-input exam-score"
+                                                        type="text"
+                                                        inputmode="text"
+                                                        autocomplete="off"
+                                                        aria-label="<?= e($student["student_id"]) ?> Exam <?= $i ?>"
+                                                        name="grades[<?= e($student["student_id"]) ?>][exam_<?= $i ?>]">
+                                                    <span class="fill-handle" title="Drag to fill the same value" aria-hidden="true"></span>
+                                                </div>
                                             </td>
                                         <?php endfor; ?>
                                     </tr>
@@ -267,7 +305,7 @@ include "globals/head.php";
                     <i class="bi bi-info-circle"></i>
                     <div>
                         <strong>Grade entry fields are ready</strong>
-                        <p>The fields are intentionally blank and use text inputs, so browser number-spinner arrows will not appear. The student list and class information are loaded from your existing tables. Grade saving is not connected yet because a grade-storage table has not been defined.</p>
+                        <p>Use the ACT dropdowns to label each activity column for now; they contain sample options and are not connected to reading-activity records. Total-score headers are placeholders for a later computation step. Score fields accept text, including values such as A for Absent. Drag the small handle at the lower-right corner of a score field to copy its value into a range of cells. No grade or reading-progress data is fetched or saved by this prototype.</p>
                     </div>
                 </div>
             <?php endif; ?>
@@ -278,7 +316,14 @@ include "globals/head.php";
 
     <style>
         .grades-page {
-            padding-bottom: 35px;
+            width: 100%;
+            max-width: none;
+            min-height: calc(100vh - 110px);
+            height: calc(100vh - 110px);
+            padding-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
         }
 
         .page-heading {
@@ -501,6 +546,10 @@ include "globals/head.php";
 
         .gradebook-card {
             overflow: hidden;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
         }
 
         .table-note {
@@ -522,9 +571,10 @@ include "globals/head.php";
 
         .gradebook-scroll {
             width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
             overflow: auto;
-            max-height: calc(100vh - 340px);
-            min-height: 250px;
+            max-height: none;
         }
 
         .gradebook-table {
@@ -550,8 +600,34 @@ include "globals/head.php";
             font-weight: 800;
         }
 
-        .group-header th {
+        .total-score-header th {
+            position: sticky;
             top: 0;
+            z-index: 5;
+            height: 30px;
+            padding: 6px 10px;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .55px;
+            background: #263b69;
+            border-bottom: 1px solid rgba(255, 255, 255, .18);
+        }
+
+        .total-score-header .activity-total-header {
+            background: #24458f;
+        }
+
+        .total-score-header .quiz-total-header {
+            background: #06677f;
+        }
+
+        .total-score-header .exam-total-header {
+            background: #55418b;
+        }
+
+        .group-header th {
+            top: 30px;
             height: 39px;
             padding: 9px 10px;
             color: #fff;
@@ -572,7 +648,7 @@ include "globals/head.php";
         }
 
         .column-header th {
-            top: 39px;
+            top: 69px;
             height: 36px;
             padding: 8px 9px;
             font-size: 10px;
@@ -591,8 +667,8 @@ include "globals/head.php";
         }
 
         .gradebook-table thead .student-header {
-            top: 0;
-            z-index: 6;
+            top: 30px;
+            z-index: 8;
             padding: 10px 14px;
             color: var(--text-color);
             background: var(--activity-progress-bg, #e9edf5);
@@ -661,6 +737,74 @@ include "globals/head.php";
             margin-top: 3px;
             color: var(--text-secondary);
             font-size: 10px;
+        }
+
+        .activity-select-header {
+            min-width: 150px;
+            vertical-align: middle;
+        }
+
+        .activity-select-header>span {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .reading-activity-select {
+            width: 138px;
+            max-width: 100%;
+            min-height: 27px;
+            padding: 3px 5px;
+            border: 1px solid rgba(255, 255, 255, .35);
+            border-radius: 5px;
+            background: #fff;
+            color: #24324a;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .score-cell {
+            position: relative;
+        }
+
+        .score-input-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fill-handle {
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            right: -1px;
+            bottom: -1px;
+            border: 1px solid #fff;
+            border-radius: 1px;
+            background: #3159b7;
+            cursor: crosshair;
+            opacity: 0;
+            z-index: 2;
+        }
+
+        .score-input-wrap:hover .fill-handle,
+        .score-input:focus+.fill-handle {
+            opacity: 1;
+        }
+
+        .score-input-wrap.is-fill-source .fill-handle {
+            opacity: 1;
+            background: #087e9b;
+            transform: scale(1.35);
+        }
+
+        .score-cell.fill-preview {
+            background: rgba(49, 89, 183, .12) !important;
+        }
+
+        .score-cell.fill-preview .score-input {
+            border-color: #3159b7;
+            background: #fff;
         }
 
         .score-input {
@@ -792,8 +936,18 @@ include "globals/head.php";
                 flex-direction: column;
             }
 
+            .grades-page {
+                height: auto;
+                min-height: calc(100vh - 100px);
+            }
+
+            .gradebook-card {
+                min-height: 420px;
+            }
+
             .gradebook-scroll {
-                max-height: calc(100vh - 300px);
+                min-height: 300px;
+                max-height: none;
             }
         }
 
@@ -813,8 +967,20 @@ include "globals/head.php";
                 padding: 0 !important;
             }
 
+            .grades-page {
+                height: auto;
+                min-height: 0;
+                display: block;
+            }
+
+            .gradebook-card {
+                display: block;
+                min-height: 0;
+            }
+
             .gradebook-scroll {
                 max-height: none;
+                min-height: 0;
                 overflow: visible;
             }
 
@@ -841,21 +1007,157 @@ include "globals/head.php";
             const noStudents = document.getElementById("noStudents");
             const visibleStudents = document.getElementById("visibleStudents");
 
-            if (!search || !table) return;
+            if (!table) return;
 
-            search.addEventListener("input", function() {
-                const query = this.value.trim().toLowerCase();
-                const rows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
-                let visible = 0;
+            if (search) {
+                search.addEventListener("input", function() {
+                    const query = this.value.trim().toLowerCase();
+                    const rows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
+                    let visible = 0;
 
-                rows.forEach(function(row) {
-                    const matches = row.dataset.search.includes(query);
-                    row.hidden = !matches;
-                    if (matches) visible++;
+                    rows.forEach(function(row) {
+                        const matches = row.dataset.search.includes(query);
+                        row.hidden = !matches;
+                        if (matches) visible++;
+                    });
+
+                    if (noStudents) noStudents.hidden = visible !== 0;
+                    if (visibleStudents) visibleStudents.textContent = visible;
                 });
+            }
 
-                if (noStudents) noStudents.hidden = visible !== 0;
-                if (visibleStudents) visibleStudents.textContent = visible;
+            // Dropdowns are UI-only labels in this prototype; no data is fetched.
+            table.querySelectorAll(".reading-activity-select").forEach(function(select) {
+                select.addEventListener("change", function() {
+                    this.title = this.options[this.selectedIndex]?.text || "";
+                });
+            });
+
+            // Spreadsheet-style drag fill: drag the small handle from a source cell
+            // to another cell or range to copy the source value into the selected range.
+            let fillState = null;
+
+            function clearFillPreview() {
+                table.querySelectorAll(".fill-preview").forEach(function(cell) {
+                    cell.classList.remove("fill-preview");
+                });
+                table.querySelectorAll(".is-fill-source").forEach(function(wrap) {
+                    wrap.classList.remove("is-fill-source");
+                });
+            }
+
+            function getInputCell(input) {
+                return input ? input.closest("td.score-cell") : null;
+            }
+
+            function getGridPosition(cell) {
+                const row = cell.closest("tr");
+                const bodyRows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
+                const rowIndex = bodyRows.indexOf(row);
+                const cells = Array.from(row.querySelectorAll("td.score-cell"));
+                const colIndex = cells.indexOf(cell);
+                return {
+                    rowIndex,
+                    colIndex,
+                    row,
+                    cells
+                };
+            }
+
+            function showFillPreview(sourceCell, targetCell) {
+                clearFillPreview();
+                if (!sourceCell || !targetCell) return;
+
+                const source = getGridPosition(sourceCell);
+                const target = getGridPosition(targetCell);
+                if (source.rowIndex < 0 || target.rowIndex < 0 || source.colIndex < 0 || target.colIndex < 0) return;
+
+                const minRow = Math.min(source.rowIndex, target.rowIndex);
+                const maxRow = Math.max(source.rowIndex, target.rowIndex);
+                const minCol = Math.min(source.colIndex, target.colIndex);
+                const maxCol = Math.max(source.colIndex, target.colIndex);
+                const rows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
+
+                for (let r = minRow; r <= maxRow; r++) {
+                    const rowCells = Array.from(rows[r].querySelectorAll("td.score-cell"));
+                    for (let c = minCol; c <= maxCol; c++) {
+                        if (rowCells[c]) rowCells[c].classList.add("fill-preview");
+                    }
+                }
+
+                const sourceWrap = sourceCell.querySelector(".score-input-wrap");
+                if (sourceWrap) sourceWrap.classList.add("is-fill-source");
+            }
+
+            table.addEventListener("pointerdown", function(event) {
+                const handle = event.target.closest(".fill-handle");
+                if (!handle) return;
+
+                const sourceInput = handle.parentElement.querySelector(".score-input");
+                const sourceCell = getInputCell(sourceInput);
+                if (!sourceInput || !sourceCell || sourceInput.value === "") return;
+
+                event.preventDefault();
+                fillState = {
+                    sourceInput: sourceInput,
+                    sourceCell: sourceCell,
+                    value: sourceInput.value
+                };
+
+                showFillPreview(sourceCell, sourceCell);
+            });
+
+            table.addEventListener("pointerover", function(event) {
+                if (!fillState) return;
+                const targetCell = event.target.closest("td.score-cell");
+                if (targetCell) showFillPreview(fillState.sourceCell, targetCell);
+            });
+
+            function finishFill(event) {
+                if (!fillState) return;
+
+                const target = document.elementFromPoint(event.clientX, event.clientY);
+                const targetCell = target ? target.closest("td.score-cell") : null;
+
+                if (targetCell) {
+                    const source = getGridPosition(fillState.sourceCell);
+                    const destination = getGridPosition(targetCell);
+                    if (source.rowIndex >= 0 && destination.rowIndex >= 0 &&
+                        source.colIndex >= 0 && destination.colIndex >= 0) {
+
+                        const minRow = Math.min(source.rowIndex, destination.rowIndex);
+                        const maxRow = Math.max(source.rowIndex, destination.rowIndex);
+                        const minCol = Math.min(source.colIndex, destination.colIndex);
+                        const maxCol = Math.max(source.colIndex, destination.colIndex);
+                        const rows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
+
+                        for (let r = minRow; r <= maxRow; r++) {
+                            const rowCells = Array.from(rows[r].querySelectorAll("td.score-cell"));
+                            for (let c = minCol; c <= maxCol; c++) {
+                                const input = rowCells[c]?.querySelector(".score-input");
+                                if (input && input !== fillState.sourceInput) {
+                                    input.value = fillState.value;
+                                    input.dataset.autoProgress = "false";
+                                    input.dispatchEvent(new Event("input", {
+                                        bubbles: true
+                                    }));
+                                    input.dispatchEvent(new Event("change", {
+                                        bubbles: true
+                                    }));
+                                }
+                            }
+                        }
+                    }
+                }
+
+                clearFillPreview();
+                fillState = null;
+            }
+
+            document.addEventListener("pointerup", finishFill);
+            document.addEventListener("pointercancel", function() {
+                clearFillPreview();
+                fillState = null;
             });
         });
     </script>
