@@ -239,8 +239,8 @@ include "globals/head.php";
                                                         inputmode="text"
                                                         autocomplete="off"
                                                         data-student-id="<?= e($student["student_id"]) ?>"
-                                                        data-activity-column="<?= $i ?>""
-                                                        aria-label=" <?= e($student["student_id"]) ?> Activity <?= $i ?>"
+                                                        data-activity-column="<?= $i ?>"
+                                                        aria-label="<?= e($student["student_id"]) ?> Activity <?= $i ?>"
                                                         name="grades[<?= e($student["student_id"]) ?>][activity_<?= $i ?>]">
                                                     <span class="fill-handle" title="Drag to fill the same value" aria-hidden="true"></span>
                                                 </div>
@@ -318,8 +318,9 @@ include "globals/head.php";
         .grades-page {
             width: 100%;
             max-width: none;
+            width: 100%;
             min-height: calc(100vh - 110px);
-            height: calc(100vh - 110px);
+            height: auto;
             padding-bottom: 12px;
             display: flex;
             flex-direction: column;
@@ -546,8 +547,8 @@ include "globals/head.php";
 
         .gradebook-card {
             overflow: hidden;
-            flex: 1 1 auto;
-            min-height: 0;
+            flex: 1 0 auto;
+            min-height: 420px;
             display: flex;
             flex-direction: column;
         }
@@ -570,14 +571,19 @@ include "globals/head.php";
         }
 
         .gradebook-scroll {
+            display: block;
             width: 100%;
             flex: 1 1 auto;
-            min-height: 0;
+            min-height: 320px;
             overflow: auto;
             max-height: none;
+            position: relative;
         }
 
         .gradebook-table {
+            display: table;
+            visibility: visible;
+            opacity: 1;
             width: max-content;
             min-width: 100%;
             border-collapse: separate;
@@ -943,11 +949,13 @@ include "globals/head.php";
 
             .gradebook-card {
                 min-height: 420px;
+                flex: 0 0 auto;
             }
 
             .gradebook-scroll {
-                min-height: 300px;
-                max-height: none;
+                min-height: 320px;
+                max-height: 60vh;
+                overflow: auto;
             }
         }
 
