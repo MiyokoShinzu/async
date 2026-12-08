@@ -638,6 +638,9 @@ include "globals/head.php";
                                             <td class="row-number"><?= $index + 1 ?></td>
                                             <td>
                                                 <div class="code-cell">
+                                                    <a class="grades-icon-btn" href="grades.php?class_code_id=<?= (int)$record["id"] ?>" title="Open class grades" aria-label="Open grades for <?= e($record["course_code"]) ?>">
+                                                        <i class="bi bi-clipboard-data"></i>
+                                                    </a>
                                                     <a class="students-icon-btn" href="class_code.php?students=<?= (int)$record["id"] ?>" title="View enrolled students and statuses" aria-label="View enrolled students for <?= e($record["course_code"]) ?>">
                                                         <i class="bi bi-people-fill"></i>
                                                     </a>
@@ -1271,6 +1274,7 @@ include "globals/head.php";
             margin-right: 6px
         }
 
+        .grades-icon-btn,
         .students-icon-btn {
             width: 32px;
             height: 32px;
@@ -1283,6 +1287,29 @@ include "globals/head.php";
             text-decoration: none;
             font-size: 14px;
             transition: transform .18s ease, filter .18s ease;
+        }
+
+        .grades-icon-btn {
+            flex: 0 0 32px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 9px;
+            color: #087f9b;
+            background: #e6f7fb;
+            text-decoration: none;
+            font-size: 14px;
+            transition: transform .18s ease, filter .18s ease;
+        }
+
+        .grades-icon-btn:hover {
+            color: #fff;
+            background: #087f9b;
+            transform: translateY(-1px);
+        }
+
+        .grades-icon-btn:focus-visible {
+            outline: 3px solid rgba(8, 127, 155, .25);
+            outline-offset: 2px;
         }
 
         .students-icon-btn:hover {
