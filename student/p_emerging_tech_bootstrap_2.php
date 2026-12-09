@@ -116,6 +116,22 @@ require_once "../src/connection.php";
                     <p>This paragraph uses four classes: <code>text-primary</code> for text color, <code>text-center</code> for alignment, <code>fw-bold</code> for font weight, and <code>p-3</code> for padding.</p>
                     <div class="result-box"><strong>Important</strong><span>Class names are separated by spaces, not commas. The order of class names in the HTML attribute does not normally determine which CSS rule wins; CSS specificity and stylesheet order determine the final style.</span></div>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: One class, one effect</strong><span>CLASS BASICS</span></div>
+                    </div>
+                    <div class="topic-demo-grid">
+                        <div class="topic-demo-sample"><small>WITHOUT BOOTSTRAP CLASS</small>
+                            <div class="demo-plain">Welcome to Bootstrap</div>
+                        </div>
+                        <div class="topic-demo-sample"><small>WITH <code>text-primary</code></small>
+                            <div class="demo-bootstrap text-primary">Welcome to Bootstrap</div>
+                        </div>
+                    </div>
+                    <p class="topic-demo-note">Compare the two examples. The second paragraph receives its text color from the <code>text-primary</code> utility class.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="class-combination">
@@ -188,6 +204,22 @@ require_once "../src/connection.php";
                     </div>
                     <p>Changing one class at a time helps you identify what each utility does. This is also a useful debugging technique when a page does not look as expected.</p>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: Build the design by combining classes</strong><span>COMBINE UTILITIES</span></div>
+                    </div>
+                    <div class="topic-demo-grid">
+                        <div class="topic-demo-sample"><small>BEFORE</small>
+                            <div class="demo-plain">Computer Engineering</div>
+                        </div>
+                        <div class="topic-demo-sample"><small>AFTER</small>
+                            <div class="demo-combined bg-light text-primary text-center fw-bold p-3 rounded">Computer Engineering</div>
+                        </div>
+                    </div>
+                    <p class="topic-demo-note">The second example combines <code>bg-light</code>, <code>text-primary</code>, <code>text-center</code>, <code>fw-bold</code>, <code>p-3</code>, and <code>rounded</code>.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="colors">
@@ -265,6 +297,24 @@ require_once "../src/connection.php";
                     </div>
                     <div class="result-box"><strong>Design reminder</strong><span>Do not rely on color alone to communicate meaning. Include clear text labels, and make sure text and background colors have sufficient contrast.</span></div>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: Bootstrap theme colors</strong><span>TEXT + BACKGROUND</span></div>
+                    </div>
+                    <div class="topic-color-grid">
+                        <div class="text-primary">Primary text</div>
+                        <div class="text-success">Success text</div>
+                        <div class="text-danger">Danger text</div>
+                        <div class="text-warning">Warning text</div>
+                        <div class="bg-primary text-white p-3 rounded">Primary background</div>
+                        <div class="bg-success text-white p-3 rounded">Success background</div>
+                        <div class="bg-danger text-white p-3 rounded">Danger background</div>
+                        <div class="bg-light text-dark p-3 rounded border">Light background</div>
+                    </div>
+                    <p class="topic-demo-note">These are actual Bootstrap utilities applied to the preview elements. Notice how the <code>text-*</code> and <code>bg-*</code> prefixes affect different properties.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="typography">
@@ -334,6 +384,20 @@ require_once "../src/connection.php";
                     </div>
                     <p>Use heading elements such as <code>h1</code> and <code>h2</code> when the content is a heading. Typography utilities adjust the appearance; they do not replace the semantic meaning of HTML elements.</p>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: Typography utilities</strong><span>TEXT APPEARANCE</span></div>
+                    </div>
+                    <div class="topic-type-preview">
+                        <div class="fs-3 fw-bold text-primary">Student Profile</div>
+                        <p class="fs-5 text-secondary mb-2">Information about the student.</p>
+                        <p class="text-uppercase fw-semibold mb-2">Course Information</p>
+                        <p class="fst-italic mb-0">Learning through practice.</p>
+                    </div>
+                    <p class="topic-demo-note">The HTML elements remain headings and paragraphs. Bootstrap classes change how the text looks without changing the semantic HTML element.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="spacing">
@@ -444,6 +508,19 @@ p-3   = padding on all sides</code></pre>
                     </div>
                     <p>Spacing classes can also use <code>gap-*</code> on flex or grid containers to control the space between child items.</p>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: Compare spacing utilities</strong><span>MARGIN + PADDING</span></div>
+                    </div>
+                    <div class="topic-spacing-preview">
+                        <div class="topic-spacing-outside"><small>OUTSIDE SPACE — MARGIN</small>
+                            <div class="bg-primary text-white p-2 rounded"><small class="d-block text-white">INSIDE SPACE — PADDING</small><strong>Content area</strong></div>
+                        </div>
+                    </div>
+                    <div class="topic-demo-code"><code>mt-4</code> creates space above the element. <code>p-3</code> creates space inside the element.</div>
+                </div>
+
             </section>
 
             <section class="theory-card" id="borders">
@@ -479,6 +556,20 @@ p-3   = padding on all sides</code></pre>
                     </div>
                     <p>Notice that several utilities can be applied to the same <code>div</code>. Each class controls a different part of its appearance.</p>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: Borders, corners, and shadows</strong><span>ELEMENT APPEARANCE</span></div>
+                    </div>
+                    <div class="topic-border-grid">
+                        <div class="border p-3 rounded"><strong>border</strong><small>Default border</small></div>
+                        <div class="border border-primary border-2 p-3 rounded-3"><strong>border-primary</strong><small>Colored border</small></div>
+                        <div class="border p-3 rounded-pill"><strong>rounded-pill</strong><small>Pill-shaped corners</small></div>
+                        <div class="border p-3 rounded shadow"><strong>shadow</strong><small>Visible shadow</small></div>
+                    </div>
+                    <p class="topic-demo-note">Each sample uses a different combination of Bootstrap border, rounded-corner, and shadow utilities.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="sizing-display">
@@ -511,6 +602,22 @@ p-3   = padding on all sides</code></pre>
                     </div>
                     <div class="result-box"><strong>Remember</strong><span>Flexbox utilities work on the element that has <code>d-flex</code>. The other flex utilities control how its direct child elements are arranged.</span></div>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: Width and flex alignment</strong><span>SIZE + DISPLAY</span></div>
+                    </div>
+                    <div class="topic-sizing-preview">
+                        <div class="bg-primary text-white p-2 mb-2 w-25">w-25</div>
+                        <div class="bg-success text-white p-2 mb-2 w-50">w-50</div>
+                        <div class="bg-dark text-white p-2 w-100">w-100</div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center border rounded p-3 mt-3">
+                        <strong>Dashboard</strong><span class="badge text-bg-primary">Student</span>
+                    </div>
+                    <p class="topic-demo-note">The bars show percentage widths. The final row uses <code>d-flex</code>, <code>justify-content-between</code>, and <code>align-items-center</code>.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="custom-css">
@@ -543,6 +650,18 @@ p-3   = padding on all sides</code></pre>
 &lt;link rel="stylesheet" href="css/style.css"&gt;</code></pre>
                     </div>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Visual example: Bootstrap utilities + custom CSS</strong><span>COMBINED STYLING</span></div>
+                    </div>
+                    <div class="topic-custom-card p-4 bg-light rounded-3">
+                        <h4 class="text-primary fw-bold mb-2">My Profile</h4>
+                        <p class="mb-0">Bootstrap controls the spacing, background, corners, and text. A custom CSS class adds the colored left border.</p>
+                    </div>
+                    <p class="topic-demo-note">The <code>profile-panel</code> custom class is used alongside Bootstrap classes. This is a common approach in real web projects.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="first-exercise">
@@ -679,6 +798,20 @@ p-3   = padding on all sides</code></pre>
                     </ol>
                     <div class="result-box"><strong>Expected result</strong><span>A centered student information panel with a light background, border, rounded corners, small shadow, styled heading, spaced information, and a Bootstrap button.</span></div>
                 </div>
+
+                <div class="topic-demo">
+                    <div class="topic-demo-heading">
+                        <div><strong>Expected browser output</strong><span>YOUR FIRST STYLED PANEL</span></div>
+                    </div>
+                    <div class="topic-final-card border rounded-3 shadow-sm p-4">
+                        <h3 class="text-primary fw-bold mb-3">Student Information</h3>
+                        <p class="mb-2"><strong>Name:</strong> Alex Dela Cruz</p>
+                        <p class="mb-2"><strong>Program:</strong> BS Computer Engineering</p>
+                        <p class="mb-0"><strong>Year Level:</strong> First Year</p>
+                    </div>
+                    <p class="topic-demo-note">Your browser output should resemble this example. The appearance is produced mainly by Bootstrap utility classes in the HTML.</p>
+                </div>
+
             </section>
 
             <section class="theory-card" id="practice">
@@ -3800,6 +3933,217 @@ p-3   = padding on all sides</code></pre>
             font-weight: 700
         }
     </style>
+
+    <style>
+        .topic-demo {
+            margin: 18px 0;
+            padding: 16px;
+            border: 1px solid var(--theory-border);
+            border-radius: 10px;
+            background: var(--theory-hover)
+        }
+
+        .topic-demo-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 13px
+        }
+
+        .topic-demo-heading strong {
+            display: block;
+            color: var(--theory-text);
+            font-size: .86rem
+        }
+
+        .topic-demo-heading span {
+            display: block;
+            margin-top: 3px;
+            color: var(--theory-muted);
+            font-size: .63rem;
+            font-weight: 800;
+            letter-spacing: .07em
+        }
+
+        .topic-demo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px
+        }
+
+        .topic-demo-sample {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid var(--theory-border);
+            border-radius: 8px;
+            background: var(--theory-bg)
+        }
+
+        .topic-demo-sample>small {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--theory-muted);
+            font-size: .63rem;
+            font-weight: 800;
+            letter-spacing: .05em
+        }
+
+        .demo-plain,
+        .demo-bootstrap {
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px dashed var(--theory-border);
+            border-radius: 5px;
+            font-size: .9rem
+        }
+
+        .demo-combined {
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .topic-demo-note {
+            margin: 12px 0 0;
+            color: var(--theory-secondary);
+            font-size: .76rem;
+            line-height: 1.65
+        }
+
+        .topic-color-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px
+        }
+
+        .topic-color-grid>div {
+            min-width: 0;
+            padding: 11px;
+            border: 1px solid var(--theory-border);
+            border-radius: 7px;
+            background: var(--theory-bg);
+            font-size: .78rem;
+            font-weight: 700
+        }
+
+        .topic-color-grid>div:nth-child(n+5) {
+            border: 0
+        }
+
+        .topic-type-preview {
+            padding: 18px;
+            border: 1px solid var(--theory-border);
+            border-radius: 8px;
+            background: var(--theory-bg)
+        }
+
+        .topic-spacing-preview {
+            padding: 12px;
+            border: 1px dashed #d97706;
+            border-radius: 8px;
+            background: rgba(245, 158, 11, .09)
+        }
+
+        .topic-spacing-outside {
+            padding: 18px;
+            border: 2px dashed #d97706;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, .1)
+        }
+
+        .topic-spacing-outside>small {
+            display: block;
+            margin-bottom: 10px;
+            color: #b45309;
+            font-size: .68rem;
+            font-weight: 800
+        }
+
+        .topic-spacing-outside .bg-primary {
+            max-width: 100%
+        }
+
+        .topic-spacing-outside .bg-primary small {
+            font-size: .65rem;
+            opacity: .85
+        }
+
+        .topic-demo-code {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            background: var(--theory-bg);
+            color: var(--theory-secondary);
+            font-size: .75rem
+        }
+
+        .topic-border-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px
+        }
+
+        .topic-border-grid>div {
+            min-height: 105px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 7px;
+            background: var(--theory-bg);
+            font-size: .75rem
+        }
+
+        .topic-border-grid small {
+            color: var(--theory-muted);
+            font-size: .68rem
+        }
+
+        .topic-sizing-preview {
+            padding: 12px;
+            border: 1px solid var(--theory-border);
+            border-radius: 8px;
+            background: var(--theory-bg)
+        }
+
+        .topic-custom-card {
+            border-left: 5px solid #0d6efd !important
+        }
+
+        .topic-final-card {
+            background: var(--theory-bg)
+        }
+
+        @media(max-width:700px) {
+            .topic-color-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .topic-border-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
+        @media(max-width:520px) {
+            .topic-demo-grid {
+                grid-template-columns: 1fr
+            }
+
+            .topic-demo {
+                padding: 12px
+            }
+
+            .topic-demo-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 4px
+            }
+        }
+    </style>
+
     <script>
         (() => {
             const toggle = document.getElementById('tocFloatingButton');
