@@ -52,15 +52,21 @@ require_once "../src/connection.php";
                         <a href="#web-design"><span>01</span><strong>Understanding Web Design</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#principles"><span>02</span><strong>Core Principles</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#opportunities"><span>03</span><strong>Career Opportunities</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#cpe-connection"><span>04</span><strong>Connection to CPE</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#applications"><span>05</span><strong>CPE Applications</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#upskilling"><span>06</span><strong>Professional Upskilling</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#salary"><span>07</span><strong>Salary and Labor Market</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#job-application"><span>08</span><strong>Web Design for Job Applications</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#portfolio-example"><span>09</span><strong>Portfolio Website Example</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#activity"><span>10</span><strong>Practical Activity</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#review"><span>11</span><strong>Review Questions</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#references"><span>12</span><strong>References</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#fresh-graduate"><span>04</span><strong>Fresh Graduate Opportunities</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#career-progression"><span>05</span><strong>Junior to Senior Career Path</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#cpe-connection"><span>06</span><strong>Connection to CPE</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#applications"><span>07</span><strong>CPE Applications</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#upskilling"><span>08</span><strong>Professional Upskilling</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#salary"><span>09</span><strong>Detailed Salary Information</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#salary-factors"><span>10</span><strong>Understanding Compensation</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#technical-skills"><span>11</span><strong>Skills and Tools Employers Seek</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#job-application"><span>12</span><strong>Web Design for Job Applications</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#portfolio-example"><span>13</span><strong>Portfolio Website Example</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#job-readiness"><span>14</span><strong>Job Search and Interview Readiness</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#remote-work"><span>15</span><strong>Remote and Freelance Opportunities</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#activity"><span>16</span><strong>Practical Activity</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#review"><span>17</span><strong>Review Questions</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#references"><span>18</span><strong>References</strong><i class="bi bi-arrow-up-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -254,10 +260,155 @@ require_once "../src/connection.php";
                 </div>
             </section>
 
+            <section class="theory-card" id="fresh-graduate">
+                <div class="theory-header">
+                    <div>
+                        <h4>4. Opportunities for Fresh Computer Engineering Graduates</h4>
+                    </div>
+                    <div class="theory-badge"><i class="bi bi-mortarboard"></i> ENTRY-LEVEL PATHWAYS</div>
+                </div>
+                <div class="theory-body">
+                    <p>A fresh graduate does not need to begin as a senior developer. Many employers recruit graduates for junior, trainee, associate, internship-to-hire, and support positions where they can develop practical experience under the guidance of experienced team members.</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Entry-level opportunity</th>
+                                    <th>Typical starting responsibilities</th>
+                                    <th>What a graduate should demonstrate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Junior Web Designer</strong></td>
+                                    <td>Prepare page layouts, update website content, adjust visual styles, and make pages responsive.</td>
+                                    <td>Basic HTML/CSS, Bootstrap, typography, color, layout, and a few polished sample pages.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Junior Front-End Developer</strong></td>
+                                    <td>Implement interface components, forms, navigation, and simple interactions from a design or specification.</td>
+                                    <td>HTML semantics, CSS, JavaScript fundamentals, Git, browser debugging, and responsive design.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>WordPress / CMS Assistant</strong></td>
+                                    <td>Build or update pages, manage content, configure themes and plugins, and check site presentation.</td>
+                                    <td>CMS familiarity, image optimization, basic web standards, content organization, and troubleshooting.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Web Content / Website Administrator</strong></td>
+                                    <td>Publish approved content, maintain links and pages, check forms, and report website issues.</td>
+                                    <td>Attention to detail, accessibility basics, content management, and clear communication.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Junior QA / Web Tester</strong></td>
+                                    <td>Test pages on different devices and browsers, reproduce defects, and record test results.</td>
+                                    <td>Test cases, bug reports, browser tools, basic HTML/CSS understanding, and methodical testing.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Application Support / Web Operations Trainee</strong></td>
+                                    <td>Assist with website updates, user issues, content systems, hosting checks, and routine monitoring.</td>
+                                    <td>Networking basics, troubleshooting, documentation, security awareness, and customer support.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Web Development Intern / Trainee</strong></td>
+                                    <td>Work on supervised tasks, small components, documentation, testing, and team workflows.</td>
+                                    <td>Willingness to learn, project evidence, Git basics, communication, and dependable task completion.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h5>How a fresh graduate can become employable</h5>
+                    <ol class="numbered-list">
+                        <li>Build two or three complete projects rather than collecting many unfinished tutorials.</li>
+                        <li>Publish source code in a repository and write a clear README explaining setup, features, and technologies.</li>
+                        <li>Show the working website, screenshots, responsive behavior, and your individual contribution.</li>
+                        <li>Practice explaining how you solved a problem, fixed a bug, and tested the result.</li>
+                        <li>Apply for junior, trainee, internship, associate, and support roles that match your current skills.</li>
+                    </ol>
+                    <div class="concept-box"><strong>Important for first-time applicants</strong><span>Employers may consider academic projects, internships, volunteer work, and personal projects when professional experience is limited. Present these honestly and explain what you personally completed.</span></div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="career-progression">
+                <div class="theory-header">
+                    <div>
+                        <h4>5. Career Progression: Junior to Senior Web Designer or Developer</h4>
+                    </div>
+                    <div class="theory-badge"><i class="bi bi-graph-up-arrow"></i> CAREER DEVELOPMENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Career progression is based on demonstrated capability, project complexity, independence, communication, and responsibility—not years of service alone. The experience ranges below are common planning labels, not universal promotion rules.</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Career stage</th>
+                                    <th>Typical experience guide</th>
+                                    <th>Expected responsibilities</th>
+                                    <th>Evidence of readiness for the next stage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Fresh Graduate / Trainee</strong></td>
+                                    <td>0 years; internship or supervised training</td>
+                                    <td>Learn team processes, complete small tasks, fix simple issues, and document work.</td>
+                                    <td>Can build a basic responsive page, use Git, follow instructions, and explain code.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Junior Web Designer / Developer</strong></td>
+                                    <td>Approximately 0–2 years</td>
+                                    <td>Implement assigned pages and components, update existing sites, test features, and resolve routine defects with guidance.</td>
+                                    <td>Delivers reliable work, understands the codebase, and can complete defined tasks with less supervision.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Mid-Level Developer / Designer</strong></td>
+                                    <td>Approximately 3–5 years</td>
+                                    <td>Own features or page groups, make technical and design decisions, integrate APIs, review requirements, and support junior teammates.</td>
+                                    <td>Can plan and deliver features independently, identify trade-offs, and maintain quality.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Senior Web Designer / Developer</strong></td>
+                                    <td>Often 6+ years, depending on capability</td>
+                                    <td>Lead complex implementations, guide architecture or design systems, review code/design, mentor others, and coordinate with stakeholders.</td>
+                                    <td>Demonstrates sound technical judgment, consistent delivery, mentoring, and impact across projects.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Lead / Specialist / Engineering Manager</strong></td>
+                                    <td>Varies widely</td>
+                                    <td>Lead a team or specialize in architecture, accessibility, performance, security, UI engineering, or platform development.</td>
+                                    <td>Shows leadership or deep specialist expertise, strategic planning, and responsibility for outcomes.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h5>Two possible career tracks</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6><i class="bi bi-brush text-primary me-2"></i>Design-focused track</h6>
+                                    <p class="small mb-0">Junior Web Designer → Web Designer → Senior Web Designer → UI/UX Lead or Design Systems Specialist → Design Manager.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6><i class="bi bi-code-slash text-primary me-2"></i>Development-focused track</h6>
+                                    <p class="small mb-0">Junior Front-End Developer → Front-End Developer → Senior Front-End / Full-Stack Developer → Tech Lead or Software Architect → Engineering Manager.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="small text-body-secondary mt-3">A person may move between tracks. For example, a Computer Engineering graduate who builds interfaces for IoT systems may progress toward front-end engineering, full-stack development, or systems integration.</p>
+                </div>
+            </section>
+
             <section class="theory-card" id="cpe-connection">
                 <div class="theory-header">
                     <div>
-                        <h4>4. Connection of Web Design to Computer Engineering</h4>
+                        <h4>6. Connection of Web Design to Computer Engineering</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-cpu"></i> COMPUTER ENGINEERING</div>
                 </div>
@@ -305,7 +456,7 @@ require_once "../src/connection.php";
             <section class="theory-card" id="applications">
                 <div class="theory-header">
                     <div>
-                        <h4>5. Examples of Web Design Applications in Computer Engineering</h4>
+                        <h4>7. Examples of Web Design Applications in Computer Engineering</h4>
                     </div>
                     <div class="theory-badge">ENGINEERING APPLICATIONS</div>
                 </div>
@@ -368,7 +519,7 @@ require_once "../src/connection.php";
             <section class="theory-card" id="upskilling">
                 <div class="theory-header">
                     <div>
-                        <h4>6. How Web Design Upskills Computer Engineering Professionals</h4>
+                        <h4>8. How Web Design Upskills Computer Engineering Professionals</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-mortarboard"></i> PROFESSIONAL DEVELOPMENT</div>
                 </div>
@@ -431,69 +582,232 @@ require_once "../src/connection.php";
             <section class="theory-card" id="salary">
                 <div class="theory-header">
                     <div>
-                        <h4>7. Salary and Labor-Market Information</h4>
+                        <h4>9. Salary and Labor-Market Information</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-cash-coin"></i> CAREER RESEARCH</div>
                 </div>
                 <div class="theory-body">
-                    <p>Salary depends on job title, technical responsibilities, experience, location, employer, industry, and whether the work is local, remote, freelance, or international. The figures below are reference points from published sources, not guaranteed starting salaries or salary offers.</p>
-                    <h5>Philippines</h5>
+                    <p>Salary is affected by job title, experience, technical stack, employer, industry, location, work arrangement, and the scope of responsibility. The following figures are published reference points—not guaranteed starting offers. Philippine amounts are gross monthly pay unless a source states otherwise.</p>
+                    <h5>Philippines: published salary indicators</h5>
                     <div class="table-responsive">
                         <table class="table table-bordered align-middle">
                             <thead>
                                 <tr>
-                                    <th>Source and occupation</th>
-                                    <th>Reported figure</th>
-                                    <th>What the figure represents</th>
+                                    <th>Role / source</th>
+                                    <th>Published salary indicator</th>
+                                    <th>How to interpret it</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>Indeed Philippines — Web Designer</td>
-                                    <td><strong>₱30,738 per month</strong></td>
-                                    <td>Average base salary shown on the page, based on 132 reported salaries; updated July 26, 2026. [1]</td>
+                                    <td><strong>Web Designer — Indeed Philippines</strong></td>
+                                    <td>₱30,738 per month</td>
+                                    <td>Average base salary shown by Indeed; 132 reported salaries, updated July 26, 2026. This is a broad role average, not a fresh-graduate guarantee.</td>
                                 </tr>
                                 <tr>
-                                    <td>DOLE Bureau of Local Employment / PSA — Web and Multimedia Developers</td>
-                                    <td><strong>₱79,064 per month</strong></td>
-                                    <td>Average monthly wage cited from the PSA 2024 Annual Survey of Philippine Business and Industry compensation results in the DOLE Labor Market Profile 2025. [2]</td>
+                                    <td><strong>Web Developer — Indeed Philippines</strong></td>
+                                    <td>₱31,613 per month</td>
+                                    <td>Average base salary; 991 reported salaries, updated November 27, 2026. Indeed also reports a broad range of ₱15,941–₱62,695 per month on the same page.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Web Developer — HiredBound 2026 guide</strong></td>
+                                    <td>Entry: ₱18,500–₱35,500<br>Mid: ₱35,500–₱48,500<br>Senior: ₱48,500–₱84,000</td>
+                                    <td>Monthly gross estimates by experience. The guide says the bands are estimates built from advertised job postings, not a formal salary survey; its senior sample is limited.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Frontend / UI Developer — A7 Recruitment 2026</strong></td>
+                                    <td>Junior (0–2 yrs): ₱32,000–₱51,000<br>Mid (3–5 yrs): ₱53,000–₱85,000<br>Senior (6+ yrs): ₱90,000–₱137,000</td>
+                                    <td>Monthly gross Metro Manila market guide, excluding statutory benefits and 13th-month pay. This is a recruiter benchmark for frontend/UI developers, not every web-design role.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
+                    <h5>How to read Philippine salary information</h5>
+                    <ul class="numbered-list">
+                        <li><strong>Average salary:</strong> A mean or average from reported salaries or job advertisements. It may be influenced by the mix of junior and experienced workers.</li>
+                        <li><strong>Salary range:</strong> A lower and upper amount observed or estimated by a source. It does not mean every employer pays within that range.</li>
+                        <li><strong>Gross salary:</strong> Pay before employee deductions such as applicable taxes and statutory contributions.</li>
+                        <li><strong>Monthly versus annual:</strong> Check the period and whether 13th-month pay, bonuses, allowances, or benefits are included.</li>
+                        <li><strong>Location:</strong> Metro Manila, Cebu, and provincial roles may have different salary levels and living costs.</li>
+                    </ul>
                     <h5>International reference: United States</h5>
+                    <p>The U.S. Bureau of Labor Statistics (BLS) reports national occupational wage data. These figures describe the U.S. labor market and should not be treated as salary offers available to every Filipino applicant.</p>
                     <div class="table-responsive">
                         <table class="table table-bordered align-middle">
                             <thead>
                                 <tr>
                                     <th>Occupation</th>
-                                    <th>Median annual wage</th>
-                                    <th>Reference period</th>
+                                    <th>Median annual wage (May 2025)</th>
+                                    <th>Lower 10% / Upper 10% reference</th>
+                                    <th>Approximate monthly median</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>Web and digital interface designers</td>
-                                    <td><strong>US$104,000</strong></td>
-                                    <td>May 2025, U.S. Bureau of Labor Statistics (BLS). [3]</td>
+                                    <td><strong>Web and digital interface designers</strong></td>
+                                    <td>US$104,000</td>
+                                    <td>Below US$53,750 / above US$201,550</td>
+                                    <td>US$8,667</td>
                                 </tr>
                                 <tr>
-                                    <td>Web developers</td>
-                                    <td><strong>US$92,650</strong></td>
-                                    <td>May 2025, U.S. Bureau of Labor Statistics (BLS). [3]</td>
+                                    <td><strong>Web developers</strong></td>
+                                    <td>US$92,650</td>
+                                    <td>Below US$48,100 / above US$162,290</td>
+                                    <td>US$7,721</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="concept-box"><strong>How to interpret the figures</strong><span>These categories are not identical: a web designer, a web and multimedia developer, a web developer, and a digital interface designer may perform different work. The Philippines figures also use different data sources and methods. The U.S. figures are annual median wages, not Philippine salary expectations. Do not convert or compare them without considering currency, cost of living, experience, benefits, and employment conditions.</span></div>
-                    <p class="small text-body-secondary">The BLS projects 5% employment growth for web developers and digital designers from 2025 to 2035, faster than the average for all occupations in the United States, with about 13,600 openings per year on average. This is a U.S. projection, not a forecast for the Philippine labor market. [3]</p>
+                    <p class="small text-body-secondary">Monthly medians are annual medians divided by 12 for simple comparison; they are not BLS monthly wage statistics. The 10th and 90th percentile descriptions indicate the lower and upper ends of the U.S. wage distribution, not guaranteed entry-level or senior salaries.</p>
+                    <h5>U.S. employment outlook</h5>
+                    <p>BLS projects employment of web developers and digital designers to grow 5% from 2025 to 2035, with approximately 13,600 openings per year on average. This is a U.S. projection, not a forecast for the Philippines.</p>
+                    <div class="concept-box"><strong>Do not compare unlike figures</strong><span>Indeed averages, recruiter salary bands, advertised-job estimates, and BLS occupational medians use different methods and populations. Compare job responsibilities, location, experience, currency, benefits, and cost of living before drawing conclusions.</span></div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="salary-factors">
+                <div class="theory-header">
+                    <div>
+                        <h4>10. Understanding Compensation Beyond Basic Salary</h4>
+                    </div>
+                    <div class="theory-badge"><i class="bi bi-wallet2"></i> OFFER EVALUATION</div>
+                </div>
+                <div class="theory-body">
+                    <p>When evaluating a job offer, candidates should look beyond the monthly amount. Two positions with similar basic salaries may provide different total compensation, learning opportunities, and working conditions.</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Compensation factor</th>
+                                    <th>What to check</th>
+                                    <th>Why it matters</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Basic salary</td>
+                                    <td>Gross monthly or annual amount, pay frequency, and review schedule.</td>
+                                    <td>Establishes the regular base amount before deductions.</td>
+                                </tr>
+                                <tr>
+                                    <td>13th-month pay</td>
+                                    <td>Eligibility and computation under applicable Philippine rules.</td>
+                                    <td>Forms part of compensation for covered employees; understand how it is calculated.</td>
+                                </tr>
+                                <tr>
+                                    <td>Allowances and bonuses</td>
+                                    <td>Internet, equipment, transportation, meal, performance, or project allowances.</td>
+                                    <td>May change the value of the overall package; some payments are conditional.</td>
+                                </tr>
+                                <tr>
+                                    <td>Health and leave benefits</td>
+                                    <td>HMO coverage, dependents, paid leave, insurance, and sick leave.</td>
+                                    <td>Can reduce out-of-pocket costs and support employee well-being.</td>
+                                </tr>
+                                <tr>
+                                    <td>Work arrangement</td>
+                                    <td>On-site, hybrid, remote, shift schedule, and required time-zone overlap.</td>
+                                    <td>Affects commuting costs, flexibility, and daily routine.</td>
+                                </tr>
+                                <tr>
+                                    <td>Professional development</td>
+                                    <td>Training budget, mentorship, certifications, conference access, and promotion criteria.</td>
+                                    <td>Can accelerate skill development and future career progression.</td>
+                                </tr>
+                                <tr>
+                                    <td>Employment conditions</td>
+                                    <td>Permanent, probationary, project-based, contractor, or freelance arrangement.</td>
+                                    <td>Changes security, tax responsibilities, benefits, and legal obligations.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h5>Skills and responsibilities that can influence pay</h5>
+                    <ul class="numbered-list">
+                        <li>Ability to build and maintain production-ready applications, not only static mockups.</li>
+                        <li>Experience with JavaScript frameworks, APIs, databases, cloud hosting, and version control.</li>
+                        <li>Knowledge of accessibility, responsive behavior, performance optimization, and web security.</li>
+                        <li>Ability to communicate with clients, document decisions, estimate tasks, and work in a team.</li>
+                        <li>Specialized experience in e-commerce, data dashboards, enterprise applications, or IoT interfaces.</li>
+                    </ul>
+                    <div class="concept-box"><strong>Practical advice</strong><span>Before accepting an offer, ask for the written job description, salary breakdown, benefits, work arrangement, probationary conditions, and performance expectations. Do not rely only on a verbal salary figure.</span></div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="technical-skills">
+                <div class="theory-header">
+                    <div>
+                        <h4>11. Technical Skills and Tools Employers Commonly Seek</h4>
+                    </div>
+                    <div class="theory-badge"><i class="bi bi-tools"></i> SKILL DEVELOPMENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>The exact technology stack differs by employer. A graduate should first understand the fundamentals, then learn tools that match the type of role being pursued.</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Skill area</th>
+                                    <th>Examples</th>
+                                    <th>What students should be able to do</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Structure and semantics</td>
+                                    <td>HTML5, semantic elements, forms, accessibility attributes</td>
+                                    <td>Create a meaningful page structure and accessible forms.</td>
+                                </tr>
+                                <tr>
+                                    <td>Visual presentation</td>
+                                    <td>CSS3, Flexbox, Grid, Bootstrap, responsive breakpoints</td>
+                                    <td>Build consistent layouts for phones, tablets, and desktop screens.</td>
+                                </tr>
+                                <tr>
+                                    <td>Browser programming</td>
+                                    <td>JavaScript, DOM, events, fetch, JSON</td>
+                                    <td>Validate forms, respond to user actions, and retrieve data from APIs.</td>
+                                </tr>
+                                <tr>
+                                    <td>Design and prototyping</td>
+                                    <td>Figma or similar design tools, wireframes, component libraries</td>
+                                    <td>Translate requirements into page structure and interface mockups.</td>
+                                </tr>
+                                <tr>
+                                    <td>Version control</td>
+                                    <td>Git, GitHub or GitLab</td>
+                                    <td>Commit changes, manage repositories, document projects, and collaborate.</td>
+                                </tr>
+                                <tr>
+                                    <td>Server and data</td>
+                                    <td>PHP, Node.js, Python, SQL, REST APIs</td>
+                                    <td>Understand how the interface communicates with a server and database.</td>
+                                </tr>
+                                <tr>
+                                    <td>Quality and deployment</td>
+                                    <td>Browser developer tools, testing, hosting, domain and HTTPS configuration</td>
+                                    <td>Test, debug, publish, and maintain a website responsibly.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h5>Recommended learning order for beginners</h5>
+                    <ol class="numbered-list">
+                        <li>HTML and semantic structure.</li>
+                        <li>CSS fundamentals, responsive layouts, and Bootstrap.</li>
+                        <li>JavaScript, DOM manipulation, and form validation.</li>
+                        <li>Git and an online code repository.</li>
+                        <li>APIs, server-side programming, and databases.</li>
+                        <li>Deployment, accessibility, performance, and security fundamentals.</li>
+                    </ol>
+                    <p class="small text-body-secondary">Students should not attempt to learn every framework at once. A strong foundation and a few complete projects are more useful than superficial familiarity with many tools.</p>
                 </div>
             </section>
 
             <section class="theory-card" id="job-application">
                 <div class="theory-header">
                     <div>
-                        <h4>8. Using Web Design to Strengthen a Job Application</h4>
+                        <h4>12. Using Web Design to Strengthen a Job Application</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-person-workspace"></i> CAREER READINESS</div>
                 </div>
@@ -548,7 +862,7 @@ require_once "../src/connection.php";
             <section class="theory-card" id="portfolio-example">
                 <div class="theory-header">
                     <div>
-                        <h4>9. Example: A Computer Engineering Portfolio Website</h4>
+                        <h4>13. Example: A Computer Engineering Portfolio Website</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-window-sidebar"></i> PRACTICAL STRUCTURE</div>
                 </div>
@@ -671,10 +985,129 @@ require_once "../src/connection.php";
                 </div>
             </section>
 
+            <section class="theory-card" id="job-readiness">
+                <div class="theory-header">
+                    <div>
+                        <h4>14. Preparing for Web Design and Development Job Applications</h4>
+                    </div>
+                    <div class="theory-badge"><i class="bi bi-clipboard-check"></i> EMPLOYMENT READINESS</div>
+                </div>
+                <div class="theory-body">
+                    <p>A portfolio can help a candidate get noticed, but employers also evaluate communication, problem-solving, reliability, and the ability to explain technical decisions.</p>
+                    <h5>Before applying</h5>
+                    <ol class="numbered-list">
+                        <li>Read the job description and identify the required skills and responsibilities.</li>
+                        <li>Tailor the résumé to the role using accurate examples and relevant keywords.</li>
+                        <li>Check that portfolio links, repository links, and the downloadable CV work.</li>
+                        <li>Review the quality of the website on mobile and desktop; remove unfinished or broken sections.</li>
+                        <li>Prepare a concise explanation of two or three projects, including your individual contribution.</li>
+                    </ol>
+                    <h5>Questions a junior applicant should be ready to answer</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Interview question</th>
+                                    <th>What the interviewer is assessing</th>
+                                    <th>How to prepare</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>How do HTML, CSS, and JavaScript work together?</td>
+                                    <td>Understanding of web fundamentals.</td>
+                                    <td>Explain structure, presentation, and behavior using a small example.</td>
+                                </tr>
+                                <tr>
+                                    <td>How did you make your project responsive?</td>
+                                    <td>Practical layout skills.</td>
+                                    <td>Show breakpoints, flexible layouts, and mobile testing.</td>
+                                </tr>
+                                <tr>
+                                    <td>Describe a bug you encountered and fixed.</td>
+                                    <td>Debugging and problem-solving.</td>
+                                    <td>Explain the symptom, investigation, fix, and how you verified it.</td>
+                                </tr>
+                                <tr>
+                                    <td>How do you work with Git?</td>
+                                    <td>Basic development workflow.</td>
+                                    <td>Demonstrate commits, branches, and a clear repository history.</td>
+                                </tr>
+                                <tr>
+                                    <td>What would you improve in your portfolio project?</td>
+                                    <td>Reflection and ability to learn.</td>
+                                    <td>Identify a realistic improvement in accessibility, performance, usability, or security.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="concept-box"><strong>Use evidence, not exaggerated claims</strong><span>Be prepared to open your project, demonstrate a feature, explain the code you wrote, and acknowledge limitations. A clear and honest explanation is more credible than claiming expertise in tools you have barely used.</span></div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="remote-work">
+                <div class="theory-header">
+                    <div>
+                        <h4>15. Remote, Freelance, and International Opportunities</h4>
+                    </div>
+                    <div class="theory-badge"><i class="bi bi-globe2"></i> GLOBAL WORK</div>
+                </div>
+                <div class="theory-body">
+                    <p>Web work can often be delivered online, which creates opportunities with local employers, international companies, agencies, and individual clients. Remote work is competitive and requires dependable communication, clear documentation, and the ability to deliver work without constant supervision.</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Work arrangement</th>
+                                    <th>Typical work</th>
+                                    <th>What to consider</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Local employment</td>
+                                    <td>Work for a Philippine company, agency, school, startup, or technology team.</td>
+                                    <td>Salary, benefits, location, employment status, and opportunities for mentorship.</td>
+                                </tr>
+                                <tr>
+                                    <td>Remote employment</td>
+                                    <td>Join a distributed team and collaborate using online tools.</td>
+                                    <td>Time-zone overlap, written communication, equipment, data security, and employment arrangement.</td>
+                                </tr>
+                                <tr>
+                                    <td>Freelance projects</td>
+                                    <td>Create landing pages, business websites, portfolios, or maintenance services for clients.</td>
+                                    <td>Scope, deadlines, revisions, payment terms, ownership, and ongoing support.</td>
+                                </tr>
+                                <tr>
+                                    <td>Agency or outsourcing work</td>
+                                    <td>Work on websites and applications for multiple clients or overseas businesses.</td>
+                                    <td>Client communication, quality standards, changing requirements, and workload.</td>
+                                </tr>
+                                <tr>
+                                    <td>Entrepreneurship</td>
+                                    <td>Build and maintain a website product, service platform, or digital solution.</td>
+                                    <td>Market research, hosting costs, privacy, security, support, and business sustainability.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h5>Freelance project practices</h5>
+                    <ul class="numbered-list">
+                        <li>Write down the scope, deliverables, timeline, and number of revisions before starting.</li>
+                        <li>Agree on payment milestones and how additional requests will be handled.</li>
+                        <li>Use client-approved content and assets; respect licenses and intellectual property.</li>
+                        <li>Protect credentials and customer information; use secure access and backups.</li>
+                        <li>Test the finished site and provide handover notes, account ownership, and maintenance instructions.</li>
+                    </ul>
+                    <div class="concept-box"><strong>Be careful with international salary comparisons</strong><span>A foreign salary figure does not automatically apply to a remote worker based in the Philippines. Employers may use location-based pay, contractor rates, or different benefit arrangements. Confirm the actual contract, currency, tax responsibilities, and payment terms.</span></div>
+                </div>
+            </section>
+
             <section class="theory-card" id="activity">
                 <div class="theory-header">
                     <div>
-                        <h4>10. Practical Activity: Design Your Engineering Portfolio</h4>
+                        <h4>16. Practical Activity: Design Your Engineering Portfolio</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-laptop"></i> VS CODE ACTIVITY</div>
                 </div>
@@ -705,7 +1138,7 @@ require_once "../src/connection.php";
             <section class="theory-card" id="review">
                 <div class="theory-header">
                     <div>
-                        <h4>11. Review Questions</h4>
+                        <h4>17. Review Questions</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-patch-question"></i> SELF-ASSESSMENT</div>
                 </div>
@@ -735,6 +1168,22 @@ require_once "../src/connection.php";
                             <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>6. Why should salary figures be interpreted carefully?</strong></div>
                             <div class="review-answer" hidden>Figures may represent different job categories, experience levels, regions, currencies, data sources, and statistical measures. They are reference points rather than guaranteed offers.</div>
                         </article>
+                        <article class="review-question">
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>7. Identify three entry-level web-related roles suitable for a fresh graduate.</strong></div>
+                            <div class="review-answer" hidden>Examples include Junior Web Designer, Junior Front-End Developer, CMS Assistant, Web Administrator, Junior QA Tester, and Web Development Trainee.</div>
+                        </article>
+                        <article class="review-question">
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>8. What is the difference between junior, mid-level, and senior responsibilities?</strong></div>
+                            <div class="review-answer" hidden>Junior staff usually complete defined tasks with guidance; mid-level staff own features and work independently; senior staff lead complex work, make broader technical decisions, mentor others, and coordinate with stakeholders.</div>
+                        </article>
+                        <article class="review-question">
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>9. Why should an applicant evaluate benefits and employment conditions in addition to basic salary?</strong></div>
+                            <div class="review-answer" hidden>Benefits, allowances, paid leave, work arrangements, contract type, training, and other conditions affect total compensation and job quality.</div>
+                        </article>
+                        <article class="review-question">
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>10. What evidence should a junior applicant present during an interview?</strong></div>
+                            <div class="review-answer" hidden>They should present working projects, source repositories, screenshots or demonstrations, clear documentation, and an honest explanation of their own contribution and problem-solving process.</div>
+                        </article>
                     </div>
                 </div>
             </section>
@@ -742,15 +1191,18 @@ require_once "../src/connection.php";
             <section class="theory-card" id="references">
                 <div class="theory-header">
                     <div>
-                        <h4>12. References and Further Reading</h4>
+                        <h4>18. References and Further Reading</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-book"></i> SOURCES</div>
                 </div>
                 <div class="theory-body">
                     <ol class="numbered-list">
                         <li><strong>Indeed Philippines.</strong> <a href="https://ph.indeed.com/career/web-designer/salaries" target="_blank" rel="noopener">Web Designer salary in the Philippines</a>. Average base salary page; 132 reported salaries, updated July 26, 2026.</li>
+                        <li><strong>Indeed Philippines.</strong> <a href="https://ph.indeed.com/career/web-developer/salaries" target="_blank" rel="noopener">Web Developer salary in the Philippines</a>. Average base salary and reported salary range; updated November 27, 2026.</li>
+                        <li><strong>A7 Recruitment.</strong> <a href="https://a7recruitment.com/philippines-salary-guide-2026/" target="_blank" rel="noopener">Philippines Salary Guide 2026</a>. Monthly gross junior, mid-level, and senior Frontend/UI Developer ranges for Metro Manila.</li>
+                        <li><strong>HiredBound.</strong> <a href="https://hiredbound.com/salary-guide/web-developer" target="_blank" rel="noopener">Web Developer Salary in the Philippines (2026)</a>. Experience-based monthly gross estimates; source notes that bands are estimates derived from job advertisements and that the senior sample is limited.</li>
                         <li><strong>Department of Labor and Employment, Bureau of Local Employment.</strong> <a href="https://ble.dole.gov.ph/wp-content/uploads/2026/10/Labor-Market-Profile-2025.pdf" target="_blank" rel="noopener">Labor Market Profile 2025</a>. Cites PSA 2024 Annual Survey of Philippine Business and Industry compensation results; see the Top 10 Highest Paying Occupations infographic.</li>
-                        <li><strong>U.S. Bureau of Labor Statistics.</strong> <a href="https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm" target="_blank" rel="noopener">Web Developers and Digital Designers</a>. Occupational duties, May 2025 wage medians, and 2025–2035 U.S. employment projections.</li>
+                        <li><strong>U.S. Bureau of Labor Statistics.</strong> <a href="https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm" target="_blank" rel="noopener">Web Developers and Digital Designers</a>. Occupational duties, May 2025 wage medians and percentile data, and 2025–2035 U.S. employment projections.</li>
                         <li><strong>Bootstrap.</strong> <a href="https://getbootstrap.com/docs/5.3/getting-started/introduction/" target="_blank" rel="noopener">Getting started with Bootstrap 5.3</a>.</li>
                         <li><strong>MDN Web Docs.</strong> <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content" target="_blank" rel="noopener">Structuring content with HTML</a> and <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics" target="_blank" rel="noopener">CSS styling basics</a>.</li>
                     </ol>
