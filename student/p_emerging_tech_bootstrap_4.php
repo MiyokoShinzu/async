@@ -35,7 +35,7 @@ require_once "../src/connection.php";
             <div class="page-header">
                 <div>
                     <h2>Advanced Bootstrap Components and Media Integration</h2>
-                    <p>Build richer web interfaces by combining Bootstrap components, forms, image galleries, video and audio media, file previews, and interactive page features. All coding demonstrations are designed for Visual Studio Code.</p>
+                    <p>Build richer web interfaces by combining Bootstrap components, forms, image galleries, video and audio media, file previews, and interactive page features. Every major demonstration includes a code pattern students can copy, adapt, and test in Visual Studio Code.</p>
                 </div>
             </div>
 
@@ -64,8 +64,9 @@ require_once "../src/connection.php";
                         <a href="#modal-gallery"><span>13</span><strong>Media Modal</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#toast-progress"><span>14</span><strong>Toast and Progress</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#dashboard"><span>15</span><strong>Combined Interface</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#practice"><span>16</span><strong>VS Code Activity</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#review"><span>17</span><strong>Review Questions</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#advanced-interactions"><span>16</span><strong>Advanced Interactions</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#practice"><span>17</span><strong>VS Code Activity</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#review"><span>18</span><strong>Review Questions</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#references"><span>18</span><strong>References</strong><i class="bi bi-arrow-up-right"></i></a>
                     </div>
                 </div>
@@ -303,14 +304,37 @@ input.addEventListener("change", () =&gt; {
                         </div>
                     </div>
                     <div class="code-example">
-                        <div class="code-example-heading"><strong>Image gallery card</strong><span>HTML</span></div>
+                        <div class="code-example-heading"><strong>Complete clickable gallery with modal</strong><span>HTML + JAVASCRIPT</span></div>
                         <pre><code>&lt;div class="row g-3"&gt;
   &lt;div class="col-6 col-md-4"&gt;
-    &lt;img src="images/photo-one.jpg"
-         class="img-fluid rounded"
-         alt="Description of image"&gt;
+    &lt;button class="btn p-0" data-bs-toggle="modal"
+            data-bs-target="#photoModal"
+            data-photo="images/photo-one-large.jpg"&gt;
+      &lt;img src="images/photo-one.jpg" class="img-fluid rounded"
+           alt="Campus building"&gt;
+    &lt;/button&gt;
   &lt;/div&gt;
-&lt;/div&gt;</code></pre>
+&lt;/div&gt;
+
+&lt;div class="modal fade" id="photoModal" tabindex="-1"
+     aria-hidden="true"&gt;
+  &lt;div class="modal-dialog modal-lg modal-dialog-centered"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;div class="modal-body"&gt;
+        &lt;img id="largePhoto" class="img-fluid" alt="Large preview"&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+const photoModal = document.getElementById("photoModal");
+photoModal.addEventListener("show.bs.modal", event =&gt; {
+  const trigger = event.relatedTarget;
+  document.getElementById("largePhoto").src =
+    trigger.getAttribute("data-photo");
+});
+&lt;/script&gt;</code></pre>
                     </div>
                 </div>
             </section>
@@ -363,11 +387,15 @@ input.addEventListener("change", () =&gt; {
                         <div class="form-text" id="lessonAudioStatus">Choose an audio file to preview it here.</div>
                     </div>
                     <div class="code-example">
-                        <div class="code-example-heading"><strong>Audio from your project folder</strong><span>HTML</span></div>
-                        <pre><code>&lt;audio controls class="w-100"&gt;
-  &lt;source src="media/lecture-intro.mp3" type="audio/mpeg"&gt;
-  Your browser does not support HTML audio.
-&lt;/audio&gt;</code></pre>
+                        <div class="code-example-heading"><strong>Audio player with source fallback</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="card p-3"&gt;
+  &lt;h5&gt;Lecture audio&lt;/h5&gt;
+  &lt;audio controls preload="metadata" class="w-100"&gt;
+    &lt;source src="media/lecture-intro.mp3" type="audio/mpeg"&gt;
+    &lt;source src="media/lecture-intro.ogg" type="audio/ogg"&gt;
+    Your browser does not support audio playback.
+  &lt;/audio&gt;
+&lt;/div&gt;</code></pre>
                     </div>
                 </div>
             </section>
@@ -393,6 +421,9 @@ input.addEventListener("change", () =&gt; {
   &lt;iframe
     src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
     title="Video title"
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
     allowfullscreen&gt;
   &lt;/iframe&gt;
 &lt;/div&gt;</code></pre>
@@ -490,6 +521,25 @@ input.addEventListener("change", () =&gt; {
 &lt;/div&gt;</code></pre>
                     </div>
                 </div>
+                <div class="code-example">
+                    <div class="code-example-heading"><strong>Complete input group and floating-label form</strong><span>HTML</span></div>
+                    <pre><code>&lt;form&gt;
+  &lt;label for="emailAddress" class="form-label"&gt;Email address&lt;/label&gt;
+  &lt;div class="input-group mb-3"&gt;
+    &lt;span class="input-group-text"&gt;@&lt;/span&gt;
+    &lt;input type="email" id="emailAddress" class="form-control"
+           placeholder="student@example.com" required&gt;
+  &lt;/div&gt;
+
+  &lt;div class="form-floating mb-3"&gt;
+    &lt;textarea class="form-control" id="message"
+              placeholder="Write a message" style="height:110px"&gt;&lt;/textarea&gt;
+    &lt;label for="message"&gt;Message&lt;/label&gt;
+  &lt;/div&gt;
+
+  &lt;button class="btn btn-primary" type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+                </div>
             </section>
 
             <section class="theory-card" id="validation">
@@ -546,6 +596,29 @@ form.addEventListener("submit", event =&gt; {
                     </div>
                     <p class="topic-demo-note">Client-side validation improves the user experience, but it is not a security boundary. Always validate submitted data again on the server.</p>
                 </div>
+                <div class="code-example">
+                    <div class="code-example-heading"><strong>Reusable Bootstrap validation pattern</strong><span>HTML + JAVASCRIPT</span></div>
+                    <pre><code>&lt;form class="needs-validation" novalidate&gt;
+  &lt;div class="mb-3"&gt;
+    &lt;label for="studentEmail" class="form-label"&gt;Email&lt;/label&gt;
+    &lt;input type="email" class="form-control" id="studentEmail" required&gt;
+    &lt;div class="invalid-feedback"&gt;Enter a valid email address.&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button class="btn btn-primary" type="submit"&gt;Continue&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+document.querySelectorAll(".needs-validation").forEach(form =&gt; {
+  form.addEventListener("submit", event =&gt; {
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    form.classList.add("was-validated");
+  });
+});
+&lt;/script&gt;</code></pre>
+                </div>
             </section>
 
             <section class="theory-card" id="offcanvas">
@@ -598,6 +671,39 @@ form.addEventListener("submit", event =&gt; {
 &lt;/div&gt;</code></pre>
                     </div>
                 </div>
+                <div class="code-example">
+                    <div class="code-example-heading"><strong>Offcanvas filter with JavaScript</strong><span>HTML + JAVASCRIPT</span></div>
+                    <pre><code>&lt;button class="btn btn-outline-primary" type="button"
+        data-bs-toggle="offcanvas" data-bs-target="#filterPanel"&gt;
+  Open filters
+&lt;/button&gt;
+
+&lt;div class="offcanvas offcanvas-end" tabindex="-1" id="filterPanel"&gt;
+  &lt;div class="offcanvas-header"&gt;
+    &lt;h5 class="offcanvas-title"&gt;Filter resources&lt;/h5&gt;
+    &lt;button class="btn-close" data-bs-dismiss="offcanvas"
+            aria-label="Close"&gt;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="offcanvas-body"&gt;
+    &lt;select id="resourceType" class="form-select mb-3"&gt;
+      &lt;option&gt;All resources&lt;/option&gt;
+      &lt;option&gt;Images&lt;/option&gt;
+      &lt;option&gt;Videos&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;button id="applyFilter" class="btn btn-primary w-100"&gt;Apply&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+document.getElementById("applyFilter").addEventListener("click", () =&gt; {
+  const selected = document.getElementById("resourceType").value;
+  console.log("Selected filter:", selected);
+  bootstrap.Offcanvas.getOrCreateInstance(
+    document.getElementById("filterPanel")
+  ).hide();
+});
+&lt;/script&gt;</code></pre>
+                </div>
             </section>
 
             <section class="theory-card" id="modal-gallery">
@@ -629,6 +735,43 @@ form.addEventListener("submit", event =&gt; {
                         </div>
                     </div>
                     <div class="concept-box"><strong>Good modal practice</strong><span>Use a descriptive title, keep the dialog content focused, label every form control, avoid stacking multiple modals, and restore a clear focus path when the modal closes.</span></div>
+                </div>
+                <div class="code-example">
+                    <div class="code-example-heading"><strong>Modal form with Bootstrap JavaScript API</strong><span>HTML + JAVASCRIPT</span></div>
+                    <pre><code>&lt;button class="btn btn-primary" data-bs-toggle="modal"
+        data-bs-target="#resourceModal"&gt;Add resource&lt;/button&gt;
+
+&lt;div class="modal fade" id="resourceModal" tabindex="-1"&gt;
+  &lt;div class="modal-dialog"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;form id="resourceForm"&gt;
+        &lt;div class="modal-header"&gt;
+          &lt;h5 class="modal-title"&gt;New resource&lt;/h5&gt;
+          &lt;button type="button" class="btn-close"
+                  data-bs-dismiss="modal"&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="modal-body"&gt;
+          &lt;input id="resourceName" class="form-control"
+                 placeholder="Resource name" required&gt;
+        &lt;/div&gt;
+        &lt;div class="modal-footer"&gt;
+          &lt;button class="btn btn-primary" type="submit"&gt;Save&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+document.getElementById("resourceForm").addEventListener("submit", e =&gt; {
+  e.preventDefault();
+  if (!e.currentTarget.reportValidity()) return;
+  bootstrap.Modal.getOrCreateInstance(
+    document.getElementById("resourceModal")
+  ).hide();
+  alert("Demo saved locally. Connect a backend to store it permanently.");
+});
+&lt;/script&gt;</code></pre>
                 </div>
             </section>
 
@@ -669,6 +812,40 @@ function updateProgress(value) {
   );
 }</code></pre>
                     </div>
+                </div>
+                <div class="code-example">
+                    <div class="code-example-heading"><strong>Toast and progress bar controls</strong><span>HTML + JAVASCRIPT</span></div>
+                    <pre><code>&lt;div class="progress mb-3" role="progressbar"
+     aria-label="Upload progress" aria-valuemin="0"
+     aria-valuemax="100" aria-valuenow="0"&gt;
+  &lt;div id="uploadProgress" class="progress-bar" style="width:0%"&gt;0%&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;button id="progressButton" class="btn btn-primary"&gt;Add 20%&lt;/button&gt;
+
+&lt;div class="toast-container position-fixed bottom-0 end-0 p-3"&gt;
+  &lt;div id="noticeToast" class="toast" role="status" aria-live="polite"&gt;
+    &lt;div class="toast-header"&gt;
+      &lt;strong class="me-auto"&gt;Notification&lt;/strong&gt;
+      &lt;button class="btn-close" data-bs-dismiss="toast"&gt;&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="toast-body"&gt;Your progress was updated.&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+let progress = 0;
+document.getElementById("progressButton").addEventListener("click", () =&gt; {
+  progress = Math.min(100, progress + 20);
+  const bar = document.getElementById("uploadProgress");
+  bar.style.width = progress + "%";
+  bar.textContent = progress + "%";
+  bar.parentElement.setAttribute("aria-valuenow", progress);
+  bootstrap.Toast.getOrCreateInstance(
+    document.getElementById("noticeToast")
+  ).show();
+});
+&lt;/script&gt;</code></pre>
                 </div>
             </section>
 
@@ -729,10 +906,228 @@ function updateProgress(value) {
                 </div>
             </section>
 
+
+            <section class="theory-card" id="advanced-interactions">
+                <div class="theory-header">
+                    <div>
+                        <h4>16. Advanced Interactive Components</h4>
+                    </div>
+                    <div class="theory-badge"><i class="bi bi-mouse"></i> LIVE COMPONENT LAB</div>
+                </div>
+                <div class="theory-body">
+                    <p>Advanced interfaces often use several Bootstrap JavaScript components together. Try each example first, then study the code and recreate it in your own project.</p>
+
+                    <h5>16.1 Accordion: expandable information panels</h5>
+                    <p>An accordion keeps related information in collapsible panels. The <code>data-bs-parent</code> attribute makes the panels behave as a group, so opening one closes the others.</p>
+                    <div class="topic-demo">
+                        <div class="accordion" id="lessonAdvancedAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#lessonAccOne" aria-expanded="true" aria-controls="lessonAccOne">What is a component?</button></h2>
+                                <div id="lessonAccOne" class="accordion-collapse collapse show" data-bs-parent="#lessonAdvancedAccordion">
+                                    <div class="accordion-body">A component is a reusable interface element with a specific purpose, such as a navigation bar, card, modal, or alert.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lessonAccTwo" aria-expanded="false" aria-controls="lessonAccTwo">What does Bootstrap JavaScript do?</button></h2>
+                                <div id="lessonAccTwo" class="accordion-collapse collapse" data-bs-parent="#lessonAdvancedAccordion">
+                                    <div class="accordion-body">It powers interactive behavior such as opening modals, switching tabs, showing dropdowns, and expanding accordions.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lessonAccThree" aria-expanded="false" aria-controls="lessonAccThree">When do we need custom JavaScript?</button></h2>
+                                <div id="lessonAccThree" class="accordion-collapse collapse" data-bs-parent="#lessonAdvancedAccordion">
+                                    <div class="accordion-body">Use custom JavaScript when the page needs application-specific behavior, such as filtering records or previewing selected files.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Accordion structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="accordion" id="faq"&gt;
+  &lt;div class="accordion-item"&gt;
+    &lt;h2 class="accordion-header"&gt;
+      &lt;button class="accordion-button" data-bs-toggle="collapse"
+              data-bs-target="#answerOne"&gt;
+        Question one
+      &lt;/button&gt;
+    &lt;/h2&gt;
+    &lt;div id="answerOne" class="accordion-collapse collapse show"
+         data-bs-parent="#faq"&gt;
+      &lt;div class="accordion-body"&gt;Answer one goes here.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+
+                    <h5>16.2 Tabs: switch between content panels</h5>
+                    <p>Tabs let users switch between related content without navigating to another page. Each tab button must target a matching panel ID.</p>
+                    <div class="topic-demo">
+                        <ul class="nav nav-tabs" id="lessonResourceTabs" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="lessonTabOverview" data-bs-toggle="tab" data-bs-target="#lessonPaneOverview" type="button" role="tab" aria-controls="lessonPaneOverview" aria-selected="true">Overview</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="lessonTabFiles" data-bs-toggle="tab" data-bs-target="#lessonPaneFiles" type="button" role="tab" aria-controls="lessonPaneFiles" aria-selected="false">Files</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="lessonTabSettings" data-bs-toggle="tab" data-bs-target="#lessonPaneSettings" type="button" role="tab" aria-controls="lessonPaneSettings" aria-selected="false">Settings</button></li>
+                        </ul>
+                        <div class="tab-content border border-top-0 rounded-bottom p-3" id="lessonResourceTabContent">
+                            <div class="tab-pane fade show active" id="lessonPaneOverview" role="tabpanel" aria-labelledby="lessonTabOverview" tabindex="0"><strong>Overview</strong>
+                                <p class="mb-0">Display a short description, status, and summary of the learning resource.</p>
+                            </div>
+                            <div class="tab-pane fade" id="lessonPaneFiles" role="tabpanel" aria-labelledby="lessonTabFiles" tabindex="0"><strong>Files</strong>
+                                <p class="mb-0">List downloadable documents, images, and media files.</p>
+                            </div>
+                            <div class="tab-pane fade" id="lessonPaneSettings" role="tabpanel" aria-labelledby="lessonTabSettings" tabindex="0"><strong>Settings</strong>
+                                <p class="mb-0">Place editing options and configuration controls here.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Tabs and matching content panels</strong><span>HTML</span></div>
+                        <pre><code>&lt;ul class="nav nav-tabs" role="tablist"&gt;
+  &lt;li class="nav-item" role="presentation"&gt;
+    &lt;button class="nav-link active" data-bs-toggle="tab"
+            data-bs-target="#overviewPane" type="button"&gt;Overview&lt;/button&gt;
+  &lt;/li&gt;
+  &lt;li class="nav-item" role="presentation"&gt;
+    &lt;button class="nav-link" data-bs-toggle="tab"
+            data-bs-target="#filesPane" type="button"&gt;Files&lt;/button&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class="tab-content border p-3"&gt;
+  &lt;div class="tab-pane fade show active" id="overviewPane"&gt;Overview text&lt;/div&gt;
+  &lt;div class="tab-pane fade" id="filesPane"&gt;File list&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+
+                    <h5>16.3 Carousel: rotating image slides</h5>
+                    <p>A carousel presents a sequence of images or content panels. Use descriptive alternative text and avoid automatic movement when it may distract users.</p>
+                    <div class="topic-demo">
+                        <div id="lessonAdvancedCarousel" class="carousel slide" data-bs-ride="false">
+                            <div class="carousel-indicators">
+                                <button type="button" data-bs-target="#lessonAdvancedCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                                <button type="button" data-bs-target="#lessonAdvancedCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                                <button type="button" data-bs-target="#lessonAdvancedCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+                            </div>
+                            <div class="carousel-inner rounded">
+                                <div class="carousel-item active"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&auto=format&fit=crop" class="d-block w-100" style="height:280px;object-fit:cover" alt="Collaborative workspace">
+                                    <div class="carousel-caption d-none d-md-block">
+                                        <h5>Collaborative workspace</h5>
+                                        <p>First carousel slide.</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-item"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&auto=format&fit=crop" class="d-block w-100" style="height:280px;object-fit:cover" alt="Digital technology">
+                                    <div class="carousel-caption d-none d-md-block">
+                                        <h5>Digital technology</h5>
+                                        <p>Second carousel slide.</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-item"><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&auto=format&fit=crop" class="d-block w-100" style="height:280px;object-fit:cover" alt="Students learning">
+                                    <div class="carousel-caption d-none d-md-block">
+                                        <h5>Collaborative learning</h5>
+                                        <p>Third carousel slide.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#lessonAdvancedCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#lessonAdvancedCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Three-slide carousel</strong><span>HTML</span></div>
+                        <pre><code>&lt;div id="photoCarousel" class="carousel slide"&gt;
+  &lt;div class="carousel-inner"&gt;
+    &lt;div class="carousel-item active"&gt;
+      &lt;img src="images/one.jpg" class="d-block w-100" alt="First image"&gt;
+    &lt;/div&gt;
+    &lt;div class="carousel-item"&gt;
+      &lt;img src="images/two.jpg" class="d-block w-100" alt="Second image"&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button class="carousel-control-prev" data-bs-target="#photoCarousel"
+          data-bs-slide="prev" type="button"&gt;
+    &lt;span class="carousel-control-prev-icon"&gt;&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;button class="carousel-control-next" data-bs-target="#photoCarousel"
+          data-bs-slide="next" type="button"&gt;
+    &lt;span class="carousel-control-next-icon"&gt;&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+
+                    <h5>16.4 Dropdown and collapse</h5>
+                    <p>Dropdowns reveal a compact action menu. Collapse toggles the visibility of a content region. Both use Bootstrap's JavaScript data attributes.</p>
+                    <div class="topic-demo d-flex flex-wrap align-items-center gap-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Resource actions</button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" type="button" id="lessonDropdownPreview">Preview resource</button></li>
+                                <li><button class="dropdown-item" type="button" id="lessonDropdownCopy">Copy resource title</button></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><button class="dropdown-item" type="button" id="lessonDropdownHelp">Help</button></li>
+                            </ul>
+                        </div>
+                        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#lessonCollapseContent" aria-expanded="false" aria-controls="lessonCollapseContent">Toggle details</button>
+                        <div class="collapse w-100" id="lessonCollapseContent">
+                            <div class="card card-body">This panel is shown or hidden when the Toggle details button is selected.</div>
+                        </div>
+                        <span id="lessonAdvancedActionStatus" class="small text-body-secondary" aria-live="polite">Choose a dropdown action.</span>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Dropdown and collapse</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="dropdown"&gt;
+  &lt;button class="btn btn-primary dropdown-toggle"
+          data-bs-toggle="dropdown"&gt;Actions&lt;/button&gt;
+  &lt;ul class="dropdown-menu"&gt;
+    &lt;li&gt;&lt;button class="dropdown-item" type="button"&gt;Edit&lt;/button&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;button class="dropdown-item" type="button"&gt;Delete&lt;/button&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+
+&lt;button data-bs-toggle="collapse" data-bs-target="#details"&gt;
+  Show details
+&lt;/button&gt;
+&lt;div class="collapse" id="details"&gt;Hidden details&lt;/div&gt;</code></pre>
+                    </div>
+
+                    <h5>16.5 Tooltips and popovers</h5>
+                    <p>Tooltips show short hints. Popovers display a larger contextual message. Bootstrap requires JavaScript initialization for these components.</p>
+                    <div class="topic-demo d-flex flex-wrap align-items-center gap-3">
+                        <button type="button" class="btn btn-info" data-bs-toggle="tooltip" data-bs-title="A short helpful hint">Hover or focus for tooltip</button>
+                        <button type="button" class="btn btn-outline-info" data-bs-toggle="popover" data-bs-title="Resource information" data-bs-content="This popover can contain a longer explanation about the selected learning resource.">Open popover</button>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Initialize tooltips and popovers</strong><span>JAVASCRIPT</span></div>
+                        <pre><code>// Bootstrap bundle must be loaded before this script.
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element =&gt; {
+  bootstrap.Tooltip.getOrCreateInstance(element);
+});
+
+document.querySelectorAll('[data-bs-toggle="popover"]').forEach(element =&gt; {
+  bootstrap.Popover.getOrCreateInstance(element);
+});</code></pre>
+                    </div>
+
+                    <h5>16.6 JavaScript component API</h5>
+                    <p>Use the JavaScript API when an action must open, hide, or update a component based on application logic rather than a direct data attribute.</p>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Show and hide a modal using JavaScript</strong><span>JAVASCRIPT</span></div>
+                        <pre><code>const modalElement = document.getElementById("exampleModal");
+const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+// Open the modal:
+modal.show();
+
+// Close it later:
+modal.hide();</code></pre>
+                    </div>
+                    <div class="concept-box"><strong>Important</strong><span>Bootstrap's bundle includes Popper, which is used by dropdowns, tooltips, and popovers. Include the bundle once, near the end of the document, before your own initialization code.</span></div>
+                </div>
+            </section>
+
             <section class="theory-card" id="practice">
                 <div class="theory-header">
                     <div>
-                        <h4>16. Laboratory Activity: Build a Media Resource Page</h4>
+                        <h4>17. Laboratory Activity: Build a Media Resource Page</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-laptop"></i> VS CODE</div>
                 </div>
@@ -778,10 +1173,11 @@ function updateProgress(value) {
                 </div>
             </section>
 
+            <div class="concept-box"><strong>Submission and testing checklist</strong><span>Organize your project into index.html, css/style.css, js/app.js, images/, and media/. Test every button, tab, dropdown, modal, filter, image preview, video player, and audio player. Include code comments, meaningful alt text, and responsive layouts. Do not claim that a selected file is uploaded unless you have connected a server-side upload endpoint.</span></div>
             <section class="theory-card" id="review">
                 <div class="theory-header">
                     <div>
-                        <h4>17. Review Questions</h4>
+                        <h4>18. Review Questions</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-patch-question"></i> SELF-ASSESSMENT</div>
                 </div>
@@ -822,7 +1218,7 @@ function updateProgress(value) {
             <section class="theory-card" id="references">
                 <div class="theory-header">
                     <div>
-                        <h4>18. Official References</h4>
+                        <h4>19. Official References</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-book"></i> DOCUMENTATION</div>
                 </div>
@@ -5155,6 +5551,24 @@ function updateProgress(value) {
                     }).show();
                 });
             }
+
+            // Advanced interaction lab dropdown actions.
+            const advancedActionStatus = document.getElementById('lessonAdvancedActionStatus');
+            document.getElementById('lessonDropdownPreview')?.addEventListener('click', () => {
+                if (advancedActionStatus) advancedActionStatus.textContent = 'Preview action selected. Connect this event to your resource preview.';
+            });
+            document.getElementById('lessonDropdownCopy')?.addEventListener('click', async () => {
+                const value = 'Advanced Bootstrap learning resource';
+                try {
+                    await navigator.clipboard.writeText(value);
+                    if (advancedActionStatus) advancedActionStatus.textContent = 'Resource title copied to clipboard.';
+                } catch (error) {
+                    if (advancedActionStatus) advancedActionStatus.textContent = 'Clipboard access is unavailable in this browser context.';
+                }
+            });
+            document.getElementById('lessonDropdownHelp')?.addEventListener('click', () => {
+                if (advancedActionStatus) advancedActionStatus.textContent = 'Use dropdown items to trigger your own application actions.';
+            });
 
             // Standalone close-button demonstration.
             const closeDemo = document.getElementById('closeDemoMessage');
