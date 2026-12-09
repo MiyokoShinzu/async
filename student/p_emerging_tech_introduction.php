@@ -3333,4 +3333,5 @@ require_once "../src/connection.php";
     <?php include 'globals/academic_posts_scripts.php'; ?>
 </body>
 
+
 </html>
