@@ -871,7 +871,7 @@ require_once "../src/connection.php";
                     <div class="topic-demo">
                         <div class="border rounded overflow-hidden">
                             <nav class="navbar navbar-expand navbar-dark bg-dark px-3"><span class="navbar-brand fw-semibold">Alex | Computer Engineer</span><span class="navbar-text small ms-auto">Portfolio Demo</span></nav>
-                            <div class="p-4 p-md-5" style="background:linear-gradient(135deg,#eef4ff,#f8fafc);color:#172033">
+                            <div class="p-4 p-md-5 portfolio-preview-hero" style="background:linear-gradient(135deg,#eef4ff,#f8fafc);color:#172033">
                                 <div class="small text-primary fw-bold text-uppercase">Computer Engineering Graduate</div>
                                 <h3 class="fw-bold mt-2">Building practical technology solutions.</h3>
                                 <p class="text-secondary" style="max-width:620px">I develop embedded systems, connected devices, and web applications that turn engineering ideas into usable solutions.</p>
@@ -5555,6 +5555,157 @@ require_once "../src/connection.php";
             }
         })();
     </script>
+
+
+    <style id="web-design-dark-mode-visibility-fix">
+        /* Web Design lecture: ensure Bootstrap utilities and custom content remain readable in dark mode. */
+        html[data-theme="dark"] .bootstrap-advanced-lesson {
+            color: var(--theory-text) !important;
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body p,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body li,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h1,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h2,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h3,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h4,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h5,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h6,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body label,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body small,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body .form-text {
+            color: var(--theory-secondary);
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h1,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h2,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h3,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h4,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h5,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body h6,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body strong,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .theory-body b {
+            color: var(--theory-text);
+        }
+
+        /* Bootstrap's default secondary text is too dark on dark surfaces. */
+        html[data-theme="dark"] .bootstrap-advanced-lesson .text-body-secondary,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .text-secondary,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .text-muted,
+        html[data-theme="dark"] .bootstrap-advanced-lesson small.text-body-secondary,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .small.text-body-secondary {
+            color: #c2cbd8 !important;
+        }
+
+        /* Bootstrap primary utilities retain sufficient contrast on dark backgrounds. */
+        html[data-theme="dark"] .bootstrap-advanced-lesson .text-primary {
+            color: #8abaff !important;
+        }
+
+        /* Cards, bordered panels, and tables use the lesson theme instead of Bootstrap's light defaults. */
+        html[data-theme="dark"] .bootstrap-advanced-lesson .card,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .card-body,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .card-header,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .card-footer,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .border,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .border.rounded,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .table,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .table> :not(caption)>*>* {
+            background-color: var(--theory-bg);
+            border-color: var(--theory-border) !important;
+            color: var(--theory-text);
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .card p,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .card li,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .card small {
+            color: var(--theory-secondary);
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .table thead th,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .table th {
+            background-color: var(--theory-hover);
+            color: var(--theory-text);
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .table td {
+            color: var(--theory-secondary);
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .table-responsive {
+            border-color: var(--theory-border);
+        }
+
+        /* Custom career, opportunity, and CPE application panels. */
+        html[data-theme="dark"] .bootstrap-advanced-lesson .cpe-role-grid article,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .tech-area-grid article,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .two-column-panel>div,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .emerging-visual,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .schematic-panel,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .topic-demo,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .topic-demo-sample,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .topic-type-preview,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .topic-sizing-preview,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .bs-folder-tree {
+            background-color: var(--theory-hover);
+            border-color: var(--theory-border);
+            color: var(--theory-text);
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .cpe-role-grid article span,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .tech-area-grid article span,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .tech-area-grid article em,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .two-column-panel ul,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .system-flow small,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .schematic-caption,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .reference-list,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .reference-list span {
+            color: var(--theory-secondary) !important;
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .cpe-role-grid article strong,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .tech-area-grid h5,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .tech-area-grid article>div strong,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .system-flow strong,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .reference-list strong {
+            color: var(--theory-text) !important;
+        }
+
+        /* Form controls and links inside lesson examples. */
+        html[data-theme="dark"] .bootstrap-advanced-lesson .form-control,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .form-select,
+        html[data-theme="dark"] .bootstrap-advanced-lesson input,
+        html[data-theme="dark"] .bootstrap-advanced-lesson textarea,
+        html[data-theme="dark"] .bootstrap-advanced-lesson select {
+            background-color: #111722;
+            border-color: var(--theory-border);
+            color: var(--theory-text);
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .form-control::placeholder,
+        html[data-theme="dark"] .bootstrap-advanced-lesson input::placeholder,
+        html[data-theme="dark"] .bootstrap-advanced-lesson textarea::placeholder {
+            color: #a8b4c5;
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson a:not(.btn):not(.toc-grid a) {
+            color: #8abaff;
+        }
+
+        /* Preserve the intentionally light portfolio mock-up while keeping its text legible. */
+        html[data-theme="dark"] .bootstrap-advanced-lesson .portfolio-preview-hero {
+            background: linear-gradient(135deg, #eef4ff, #f8fafc);
+            color: #172033;
+        }
+
+        html[data-theme="dark"] .bootstrap-advanced-lesson .portfolio-preview-hero h1,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .portfolio-preview-hero h2,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .portfolio-preview-hero h3,
+        html[data-theme="dark"] .bootstrap-advanced-lesson .portfolio-preview-hero p {
+            color: #172033;
+        }
+    </style>
 
 </body>
 
