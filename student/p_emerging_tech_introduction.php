@@ -54,7 +54,7 @@ require_once "../src/connection.php";
                         <a href="#cpe-connection"><span>03</span><strong>Connection to Computer Engineering</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#technology-areas"><span>04</span><strong>Technology Areas</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#engineering-impact"><span>05</span><strong>Opportunities and Challenges</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#web-connection"><span>06</span><strong>From Emerging Tech to Responsive Web Design</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#web-connection"><span>06</span><strong>From Emerging Tech to Building Web Interfaces</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#summary"><span>07</span><strong>Lesson Summary</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#key-terms"><span>08</span><strong>Key Terminology</strong><i class="bi bi-arrow-up-right"></i></a>
                         <a href="#activities"><span>09</span><strong>Discussion Activity</strong><i class="bi bi-arrow-up-right"></i></a>
@@ -301,7 +301,7 @@ require_once "../src/connection.php";
             <section class="theory-card" id="web-connection">
                 <div class="theory-header">
                     <div>
-                        <h4>6. From Emerging Technologies to Responsive Web Design</h4>
+                        <h4>6. From Emerging Technologies to Building Web Interfaces</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-window-stack"></i> NEXT TOPIC</div>
                 </div>
@@ -339,11 +339,17 @@ require_once "../src/connection.php";
                         </div>
                         <p class="visual-caption">Conceptual illustration: the same information is reorganized to fit the available screen space. It is not a live dashboard.</p>
                     </div>
-                    <div class="section-label">6.1 What is Responsive Web Design?</div>
-                    <p><strong>Responsive Web Design (RWD)</strong> is an approach to designing websites so that their layout and content adapt to different screen sizes and viewing conditions. A responsive page should remain readable and usable on a smartphone, tablet, laptop, or desktop computer. MDN identifies flexible layouts, adaptable media, and media queries as important techniques in responsive design [5].</p>
-                    <p>Responsive design matters to Computer Engineering because connected systems are often monitored and controlled through web interfaces. A technician may use a desktop computer in a laboratory, a tablet on a factory floor, or a smartphone while away from the equipment. The interface should support these different situations.</p>
-                    <div class="section-label">6.2 Why Bootstrap?</div>
-                    <p><strong>Bootstrap</strong> is a front-end framework that provides ready-to-use CSS and JavaScript components for building websites. Its grid system uses containers, rows, and columns, and supports responsive layouts across six default breakpoint tiers [6]. This allows developers to organize page content without writing every layout rule from the beginning.</p>
+                    <div class="section-label">6.1 Getting started with Bootstrap</div>
+                    <p><strong>Bootstrap</strong> is a front-end framework that provides a collection of CSS classes and reusable interface components. Instead of writing every style from scratch, developers can apply Bootstrap classes directly to HTML elements to control their appearance, spacing, alignment, and layout. Bootstrap also includes interactive components that use its JavaScript features [6].</p>
+                    <p>For this course, Bootstrap will be introduced through practical examples. Students will first learn how to include Bootstrap in an HTML page and apply its classes to elements. They will then use the framework's ready-made components before combining these skills to build complete page layouts.</p>
+                    <div class="section-label">6.2 Bootstrap classes and utilities</div>
+                    <p>Bootstrap classes are predefined class names that apply particular styles or layout behavior to HTML elements. Utility classes make common adjustments easier, including text alignment, colors, spacing, borders, display behavior, and sizing. Layout classes such as containers, rows, and columns help organize content on a page.</p>
+                    <div class="section-label">6.3 Bootstrap components</div>
+                    <p>Bootstrap components are reusable interface elements with established styles and, in some cases, built-in interaction. Examples include navigation bars, cards, buttons, alerts, dropdowns, modals, and accordions. Learning these components helps students build consistent interfaces without creating every element from the beginning.</p>
+                    <div class="section-label">6.4 Responsive Web Design</div>
+                    <p>After learning Bootstrap classes and components, students will apply <strong>Responsive Web Design (RWD)</strong>. Responsive Web Design is an approach to creating websites whose layouts and content adjust to different screen sizes and viewing conditions. A responsive page should remain readable and usable on a smartphone, tablet, laptop, or desktop computer. MDN identifies flexible layouts, adaptable media, and media queries as important techniques in responsive design [5].</p>
+                    <p>Bootstrap supports responsive development through its grid system and breakpoint-specific classes. These allow developers to change the arrangement of content at selected viewport widths. For example, dashboard cards may appear in several columns on a desktop but stack vertically on a smartphone [6].</p>
+                    <p>This sequence is useful for Computer Engineering because connected systems are often monitored and controlled through web interfaces. A technician may use a desktop computer in a laboratory, a tablet on a factory floor, or a smartphone while away from the equipment. The interface should support these different situations.</p>
                     <div class="course-info-table-wrap">
                         <table class="course-info-table">
                             <thead>
@@ -355,31 +361,31 @@ require_once "../src/connection.php";
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>Responsive layout</td>
-                                    <td>Adapts content to available screen space.</td>
-                                    <td>Monitoring pages on phones, tablets, and computers.</td>
+                                    <td>Bootstrap classes</td>
+                                    <td>Apply predefined styles and layout behavior.</td>
+                                    <td>Styling text, buttons, spacing, and page elements.</td>
                                 </tr>
                                 <tr>
-                                    <td>Bootstrap containers</td>
-                                    <td>Controls page width and horizontal spacing.</td>
-                                    <td>Organizing dashboard content.</td>
+                                    <td>Bootstrap components</td>
+                                    <td>Provide reusable interface elements.</td>
+                                    <td>Creating cards, navigation bars, alerts, and modals.</td>
                                 </tr>
                                 <tr>
                                     <td>Bootstrap grid</td>
                                     <td>Arranges content in rows and columns.</td>
-                                    <td>Displaying sensor readings and status cards.</td>
+                                    <td>Organizing dashboard readings and status cards.</td>
                                 </tr>
                                 <tr>
-                                    <td>Breakpoints</td>
-                                    <td>Changes layout behavior at selected viewport widths.</td>
-                                    <td>Changing multi-column desktop layouts into stacked mobile layouts.</td>
+                                    <td>Responsive breakpoints</td>
+                                    <td>Change layout behavior at selected viewport widths.</td>
+                                    <td>Adapting multi-column desktop layouts for smaller screens.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                     <div class="next-topic-panel">
                         <span>UP NEXT</span>
-                        <h5>Responsive Web Design using Bootstrap</h5>
+                        <h5>Introduction to Bootstrap: Classes and Components</h5>
                         <p>In the next lesson, we will move from the role of digital interfaces in connected systems to the practical task of building responsive web pages. You will work with Bootstrap containers, the grid system, columns, and breakpoints to create layouts that adjust to different screen sizes.</p>
                     </div>
                 </div>
@@ -400,7 +406,7 @@ require_once "../src/connection.php";
                         <li>Important areas include AI, IoT, edge computing, robotics, semiconductors, cybersecurity, cloud computing, immersive technologies, and quantum computing.</li>
                         <li>Engineers must evaluate usefulness, feasibility, reliability, security, energy use, accessibility, and maintenance—not only novelty.</li>
                         <li>Web interfaces help people monitor and interact with connected systems.</li>
-                        <li>Responsive Web Design makes interfaces usable across different screen sizes, while Bootstrap provides tools such as a mobile-first grid and breakpoints.</li>
+                        <li>Bootstrap provides classes and components that help developers build consistent interfaces. Responsive Web Design applies layout techniques and responsive classes so those interfaces adapt to different screen sizes.</li>
                     </ul>
                     <div class="result-box"><strong>Takeaway</strong><span>Emerging technology is not only about what is new. It is about understanding how technologies work together and how engineers can apply them responsibly to solve real problems.</span></div>
                 </div>
@@ -422,6 +428,8 @@ require_once "../src/connection.php";
                         <div><strong>Edge computing</strong><span>Processing data near the source or device where it is generated.</span></div>
                         <div><strong>Embedded system</strong><span>A computing system integrated into a larger product to perform a dedicated function.</span></div>
                         <div><strong>Cybersecurity</strong><span>The practice of protecting systems, networks, devices, and information from digital threats.</span></div>
+                        <div><strong>Bootstrap class</strong><span>A predefined class name used to apply styles or layout behavior to an HTML element.</span></div>
+                        <div><strong>Bootstrap component</strong><span>A reusable interface element, such as a navigation bar, card, button, alert, or modal, provided by Bootstrap.</span></div>
                         <div><strong>Responsive Web Design</strong><span>An approach in which web layouts adapt to different viewport sizes and device conditions.</span></div>
                         <div><strong>Bootstrap</strong><span>A front-end framework with layout tools and reusable interface components.</span></div>
                         <div><strong>Breakpoint</strong><span>A viewport width at which a responsive layout changes its arrangement or styling.</span></div>
@@ -479,12 +487,12 @@ require_once "../src/connection.php";
                             <div class="review-answer" hidden>Connected or automated systems may affect equipment, information, and people. Security helps prevent unauthorized access or control, while reliability helps ensure the system operates as expected.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>6. What is Responsive Web Design?</strong></div>
-                            <div class="review-answer" hidden>It is an approach to building websites so that their layout and content adapt to different screen sizes and viewing conditions.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>6. What is the purpose of Bootstrap classes and components?</strong></div>
+                            <div class="review-answer" hidden>Bootstrap classes apply predefined styles and layout behavior, while Bootstrap components provide reusable interface elements such as cards, navigation bars, alerts, and modals.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>7. How can Bootstrap help build a responsive monitoring dashboard?</strong></div>
-                            <div class="review-answer" hidden>Bootstrap provides responsive layout tools, including containers, a grid system, and breakpoints, which help developers arrange dashboard content for different viewport widths.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>7. How does responsive design fit into Bootstrap development?</strong></div>
+                            <div class="review-answer" hidden>After learning Bootstrap classes and components, developers can apply responsive grid classes and breakpoints to reorganize the interface for phones, tablets, and desktop screens.</div>
                         </article>
                     </div>
                 </div>
