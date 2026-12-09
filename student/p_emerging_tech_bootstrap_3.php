@@ -29,11 +29,12 @@ require_once "../src/connection.php";
     <?php include 'globals/topbar.php'; ?>
     <main class="main-content">
 
-        <div class="content-wrapper">
+
+        <div class="content-wrapper bootstrap-components-lesson">
             <div class="page-header">
                 <div>
-                    <h2>Introduction to Bootstrap Components</h2>
-                    <p>Learn how to use Bootstrap's ready-made interface components to build common parts of a website. Practice buttons, alerts, cards, badges, navigation bars, dropdowns, modals, and accordions using Visual Studio Code.</p>
+                    <h2>Bootstrap Components: Complete Component Guide</h2>
+                    <p>Explore the Bootstrap 5.3 component collection. Each section explains the component, shows a working preview, and provides an example you can study and recreate in Visual Studio Code.</p>
                 </div>
             </div>
 
@@ -41,571 +42,978 @@ require_once "../src/connection.php";
             <div class="theory-card toc-floating-panel" id="table-of-contents" aria-hidden="true">
                 <div class="theory-header">
                     <div>
-                        <h4>Lecture Contents</h4>
-                        <p>Navigate through this lesson.</p>
+                        <h4>Bootstrap Component Index</h4>
+                        <p>All major components in the Bootstrap 5.3 documentation.</p>
                     </div><button type="button" class="toc-minimize-button" id="tocMinimizeButton" aria-label="Minimize table of contents"><i class="bi bi-chevron-left"></i></button>
                 </div>
                 <div class="theory-body">
                     <div class="toc-grid">
-                        <a href="#introduction"><span>01</span><strong>Introduction</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#components"><span>02</span><strong>What Are Components?</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#buttons"><span>03</span><strong>Buttons</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#alerts"><span>04</span><strong>Alerts</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#cards"><span>05</span><strong>Cards</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#badges"><span>06</span><strong>Badges and Progress</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#navbar"><span>07</span><strong>Navigation Bars</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#dropdowns"><span>08</span><strong>Dropdowns</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#modals"><span>09</span><strong>Modals</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#accordion"><span>10</span><strong>Accordion</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#first-project"><span>11</span><strong>Start Coding in VS Code</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#practice"><span>12</span><strong>Guided Practice</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#summary"><span>13</span><strong>Summary</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#review-questions"><span>14</span><strong>Review Questions</strong><i class="bi bi-arrow-up-right"></i></a>
-                        <a href="#references"><span>15</span><strong>References</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#intro"><span>01</span><strong>Introduction</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#accordion"><span>02</span><strong>Accordion</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#alerts"><span>03</span><strong>Alerts</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#badges"><span>04</span><strong>Badges</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#breadcrumb"><span>05</span><strong>Breadcrumb</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#buttons"><span>06</span><strong>Buttons</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#button-group"><span>07</span><strong>Button Group</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#cards"><span>08</span><strong>Cards</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#carousel"><span>09</span><strong>Carousel</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#close-button"><span>10</span><strong>Close Button</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#collapse"><span>11</span><strong>Collapse</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#dropdowns"><span>12</span><strong>Dropdowns</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#list-group"><span>13</span><strong>List Group</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#modal"><span>14</span><strong>Modal</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#navbar"><span>15</span><strong>Navbar</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#nav-tabs"><span>16</span><strong>Navs and Tabs</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#offcanvas"><span>17</span><strong>Offcanvas</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#pagination"><span>18</span><strong>Pagination</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#placeholders"><span>19</span><strong>Placeholders</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#popovers"><span>20</span><strong>Popovers</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#progress"><span>21</span><strong>Progress</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#scrollspy"><span>22</span><strong>Scrollspy</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#spinners"><span>23</span><strong>Spinners</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#toasts"><span>24</span><strong>Toasts</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#tooltips"><span>25</span><strong>Tooltips</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#practice"><span>26</span><strong>VS Code Practice</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#review"><span>27</span><strong>Review Questions</strong><i class="bi bi-arrow-up-right"></i></a>
+                        <a href="#references"><span>28</span><strong>References</strong><i class="bi bi-arrow-up-right"></i></a>
                     </div>
                 </div>
             </div>
 
-            <section class="theory-card" id="introduction">
+            <section class="theory-card" id="intro">
                 <div class="theory-header">
                     <div>
-                        <h4>1. Introduction</h4>
+                        <h4>1. Introduction to Bootstrap Components</h4>
                     </div>
-                    <div class="theory-badge"><i class="bi bi-window"></i> LECTURE 04</div>
+                    <div class="theory-badge"><i class="bi bi-puzzle"></i> COMPONENT LIBRARY</div>
                 </div>
                 <div class="theory-body">
-                    <p>In the previous lesson, you learned how Bootstrap utility classes can change the appearance of HTML elements. You used classes for colors, spacing, typography, borders, and alignment.</p>
-                    <p>In this lesson, you will move one step further by using <strong>Bootstrap components</strong>. Components are pre-designed interface elements that help developers build common website features without creating every element from the beginning.</p>
-                    <p>For example, instead of manually designing a button, you can use Bootstrap's button classes. You can also create information cards, warning messages, navigation bars, dropdown menus, and dialog boxes using Bootstrap's component patterns.</p>
-                    <div class="concept-box"><strong>Lesson focus</strong><span>Understand the purpose and structure of Bootstrap components, identify the classes and attributes they use, and create a simple web page that combines several components.</span></div>
-                </div>
-            </section>
-
-            <section class="theory-card" id="components">
-                <div class="theory-header">
-                    <div>
-                        <h4>2. What Are Bootstrap Components?</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-puzzle"></i> COMPONENT BASICS</div>
-                </div>
-                <div class="theory-body">
-                    <p>A <strong>Bootstrap component</strong> is a reusable interface pattern with predefined HTML structure, CSS classes, and, when needed, JavaScript behavior. Components help keep the appearance and interaction of a website consistent.</p>
-                    <p>Some components are primarily styled with CSS, such as buttons, cards, alerts, and badges. Other components also use JavaScript to respond to user actions, such as dropdowns, modals, and accordions.</p>
+                    <p>Bootstrap components are reusable interface patterns built from HTML, CSS classes, and (for interactive components) JavaScript plugins. They help developers create familiar website features without manually implementing every style and interaction.</p>
+                    <p>Bootstrap's component documentation includes elements for navigation, feedback, content organization, user actions, overlays, and status indicators. This lesson surveys the full set of major components in the Bootstrap 5.3 documentation.</p>
+                    <div class="concept-box"><strong>Important distinction</strong><span>Some components are CSS-only, such as badges, cards, and breadcrumbs. Others need JavaScript to respond to user actions, such as carousels, dropdowns, modals, tabs, offcanvas panels, toasts, tooltips, and popovers.</span></div>
                     <div class="topic-demo">
                         <div class="topic-demo-heading">
-                            <div><strong>Visual overview: Common Bootstrap components</strong><span>COMPONENT GALLERY</span></div>
+                            <div><strong>Component categories</strong><span>WHAT YOU CAN BUILD</span></div>
                         </div>
-                        <div class="component-gallery">
-                            <div><button class="btn btn-primary btn-sm">Button</button><small>Action</small></div>
-                            <div>
-                                <div class="alert alert-success py-2 px-3 mb-0">Saved successfully</div><small>Alert</small>
-                            </div>
-                            <div class="card component-mini-card">
-                                <div class="card-body p-2"><strong>Profile</strong><small class="d-block text-muted">Card</small></div>
-                            </div>
-                            <div><span class="badge text-bg-warning">Pending</span><small>Badge</small></div>
-                            <div class="component-nav-mini"><span>My Website</span><span>Home&nbsp;&nbsp; About</span></div>
-                            <div><span class="badge text-bg-primary">Menu ▾</span><small>Dropdown trigger</small></div>
+                        <div class="bs-category-grid">
+                            <div><i class="bi bi-layout-text-window"></i><b>Content</b><span>Cards, list groups, placeholders</span></div>
+                            <div><i class="bi bi-menu-button-wide"></i><b>Navigation</b><span>Navbar, breadcrumb, tabs, pagination</span></div>
+                            <div><i class="bi bi-mouse"></i><b>Interaction</b><span>Dropdowns, collapse, modal, offcanvas</span></div>
+                            <div><i class="bi bi-bell"></i><b>Feedback</b><span>Alerts, toasts, progress, spinners</span></div>
                         </div>
-                        <p class="topic-demo-note">Each example is a familiar interface element. Bootstrap provides a recommended structure and class names for each component.</p>
                     </div>
-                    <h5>How does a component work?</h5>
+                    <h5>How Bootstrap JavaScript components work</h5>
                     <ol class="numbered-list">
-                        <li><strong>HTML structure:</strong> Write the appropriate HTML elements.</li>
-                        <li><strong>Bootstrap classes:</strong> Add the component's required class names.</li>
-                        <li><strong>Component options:</strong> Add contextual classes or attributes to customize its appearance and behavior.</li>
-                        <li><strong>JavaScript, when required:</strong> Load Bootstrap's JavaScript bundle for interactive components.</li>
+                        <li>Include Bootstrap CSS to apply the component's visual styles.</li>
+                        <li>Write the component's documented HTML structure and classes.</li>
+                        <li>For interactive components, include Bootstrap's JavaScript bundle.</li>
+                        <li>Use <code>data-bs-*</code> attributes to connect triggers and targets, or use the JavaScript API for more control.</li>
                     </ol>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Example: A basic Bootstrap button</strong><span>HTML</span></div>
-                        <pre><code>&lt;button type="button" class="btn btn-primary"&gt;
-    Click Me
-&lt;/button&gt;</code></pre>
-                    </div>
-                    <p>The <code>btn</code> class establishes the button component's base styling. The <code>btn-primary</code> class applies the primary button appearance.</p>
-                    <div class="concept-box"><strong>Remember</strong><span>Bootstrap components are not separate applications. They are HTML elements styled and, in some cases, activated by Bootstrap CSS and JavaScript.</span></div>
-                </div>
-            </section>
-
-            <section class="theory-card" id="buttons">
-                <div class="theory-header">
-                    <div>
-                        <h4>3. Bootstrap Buttons</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-hand-index"></i> BUTTON COMPONENT</div>
-                </div>
-                <div class="theory-body">
-                    <p>Buttons allow users to perform actions such as submitting a form, saving information, opening a dialog, or navigating to another part of an application. Bootstrap provides button classes that give buttons a consistent appearance.</p>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Bootstrap button styles</strong><span>BUTTON VARIANTS</span></div>
-                        </div>
-                        <div class="component-button-row">
-                            <button class="btn btn-primary">Primary</button><button class="btn btn-secondary">Secondary</button>
-                            <button class="btn btn-success">Success</button><button class="btn btn-danger">Delete</button>
-                            <button class="btn btn-warning">Warning</button><button class="btn btn-outline-primary">Outline</button>
-                        </div>
-                        <p class="topic-demo-note">These buttons demonstrate Bootstrap's contextual button variants. The labels and colors should communicate the purpose of each action.</p>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Creating different buttons</strong><span>HTML</span></div>
-                        <pre><code>&lt;button class="btn btn-primary"&gt;Save&lt;/button&gt;
-&lt;button class="btn btn-success"&gt;Submit&lt;/button&gt;
-&lt;button class="btn btn-danger"&gt;Delete&lt;/button&gt;
-&lt;button class="btn btn-outline-secondary"&gt;Cancel&lt;/button&gt;</code></pre>
-                    </div>
-                    <h5>Button sizes</h5>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Button sizes</strong><span>SMALL, DEFAULT, LARGE</span></div>
-                        </div>
-                        <div class="component-button-row align-items-center">
-                            <button class="btn btn-primary btn-sm">Small button</button>
-                            <button class="btn btn-primary">Default button</button>
-                            <button class="btn btn-primary btn-lg">Large button</button>
-                        </div>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Button size classes</strong><span>HTML</span></div>
-                        <pre><code>&lt;button class="btn btn-primary btn-sm"&gt;Small&lt;/button&gt;
-&lt;button class="btn btn-primary"&gt;Default&lt;/button&gt;
-&lt;button class="btn btn-primary btn-lg"&gt;Large&lt;/button&gt;</code></pre>
-                    </div>
-                    <p>Use a meaningful button label. For example, use <strong>Save Changes</strong> instead of a vague label such as <strong>Click Here</strong>.</p>
-                </div>
-            </section>
-
-            <section class="theory-card" id="alerts">
-                <div class="theory-header">
-                    <div>
-                        <h4>4. Bootstrap Alerts</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-info-circle"></i> ALERT COMPONENT</div>
-                </div>
-                <div class="theory-body">
-                    <p>Alerts display important feedback or information to users. They can communicate success, warnings, errors, or general information. Bootstrap uses the <code>alert</code> base class with contextual classes such as <code>alert-success</code> and <code>alert-danger</code>.</p>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Alert messages</strong><span>FEEDBACK STATES</span></div>
-                        </div>
-                        <div class="alert alert-primary" role="alert"><strong>Information:</strong> Your profile is ready to review.</div>
-                        <div class="alert alert-success" role="alert"><strong>Success:</strong> Your changes have been saved.</div>
-                        <div class="alert alert-warning" role="alert"><strong>Warning:</strong> Some required fields are incomplete.</div>
-                        <div class="alert alert-danger mb-0" role="alert"><strong>Error:</strong> The submitted information could not be processed.</div>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Creating an alert</strong><span>HTML</span></div>
-                        <pre><code>&lt;div class="alert alert-success" role="alert"&gt;
-    Your changes have been saved.
-&lt;/div&gt;</code></pre>
-                    </div>
-                    <p>The <code>role="alert"</code> attribute helps assistive technologies identify important feedback. Alerts should be clear and relevant; do not rely on color alone to communicate meaning.</p>
-                </div>
-            </section>
-
-            <section class="theory-card" id="cards">
-                <div class="theory-header">
-                    <div>
-                        <h4>5. Bootstrap Cards</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-card-text"></i> CARD COMPONENT</div>
-                </div>
-                <div class="theory-body">
-                    <p>A card is a flexible content container. It can group related information such as a profile, product, course, announcement, or dashboard summary. A typical Bootstrap card uses <code>card</code>, <code>card-body</code>, and optional elements such as <code>card-title</code>, <code>card-text</code>, and <code>card-footer</code>.</p>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: A course information card</strong><span>CARD PREVIEW</span></div>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <span class="badge text-bg-primary mb-2">COURSE</span>
-                                        <h5 class="card-title">Introduction to Programming</h5>
-                                        <p class="card-text">Learn the fundamentals of programming, problem-solving, and writing basic programs.</p>
-                                        <a href="#first-project" class="btn btn-primary btn-sm">View lesson</a>
-                                    </div>
-                                    <div class="card-footer text-muted small">Learning resource</div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="card h-100">
-                                    <div class="card-body">
-                                        <span class="badge text-bg-success mb-2">LABORATORY</span>
-                                        <h5 class="card-title">Embedded Systems</h5>
-                                        <p class="card-text">Explore microcontrollers, electronic components, and practical circuit activities.</p>
-                                        <button type="button" class="btn btn-outline-primary btn-sm">View activity</button>
-                                    </div>
-                                    <div class="card-footer text-muted small">Laboratory resource</div>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="topic-demo-note">Cards can be placed inside Bootstrap grid columns to organize multiple items into rows and columns.</p>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Basic card structure</strong><span>HTML</span></div>
-                        <pre><code>&lt;div class="card"&gt;
-    &lt;div class="card-body"&gt;
-        &lt;h5 class="card-title"&gt;Course Title&lt;/h5&gt;
-        &lt;p class="card-text"&gt;
-            A short course description.
-        &lt;/p&gt;
-        &lt;a href="#" class="btn btn-primary"&gt;
-            View Course
-        &lt;/a&gt;
-    &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-                    </div>
-                    <p>Cards are useful when several pieces of content need a consistent visual structure. Keep the content concise and group related information together.</p>
-                </div>
-            </section>
-
-            <section class="theory-card" id="badges">
-                <div class="theory-header">
-                    <div>
-                        <h4>6. Badges and Progress Bars</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-bookmark-check"></i> STATUS COMPONENTS</div>
-                </div>
-                <div class="theory-body">
-                    <p><strong>Badges</strong> are small labels used to display counts, categories, or status information. <strong>Progress bars</strong> visually represent the completion of a task or process.</p>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Status badges</strong><span>BADGE VARIANTS</span></div>
-                        </div>
-                        <div class="component-button-row">
-                            <span class="badge text-bg-primary">New</span><span class="badge text-bg-success">Completed</span>
-                            <span class="badge text-bg-warning">Pending</span><span class="badge text-bg-danger">Overdue</span>
-                            <span class="badge rounded-pill text-bg-secondary">Archived</span>
-                        </div>
-                        <hr>
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Progress bar</strong><span>COMPLETION INDICATOR</span></div>
-                        </div>
-                        <div class="d-flex justify-content-between mb-1"><small>Laboratory activity</small><small>75%</small></div>
-                        <div class="progress" role="progressbar" aria-label="Laboratory activity completion" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
-                            <div class="progress-bar" style="width:75%">75%</div>
-                        </div>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Badge and progress bar markup</strong><span>HTML</span></div>
-                        <pre><code>&lt;span class="badge text-bg-success"&gt;
-    Completed
-&lt;/span&gt;
-
-&lt;div class="progress" role="progressbar"
-     aria-valuenow="60" aria-valuemin="0"
-     aria-valuemax="100"&gt;
-    &lt;div class="progress-bar" style="width:60%"&gt;
-        60%
-    &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-                    </div>
-                    <p>For progress bars, update the width and accessible value attributes so they represent the same completion percentage.</p>
-                </div>
-            </section>
-
-            <section class="theory-card" id="navbar">
-                <div class="theory-header">
-                    <div>
-                        <h4>7. Bootstrap Navigation Bars</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-menu-button-wide"></i> NAVBAR COMPONENT</div>
-                </div>
-                <div class="theory-body">
-                    <p>A navigation bar, commonly called a <strong>navbar</strong>, provides links to important pages or sections of a website. It often contains a brand name, navigation links, and sometimes buttons or other controls.</p>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Website navigation bar</strong><span>NAVBAR PREVIEW</span></div>
-                        </div>
-                        <nav class="navbar navbar-expand component-navbar-preview rounded">
-                            <div class="container-fluid">
-                                <a class="navbar-brand fw-bold" href="#navbar">TechLearn</a>
-                                <div class="d-flex flex-wrap gap-3">
-                                    <a class="nav-link active" href="#introduction">Home</a>
-                                    <a class="nav-link" href="#cards">Courses</a>
-                                    <a class="nav-link" href="#practice">Activities</a>
-                                </div>
-                            </div>
-                        </nav>
-                        <p class="topic-demo-note">This simplified navigation bar demonstrates a brand and navigation links. A production navbar can also include a responsive collapse menu.</p>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Basic navbar structure</strong><span>HTML</span></div>
-                        <pre><code>&lt;nav class="navbar navbar-expand-lg navbar-dark bg-dark"&gt;
-    &lt;div class="container"&gt;
-        &lt;a class="navbar-brand" href="#"&gt;My Website&lt;/a&gt;
-        &lt;div class="navbar-nav"&gt;
-            &lt;a class="nav-link active" href="#"&gt;Home&lt;/a&gt;
-            &lt;a class="nav-link" href="#"&gt;About&lt;/a&gt;
-            &lt;a class="nav-link" href="#"&gt;Contact&lt;/a&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
-&lt;/nav&gt;</code></pre>
-                    </div>
-                    <p>Navbar examples can become more responsive with the collapse component and the appropriate Bootstrap JavaScript. The responsive behavior will be studied further when you reach responsive web design.</p>
-                </div>
-            </section>
-
-            <section class="theory-card" id="dropdowns">
-                <div class="theory-header">
-                    <div>
-                        <h4>8. Bootstrap Dropdowns</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-caret-down-square"></i> DROPDOWN COMPONENT</div>
-                </div>
-                <div class="theory-body">
-                    <p>A dropdown displays a list of actions or links when the user activates a trigger. It is useful when a menu contains several related options that do not need to remain visible all the time.</p>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Dropdown menu</strong><span>INTERACTIVE PREVIEW</span></div>
-                        </div>
-                        <div class="dropdown">
-                            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Account options</button>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="#dropdowns">View profile</a></li>
-                                <li><a class="dropdown-item" href="#dropdowns">Account settings</a></li>
-                                <li>
-                                    <hr class="dropdown-divider">
-                                </li>
-                                <li><a class="dropdown-item" href="#dropdowns">Sign out</a></li>
-                            </ul>
-                        </div>
-                        <p class="topic-demo-note">Select the Account options button to open the menu. This component requires Bootstrap's JavaScript functionality.</p>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Dropdown structure</strong><span>HTML</span></div>
-                        <pre><code>&lt;div class="dropdown"&gt;
-    &lt;button class="btn btn-primary dropdown-toggle"
-            type="button" data-bs-toggle="dropdown"&gt;
-        Account options
-    &lt;/button&gt;
-
-    &lt;ul class="dropdown-menu"&gt;
-        &lt;li&gt;&lt;a class="dropdown-item" href="#"&gt;
-            View profile
-        &lt;/a&gt;&lt;/li&gt;
-        &lt;li&gt;&lt;a class="dropdown-item" href="#"&gt;
-            Settings
-        &lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-&lt;/div&gt;</code></pre>
-                    </div>
-                    <p>The <code>data-bs-toggle="dropdown"</code> attribute tells Bootstrap which interactive component should be activated by the trigger.</p>
-                </div>
-            </section>
-
-            <section class="theory-card" id="modals">
-                <div class="theory-header">
-                    <div>
-                        <h4>9. Bootstrap Modals</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-window-stack"></i> MODAL COMPONENT</div>
-                </div>
-                <div class="theory-body">
-                    <p>A modal is a dialog window displayed above the current page. It is commonly used for confirmation messages, short forms, or additional information that requires the user's attention.</p>
-                    <div class="topic-demo">
-                        <div class="topic-demo-heading">
-                            <div><strong>Visual example: Open a modal dialog</strong><span>INTERACTIVE PREVIEW</span></div>
-                        </div>
-                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#lessonSampleModal">Open sample modal</button>
-                        <div class="modal fade" id="lessonSampleModal" tabindex="-1" aria-labelledby="lessonSampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="lessonSampleModalLabel">Confirm submission</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">Are you sure you want to submit your activity?</div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Confirm</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="topic-demo-note">Click the button to open the dialog. Use Cancel, Confirm, or the close icon to dismiss it.</p>
-                    </div>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Modal trigger and basic structure</strong><span>HTML</span></div>
-                        <pre><code>&lt;button class="btn btn-primary"
-        data-bs-toggle="modal"
-        data-bs-target="#confirmModal"&gt;
-    Open Modal
-&lt;/button&gt;
-
-&lt;div class="modal fade" id="confirmModal" tabindex="-1"&gt;
-    &lt;div class="modal-dialog"&gt;
-        &lt;div class="modal-content"&gt;
-            &lt;div class="modal-header"&gt;
-                &lt;h5 class="modal-title"&gt;Confirmation&lt;/h5&gt;
-                &lt;button type="button" class="btn-close"
-                        data-bs-dismiss="modal"&gt;&lt;/button&gt;
-            &lt;/div&gt;
-            &lt;div class="modal-body"&gt;
-                Continue with this action?
-            &lt;/div&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-                    </div>
-                    <p>The button's <code>data-bs-target</code> value must match the modal's <code>id</code>. The <code>data-bs-dismiss="modal"</code> attribute closes the modal.</p>
+                    <div class="concept-box"><strong>JavaScript bundle</strong><span>The Bootstrap bundle includes Popper, which is needed by dropdowns, popovers, and tooltips. Bootstrap 5 does not require jQuery.</span></div>
                 </div>
             </section>
 
             <section class="theory-card" id="accordion">
                 <div class="theory-header">
                     <div>
-                        <h4>10. Bootstrap Accordion</h4>
+                        <h4>2. Accordion</h4>
                     </div>
-                    <div class="theory-badge"><i class="bi bi-list-nested"></i> ACCORDION COMPONENT</div>
+                    <div class="theory-badge">INTERACTIVE</div>
                 </div>
                 <div class="theory-body">
-                    <p>An accordion organizes content into collapsible sections. Users can open a section to read its content and close it when it is no longer needed. Accordions are often used for frequently asked questions, instructions, and grouped information.</p>
+                    <p>An accordion displays collapsible content panels. It is useful for FAQs, instructions, and grouped information.</p>
                     <div class="topic-demo">
                         <div class="topic-demo-heading">
-                            <div><strong>Visual example: Expandable information</strong><span>INTERACTIVE PREVIEW</span></div>
+                            <div><strong>Working accordion preview</strong><span>CLICK EACH HEADING</span></div>
                         </div>
-                        <div class="accordion" id="lessonSampleAccordion">
+                        <div class="accordion" id="demoAccordion">
                             <div class="accordion-item">
-                                <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#lessonAccOne" aria-expanded="true" aria-controls="lessonAccOne">What is Bootstrap?</button></h2>
-                                <div id="lessonAccOne" class="accordion-collapse collapse show" data-bs-parent="#lessonSampleAccordion">
-                                    <div class="accordion-body">Bootstrap is a front-end toolkit that provides CSS and JavaScript tools for building web interfaces.</div>
+                                <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#accOne" aria-expanded="true" aria-controls="accOne">What is HTML?</button></h2>
+                                <div id="accOne" class="accordion-collapse collapse show" data-bs-parent="#demoAccordion">
+                                    <div class="accordion-body">HTML defines the structure and content of a web page.</div>
                                 </div>
                             </div>
                             <div class="accordion-item">
-                                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lessonAccTwo" aria-expanded="false" aria-controls="lessonAccTwo">What is a component?</button></h2>
-                                <div id="lessonAccTwo" class="accordion-collapse collapse" data-bs-parent="#lessonSampleAccordion">
-                                    <div class="accordion-body">A component is a reusable interface pattern, such as a card, alert, button, or modal.</div>
+                                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accTwo" aria-expanded="false" aria-controls="accTwo">What is CSS?</button></h2>
+                                <div id="accTwo" class="accordion-collapse collapse" data-bs-parent="#demoAccordion">
+                                    <div class="accordion-body">CSS controls the presentation and visual appearance of web content.</div>
                                 </div>
                             </div>
                             <div class="accordion-item">
-                                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lessonAccThree" aria-expanded="false" aria-controls="lessonAccThree">Why use components?</button></h2>
-                                <div id="lessonAccThree" class="accordion-collapse collapse" data-bs-parent="#lessonSampleAccordion">
-                                    <div class="accordion-body">Components save development time and help keep interface elements consistent.</div>
+                                <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accThree" aria-expanded="false" aria-controls="accThree">What is JavaScript?</button></h2>
+                                <div id="accThree" class="accordion-collapse collapse" data-bs-parent="#demoAccordion">
+                                    <div class="accordion-body">JavaScript adds behavior and interactivity to web pages.</div>
                                 </div>
                             </div>
                         </div>
-                        <p class="topic-demo-note">Select each question to expand or collapse its answer. This behavior is powered by Bootstrap JavaScript.</p>
                     </div>
                     <div class="code-example">
-                        <div class="code-example-heading"><strong>Basic accordion structure</strong><span>HTML</span></div>
-                        <pre><code>&lt;div class="accordion" id="courseAccordion"&gt;
-    &lt;div class="accordion-item"&gt;
-        &lt;h2 class="accordion-header"&gt;
-            &lt;button class="accordion-button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#lessonOne"&gt;
-                Lesson One
-            &lt;/button&gt;
-        &lt;/h2&gt;
-        &lt;div id="lessonOne"
-             class="accordion-collapse collapse show"
-             data-bs-parent="#courseAccordion"&gt;
-            &lt;div class="accordion-body"&gt;
-                Lesson content goes here.
-            &lt;/div&gt;
-        &lt;/div&gt;
+                        <div class="code-example-heading"><strong>Accordion structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="accordion" id="faq"&gt;
+  &lt;div class="accordion-item"&gt;
+    &lt;h2 class="accordion-header"&gt;
+      &lt;button class="accordion-button" data-bs-toggle="collapse"
+              data-bs-target="#answerOne"&gt;
+        What is Bootstrap?
+      &lt;/button&gt;
+    &lt;/h2&gt;
+    &lt;div id="answerOne" class="accordion-collapse collapse"
+         data-bs-parent="#faq"&gt;
+      &lt;div class="accordion-body"&gt;Answer goes here.&lt;/div&gt;
     &lt;/div&gt;
+  &lt;/div&gt;
 &lt;/div&gt;</code></pre>
                     </div>
-                    <p>Accordion triggers and content panels are connected using matching IDs and <code>data-bs-target</code> attributes.</p>
                 </div>
             </section>
 
-            <section class="theory-card" id="first-project">
+            <section class="theory-card" id="alerts">
                 <div class="theory-header">
                     <div>
-                        <h4>11. Start Coding in Visual Studio Code</h4>
+                        <h4>3. Alerts</h4>
                     </div>
-                    <div class="theory-badge"><i class="bi bi-code-square"></i> HANDS-ON</div>
+                    <div class="theory-badge">CSS + OPTIONAL JS</div>
                 </div>
                 <div class="theory-body">
-                    <p>You will now create a simple course information page using the Bootstrap components discussed in this lesson. Use the same project folder from the previous activity, or create a new folder for this exercise.</p>
-                    <h5>Step 1. Create the project file</h5>
-                    <ol class="numbered-list">
-                        <li>Open <strong>Visual Studio Code</strong>.</li>
-                        <li>Open your Bootstrap project folder.</li>
-                        <li>Create a new file named <code>components.html</code>.</li>
-                        <li>Enter the HTML structure and Bootstrap CDN links shown below.</li>
-                    </ol>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>HTML starter template with Bootstrap CDN</strong><span>HTML</span></div>
-                        <pre><code>&lt;!DOCTYPE html&gt;
-&lt;html lang="en"&gt;
-&lt;head&gt;
-    &lt;meta charset="UTF-8"&gt;
-    &lt;meta name="viewport"
-          content="width=device-width, initial-scale=1.0"&gt;
-    &lt;title&gt;Bootstrap Components&lt;/title&gt;
-
-    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-          rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous"&gt;
-&lt;/head&gt;
-&lt;body&gt;
-
-    &lt;!-- Add your Bootstrap components here --&gt;
-
-    &lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"&gt;&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;</code></pre>
-                    </div>
-                    <p>The CSS link loads Bootstrap's styles. The JavaScript bundle includes the JavaScript functionality and Popper needed by components such as dropdowns. If your previous project already has these files connected, do not add duplicate links.</p>
-                    <h5>Step 2. Add a page heading and alert</h5>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Page heading and alert</strong><span>HTML</span></div>
-                        <pre><code>&lt;div class="container my-4"&gt;
-    &lt;h1 class="mb-3"&gt;My Learning Dashboard&lt;/h1&gt;
-
-    &lt;div class="alert alert-info" role="alert"&gt;
-        Welcome! Explore the available courses below.
-    &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-                    </div>
-                    <h5>Step 3. Add a course card and button</h5>
-                    <div class="code-example">
-                        <div class="code-example-heading"><strong>Course card</strong><span>HTML</span></div>
-                        <pre><code>&lt;div class="container mb-4"&gt;
-    &lt;div class="card" style="max-width: 420px;"&gt;
-        &lt;div class="card-body"&gt;
-            &lt;span class="badge text-bg-primary mb-2"&gt;
-                AVAILABLE
-            &lt;/span&gt;
-            &lt;h5 class="card-title"&gt;Web Development&lt;/h5&gt;
-            &lt;p class="card-text"&gt;
-                Learn how to create and style web pages.
-            &lt;/p&gt;
-            &lt;button class="btn btn-primary" type="button"&gt;
-                View Course
-            &lt;/button&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-                    </div>
-                    <h5>Step 4. Run the page</h5>
-                    <ol class="numbered-list">
-                        <li>Save <code>components.html</code>.</li>
-                        <li>Open the file in your browser or use the Live Server extension in Visual Studio Code.</li>
-                        <li>Check that the alert, card, badge, and button appear with Bootstrap styling.</li>
-                        <li>Modify the component text and try a different contextual class, such as <code>btn-success</code> or <code>alert-warning</code>.</li>
-                    </ol>
+                    <p>Alerts display feedback or important information. Use contextual classes to communicate success, danger, warning, or general information. Dismissible alerts use Bootstrap JavaScript.</p>
                     <div class="topic-demo">
                         <div class="topic-demo-heading">
-                            <div><strong>Expected page appearance</strong><span>COMBINED COMPONENTS</span></div>
+                            <div><strong>Working dismissible alerts</strong><span>CLICK THE CLOSE ICON</span></div>
                         </div>
-                        <div class="border rounded-3 p-3 bg-body">
-                            <h3 class="mb-3">My Learning Dashboard</h3>
-                            <div class="alert alert-info" role="alert">Welcome! Explore the available courses below.</div>
-                            <div class="card" style="max-width:420px">
-                                <div class="card-body">
-                                    <span class="badge text-bg-primary mb-2">AVAILABLE</span>
-                                    <h5 class="card-title">Web Development</h5>
-                                    <p class="card-text">Learn how to create and style web pages.</p>
-                                    <button class="btn btn-primary" type="button">View Course</button>
+                        <div class="alert alert-success alert-dismissible fade show" role="alert"><strong>Success!</strong> Your changes have been saved.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert"><strong>Notice:</strong> This message can be dismissed too.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Dismissible alert</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="alert alert-success alert-dismissible fade show"
+     role="alert"&gt;
+  Your changes have been saved.
+  &lt;button type="button" class="btn-close"
+          data-bs-dismiss="alert" aria-label="Close"&gt;&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="badges">
+                <div class="theory-header">
+                    <div>
+                        <h4>4. Badges</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Badges are compact labels used to show counts, categories, or status. They are commonly placed beside headings, navigation labels, or list items.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Badge variations</strong><span>STATUS LABELS</span></div>
+                        </div>
+                        <div class="bs-preview-row"><span class="badge text-bg-primary">New</span><span class="badge text-bg-success">Completed</span><span class="badge text-bg-warning">Pending</span><span class="badge text-bg-danger">Overdue</span><span class="badge rounded-pill text-bg-secondary">Archived</span>
+                            <h5 class="mb-0">Inbox <span class="badge text-bg-primary">4</span></h5>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Badge example</strong><span>HTML</span></div>
+                        <pre><code>&lt;span class="badge text-bg-success"&gt;Completed&lt;/span&gt;
+&lt;h5&gt;Inbox &lt;span class="badge text-bg-primary"&gt;4&lt;/span&gt;&lt;/h5&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="breadcrumb">
+                <div class="theory-header">
+                    <div>
+                        <h4>5. Breadcrumb</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Breadcrumbs show the user's current location within a website's hierarchy. They help users navigate back to parent pages.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Breadcrumb preview</strong><span>PAGE HIERARCHY</span></div>
+                        </div>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item"><a href="#breadcrumb">Home</a></li>
+                                <li class="breadcrumb-item"><a href="#breadcrumb">Courses</a></li>
+                                <li class="breadcrumb-item"><a href="#breadcrumb">Web Development</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Bootstrap</li>
+                            </ol>
+                        </nav>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Breadcrumb structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;nav aria-label="breadcrumb"&gt;
+  &lt;ol class="breadcrumb"&gt;
+    &lt;li class="breadcrumb-item"&gt;&lt;a href="#"&gt;Home&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="breadcrumb-item"&gt;&lt;a href="#"&gt;Courses&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="breadcrumb-item active" aria-current="page"&gt;
+      Bootstrap
+    &lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/nav&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="buttons">
+                <div class="theory-header">
+                    <div>
+                        <h4>6. Buttons</h4>
+                    </div>
+                    <div class="theory-badge">CSS + JS TOGGLES</div>
+                </div>
+                <div class="theory-body">
+                    <p>Buttons trigger actions such as saving, submitting, opening a dialog, or changing a selection. Bootstrap provides contextual variants, outline styles, sizes, and toggle states.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Button styles and sizes</strong><span>BUTTON VARIANTS</span></div>
+                        </div>
+                        <div class="bs-preview-row"><button class="btn btn-primary">Primary</button><button class="btn btn-success">Success</button><button class="btn btn-danger">Delete</button><button class="btn btn-outline-primary">Outline</button><button class="btn btn-primary btn-sm">Small</button><button class="btn btn-primary btn-lg">Large</button></div>
+                        <hr>
+                        <div class="topic-demo-heading">
+                            <div><strong>Toggle button state</strong><span>JAVASCRIPT PLUGIN</span></div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="button" aria-pressed="false">Toggle selection</button>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Button markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;button type="button" class="btn btn-primary"&gt;Save&lt;/button&gt;
+&lt;button type="button" class="btn btn-outline-secondary"&gt;Cancel&lt;/button&gt;
+&lt;button type="button" class="btn btn-primary btn-lg"&gt;Large&lt;/button&gt;
+&lt;button type="button" class="btn btn-outline-primary"
+        data-bs-toggle="button" aria-pressed="false"&gt;
+  Toggle
+&lt;/button&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="button-group">
+                <div class="theory-header">
+                    <div>
+                        <h4>7. Button Group</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Button groups place related buttons together as a single control. They are useful for grouped actions, view selectors, and toolbars.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Button group preview</strong><span>RELATED ACTIONS</span></div>
+                        </div>
+                        <div class="btn-group" role="group" aria-label="Text alignment"><button type="button" class="btn btn-outline-primary">Left</button><button type="button" class="btn btn-outline-primary">Center</button><button type="button" class="btn btn-outline-primary">Right</button></div>
+                        <div class="btn-toolbar mt-3" role="toolbar" aria-label="Toolbar example">
+                            <div class="btn-group me-2" role="group"><button class="btn btn-secondary">1</button><button class="btn btn-secondary">2</button><button class="btn btn-secondary">3</button></div>
+                            <div class="btn-group" role="group"><button class="btn btn-outline-secondary">Undo</button><button class="btn btn-outline-secondary">Redo</button></div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Button group structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="btn-group" role="group"
+     aria-label="View options"&gt;
+  &lt;button class="btn btn-outline-primary"&gt;List&lt;/button&gt;
+  &lt;button class="btn btn-outline-primary"&gt;Grid&lt;/button&gt;
+  &lt;button class="btn btn-outline-primary"&gt;Cards&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="cards">
+                <div class="theory-header">
+                    <div>
+                        <h4>8. Cards</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Cards group related information into flexible content containers. A card may contain a header, body, image, title, text, links, and footer.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Course card previews</strong><span>CONTENT CONTAINERS</span></div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body"><span class="badge text-bg-primary mb-2">AVAILABLE</span>
+                                        <h5 class="card-title">Web Development</h5>
+                                        <p class="card-text">Learn how to build and style web pages using HTML, CSS, and Bootstrap.</p><a href="#practice" class="btn btn-primary btn-sm">View course</a>
+                                    </div>
+                                    <div class="card-footer">Course resource</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-header">Laboratory</div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">Embedded Systems</h5>
+                                        <p class="card-text">Explore microcontrollers and practical circuit activities.</p><a href="#practice" class="btn btn-outline-primary btn-sm">Open activity</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <p class="topic-demo-note">Your page should contain a heading, an alert message, and a course card with a badge and button.</p>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Card structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="card"&gt;
+  &lt;div class="card-body"&gt;
+    &lt;h5 class="card-title"&gt;Course title&lt;/h5&gt;
+    &lt;p class="card-text"&gt;Course description.&lt;/p&gt;
+    &lt;a href="#" class="btn btn-primary"&gt;View course&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="carousel">
+                <div class="theory-header">
+                    <div>
+                        <h4>9. Carousel</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE</div>
+                </div>
+                <div class="theory-body">
+                    <p>A carousel cycles through a series of slides. It can display announcements, featured content, or image galleries. Controls and indicators allow users to move between slides.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working carousel preview</strong><span>USE THE ARROWS OR INDICATORS</span></div>
+                        </div>
+                        <div id="lessonCarousel" class="carousel slide" data-bs-ride="false">
+                            <div class="carousel-indicators"><button type="button" data-bs-target="#lessonCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button><button type="button" data-bs-target="#lessonCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button><button type="button" data-bs-target="#lessonCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button></div>
+                            <div class="carousel-inner rounded-3">
+                                <div class="carousel-item active">
+                                    <div class="bs-carousel-panel bg-primary"><span>01</span>
+                                        <h5>Learn HTML</h5>
+                                        <p>Build the structure of a web page.</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-item">
+                                    <div class="bs-carousel-panel bg-success"><span>02</span>
+                                        <h5>Style with CSS</h5>
+                                        <p>Control the appearance of your content.</p>
+                                    </div>
+                                </div>
+                                <div class="carousel-item">
+                                    <div class="bs-carousel-panel bg-dark"><span>03</span>
+                                        <h5>Add Bootstrap</h5>
+                                        <p>Create interfaces with reusable components.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#lessonCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#lessonCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Carousel structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;div id="myCarousel" class="carousel slide"&gt;
+  &lt;div class="carousel-inner"&gt;
+    &lt;div class="carousel-item active"&gt;
+      &lt;div class="p-5 bg-primary text-white"&gt;Slide one&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="carousel-item"&gt;
+      &lt;div class="p-5 bg-success text-white"&gt;Slide two&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;button class="carousel-control-prev" type="button"
+          data-bs-target="#myCarousel" data-bs-slide="prev"&gt;
+    &lt;span class="carousel-control-prev-icon"&gt;&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;button class="carousel-control-next" type="button"
+          data-bs-target="#myCarousel" data-bs-slide="next"&gt;
+    &lt;span class="carousel-control-next-icon"&gt;&lt;/span&gt;
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="close-button">
+                <div class="theory-header">
+                    <div>
+                        <h4>10. Close Button</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>The close button is a compact control used to dismiss elements such as alerts, modals, and other dismissible interface areas. By itself, it provides the visual control; a dismissal action is connected through a component or custom JavaScript.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Close button preview</strong><span>DISMISS AN EXAMPLE MESSAGE</span></div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between border rounded p-3 bs-close-demo" id="closeDemoMessage"><span>This sample message can be closed.</span><button type="button" class="btn-close" aria-label="Close" id="closeDemoButton"></button></div>
+                        <button class="btn btn-sm btn-outline-primary mt-2" type="button" id="restoreCloseDemo">Restore message</button>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Close button markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;button type="button" class="btn-close"
+        aria-label="Close"&gt;&lt;/button&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="collapse">
+                <div class="theory-header">
+                    <div>
+                        <h4>11. Collapse</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE</div>
+                </div>
+                <div class="theory-body">
+                    <p>Collapse shows or hides a content area. It is the underlying plugin used by components such as accordions and responsive navigation menus.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working collapse preview</strong><span>SHOW OR HIDE CONTENT</span></div>
+                        </div>
+                        <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLessonContent" aria-expanded="false" aria-controls="collapseLessonContent">Toggle lesson details</button>
+                        <div class="collapse mt-3" id="collapseLessonContent">
+                            <div class="card card-body">This content is controlled by the Bootstrap Collapse JavaScript plugin. Click the button again to hide this panel.</div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Collapse markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;button class="btn btn-primary" type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#moreInfo"&gt;
+  Show details
+&lt;/button&gt;
+&lt;div class="collapse" id="moreInfo"&gt;
+  &lt;div class="card card-body"&gt;Hidden content.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="dropdowns">
+                <div class="theory-header">
+                    <div>
+                        <h4>12. Dropdowns</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE + POPPER</div>
+                </div>
+                <div class="theory-body">
+                    <p>Dropdowns display a menu of links or actions when a user activates a trigger. Bootstrap uses Popper to position dropdown menus.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working dropdown preview</strong><span>OPEN THE MENU</span></div>
+                        </div>
+                        <div class="dropdown"><button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Account options</button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#dropdowns">View profile</a></li>
+                                <li><a class="dropdown-item" href="#dropdowns">Settings</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><button class="dropdown-item" type="button">Sign out</button></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Dropdown markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="dropdown"&gt;
+  &lt;button class="btn btn-primary dropdown-toggle"
+          data-bs-toggle="dropdown" aria-expanded="false"&gt;
+    Account options
+  &lt;/button&gt;
+  &lt;ul class="dropdown-menu"&gt;
+    &lt;li&gt;&lt;a class="dropdown-item" href="#"&gt;Profile&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class="dropdown-item" href="#"&gt;Settings&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="list-group">
+                <div class="theory-header">
+                    <div>
+                        <h4>13. List Group</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>List groups display a series of related items. They can show simple lists, linked navigation items, active selections, or contextual status.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>List group preview</strong><span>COURSE MODULES</span></div>
+                        </div>
+                        <div class="list-group"><a href="#list-group" class="list-group-item list-group-item-action active" aria-current="true">Module 1: HTML Basics</a><a href="#list-group" class="list-group-item list-group-item-action">Module 2: CSS Fundamentals</a><a href="#list-group" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">Module 3: Bootstrap <span class="badge text-bg-primary rounded-pill">New</span></a></div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>List group markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="list-group"&gt;
+  &lt;a href="#" class="list-group-item list-group-item-action active"&gt;
+    Module 1
+  &lt;/a&gt;
+  &lt;a href="#" class="list-group-item list-group-item-action"&gt;
+    Module 2
+  &lt;/a&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="modal">
+                <div class="theory-header">
+                    <div>
+                        <h4>14. Modal</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE</div>
+                </div>
+                <div class="theory-body">
+                    <p>A modal is a dialog displayed above the current page. It is commonly used for confirmations, short forms, or focused information.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working modal preview</strong><span>OPEN THE DIALOG</span></div>
+                        </div>
+                        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#componentDemoModal">Open sample modal</button>
+                        <div class="modal fade" id="componentDemoModal" tabindex="-1" aria-labelledby="componentDemoModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="componentDemoModalLabel">Confirm activity</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">Are you ready to submit your activity?</div>
+                                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Confirm</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Modal trigger</strong><span>HTML</span></div>
+                        <pre><code>&lt;button class="btn btn-primary" data-bs-toggle="modal"
+        data-bs-target="#myModal"&gt;Open modal&lt;/button&gt;
+
+&lt;div class="modal fade" id="myModal" tabindex="-1"&gt;
+  &lt;div class="modal-dialog"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;div class="modal-header"&gt;
+        &lt;h5 class="modal-title"&gt;Dialog title&lt;/h5&gt;
+        &lt;button class="btn-close" data-bs-dismiss="modal"&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="modal-body"&gt;Dialog content.&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="navbar">
+                <div class="theory-header">
+                    <div>
+                        <h4>15. Navbar</h4>
+                    </div>
+                    <div class="theory-badge">CSS + COLLAPSE JS</div>
+                </div>
+                <div class="theory-body">
+                    <p>A navbar provides site-wide navigation. It can contain a brand, navigation links, dropdowns, and controls. Responsive navbar expand/collapse behavior uses Bootstrap's Collapse JavaScript plugin.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Navbar preview</strong><span>BRAND AND NAVIGATION</span></div>
+                        </div>
+                        <nav class="navbar navbar-expand-lg bg-body-tertiary border rounded">
+                            <div class="container-fluid"><a class="navbar-brand fw-bold" href="#navbar">TechLearn</a><button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#demoNavbarContent" aria-controls="demoNavbarContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                                <div class="collapse navbar-collapse" id="demoNavbarContent">
+                                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                        <li class="nav-item"><a class="nav-link active" href="#navbar">Home</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="#cards">Courses</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="#practice">Activities</a></li>
+                                    </ul><span class="navbar-text">Student Portal</span>
+                                </div>
+                            </div>
+                        </nav>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Navbar structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;nav class="navbar navbar-expand-lg bg-body-tertiary"&gt;
+  &lt;div class="container-fluid"&gt;
+    &lt;a class="navbar-brand" href="#"&gt;My Website&lt;/a&gt;
+    &lt;button class="navbar-toggler" type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navContent"&gt;
+      &lt;span class="navbar-toggler-icon"&gt;&lt;/span&gt;
+    &lt;/button&gt;
+    &lt;div class="collapse navbar-collapse" id="navContent"&gt;
+      &lt;ul class="navbar-nav"&gt;
+        &lt;li class="nav-item"&gt;&lt;a class="nav-link" href="#"&gt;Home&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="nav-tabs">
+                <div class="theory-header">
+                    <div>
+                        <h4>16. Navs and Tabs</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE TABS</div>
+                </div>
+                <div class="theory-body">
+                    <p>Navs provide navigation links. When combined with the Tab JavaScript plugin, tabs switch between related content panels without navigating away from the page.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working tabs preview</strong><span>SELECT A TAB</span></div>
+                        </div>
+                        <ul class="nav nav-tabs" id="lessonTabs" role="tablist">
+                            <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-html" data-bs-toggle="tab" data-bs-target="#pane-html" type="button" role="tab" aria-controls="pane-html" aria-selected="true">HTML</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-css" data-bs-toggle="tab" data-bs-target="#pane-css" type="button" role="tab" aria-controls="pane-css" aria-selected="false">CSS</button></li>
+                            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-js" data-bs-toggle="tab" data-bs-target="#pane-js" type="button" role="tab" aria-controls="pane-js" aria-selected="false">JavaScript</button></li>
+                        </ul>
+                        <div class="tab-content border border-top-0 rounded-bottom p-3" id="lessonTabContent">
+                            <div class="tab-pane fade show active" id="pane-html" role="tabpanel" aria-labelledby="tab-html" tabindex="0">HTML defines the structure of the page.</div>
+                            <div class="tab-pane fade" id="pane-css" role="tabpanel" aria-labelledby="tab-css" tabindex="0">CSS controls the presentation and layout.</div>
+                            <div class="tab-pane fade" id="pane-js" role="tabpanel" aria-labelledby="tab-js" tabindex="0">JavaScript adds behavior and interactivity.</div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Tab trigger pattern</strong><span>HTML</span></div>
+                        <pre><code>&lt;button class="nav-link active" data-bs-toggle="tab"
+        data-bs-target="#htmlPane" type="button"&gt;
+  HTML
+&lt;/button&gt;
+&lt;div class="tab-pane fade show active" id="htmlPane"&gt;
+  HTML content
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="offcanvas">
+                <div class="theory-header">
+                    <div>
+                        <h4>17. Offcanvas</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE</div>
+                </div>
+                <div class="theory-body">
+                    <p>Offcanvas displays a panel that slides into view from an edge of the screen. It is useful for side navigation, filters, and additional controls.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working offcanvas preview</strong><span>OPEN THE SIDE PANEL</span></div>
+                        </div>
+                        <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#lessonOffcanvas" aria-controls="lessonOffcanvas">Open side panel</button>
+                        <div class="offcanvas offcanvas-end" tabindex="-1" id="lessonOffcanvas" aria-labelledby="lessonOffcanvasLabel">
+                            <div class="offcanvas-header">
+                                <h5 class="offcanvas-title" id="lessonOffcanvasLabel">Course menu</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+                            </div>
+                            <div class="offcanvas-body">
+                                <p>Use this panel for navigation or additional content.</p>
+                                <div class="list-group"><a href="#intro" class="list-group-item list-group-item-action">Introduction</a><a href="#practice" class="list-group-item list-group-item-action">Practice</a></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Offcanvas trigger and panel</strong><span>HTML</span></div>
+                        <pre><code>&lt;button class="btn btn-primary" data-bs-toggle="offcanvas"
+        data-bs-target="#sidePanel"&gt;Open panel&lt;/button&gt;
+&lt;div class="offcanvas offcanvas-end" tabindex="-1" id="sidePanel"&gt;
+  &lt;div class="offcanvas-header"&gt;
+    &lt;h5 class="offcanvas-title"&gt;Menu&lt;/h5&gt;
+    &lt;button class="btn-close" data-bs-dismiss="offcanvas"&gt;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="offcanvas-body"&gt;Panel content.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="pagination">
+                <div class="theory-header">
+                    <div>
+                        <h4>18. Pagination</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Pagination divides a large collection of records into pages. It provides controls that let users move between page numbers, previous pages, and next pages.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Pagination preview</strong><span>PAGE NAVIGATION</span></div>
+                        </div>
+                        <nav aria-label="Example pagination">
+                            <ul class="pagination mb-0">
+                                <li class="page-item disabled"><a class="page-link" href="#pagination" tabindex="-1" aria-disabled="true">Previous</a></li>
+                                <li class="page-item active" aria-current="page"><a class="page-link" href="#pagination">1</a></li>
+                                <li class="page-item"><a class="page-link" href="#pagination">2</a></li>
+                                <li class="page-item"><a class="page-link" href="#pagination">3</a></li>
+                                <li class="page-item"><a class="page-link" href="#pagination">Next</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Pagination structure</strong><span>HTML</span></div>
+                        <pre><code>&lt;nav aria-label="Page navigation"&gt;
+  &lt;ul class="pagination"&gt;
+    &lt;li class="page-item"&gt;&lt;a class="page-link" href="#"&gt;Previous&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="page-item active"&gt;&lt;a class="page-link" href="#"&gt;1&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="page-item"&gt;&lt;a class="page-link" href="#"&gt;2&lt;/a&gt;&lt;/li&gt;
+    &lt;li class="page-item"&gt;&lt;a class="page-link" href="#"&gt;Next&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+                    </div>
+                    <p>Bootstrap styles the controls, but the developer must implement the actual page-changing logic or connect the links to server-side pagination.</p>
+                </div>
+            </section>
+
+            <section class="theory-card" id="placeholders">
+                <div class="theory-header">
+                    <div>
+                        <h4>19. Placeholders</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Placeholders represent content that is still loading. They help communicate that information will appear shortly and can reduce the feeling of an empty page.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Placeholder preview</strong><span>LOADING STATE</span></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-body"><span class="placeholder col-6"></span>
+                                <p class="card-text mt-3"><span class="placeholder col-7"></span><span class="placeholder col-4"></span><span class="placeholder col-4"></span><span class="placeholder col-6"></span><span class="placeholder col-8"></span></p><a class="btn btn-primary disabled placeholder col-4" aria-disabled="true"></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Placeholder markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;span class="placeholder col-6"&gt;&lt;/span&gt;
+&lt;span class="placeholder col-4"&gt;&lt;/span&gt;
+&lt;span class="placeholder col-8"&gt;&lt;/span&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="popovers">
+                <div class="theory-header">
+                    <div>
+                        <h4>20. Popovers</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE + POPPER</div>
+                </div>
+                <div class="theory-body">
+                    <p>Popovers display a small title and content panel near a trigger. They are useful for brief additional information. Popovers require Bootstrap JavaScript and Popper.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working popover preview</strong><span>CLICK TO DISPLAY</span></div>
+                        </div>
+                        <button type="button" class="btn btn-lg btn-danger" data-bs-toggle="popover" title="Popover title" data-bs-content="This content is displayed in a Bootstrap popover.">Click for popover</button>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Popover trigger</strong><span>HTML + JAVASCRIPT</span></div>
+                        <pre><code>&lt;button type="button" class="btn btn-primary"
+        data-bs-toggle="popover"
+        title="Helpful information"
+        data-bs-content="Additional details appear here."&gt;
+  Show popover
+&lt;/button&gt;
+
+&lt;script&gt;
+  const popoverTriggerList =
+    document.querySelectorAll('[data-bs-toggle="popover"]');
+  [...popoverTriggerList].forEach(element =&gt; {
+    new bootstrap.Popover(element);
+  });
+&lt;/script&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="progress">
+                <div class="theory-header">
+                    <div>
+                        <h4>21. Progress</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Progress bars show the completion level of a task or process. Their width represents the percentage completed. The application must update the width and accessible values when progress changes.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Progress bar examples</strong><span>COMPLETION LEVELS</span></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1"><span>Reading</span><span>25%</span></div>
+                            <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width:25%">25%</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1"><span>Laboratory</span><span>60%</span></div>
+                            <div class="progress" role="progressbar" aria-label="Laboratory progress" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-success" style="width:60%">60%</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between mb-1"><span>Final project</span><span>90%</span></div>
+                            <div class="progress" role="progressbar" aria-label="Final project progress" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar bg-warning text-dark" style="width:90%">90%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Progress bar markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="progress" role="progressbar"
+     aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"&gt;
+  &lt;div class="progress-bar" style="width:70%"&gt;70%&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="scrollspy">
+                <div class="theory-header">
+                    <div>
+                        <h4>22. Scrollspy</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE SCROLL</div>
+                </div>
+                <div class="theory-body">
+                    <p>Scrollspy automatically updates navigation link states based on the section currently visible in a scrollable area. It is useful for long pages with section navigation.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working scrollspy preview</strong><span>SCROLL INSIDE THE PANEL</span></div>
+                        </div>
+                        <div class="bs-scrollspy-demo border rounded" data-bs-spy="scroll" data-bs-target="#scrollspyNav" data-bs-smooth-scroll="true" tabindex="0">
+                            <nav id="scrollspyNav" class="nav nav-pills flex-column p-2 border-bottom"><a class="nav-link active" href="#spy-one">Section one</a><a class="nav-link" href="#spy-two">Section two</a><a class="nav-link" href="#spy-three">Section three</a></nav>
+                            <div class="p-3">
+                                <h5 id="spy-one">Section one</h5>
+                                <p>Scrollspy watches the scroll position and updates the active navigation item.</p>
+                                <p>Keep scrolling to see the next section become active.</p>
+                                <hr>
+                                <h5 id="spy-two">Section two</h5>
+                                <p>This is the second section in the scrollable demonstration area.</p>
+                                <p>Its navigation item becomes active as this section enters the observed area.</p>
+                                <hr>
+                                <h5 id="spy-three">Section three</h5>
+                                <p>This is the final section of the scrollspy demonstration.</p>
+                                <p>The active state helps users identify their current location.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Scrollspy attributes</strong><span>HTML</span></div>
+                        <pre><code>&lt;div data-bs-spy="scroll"
+     data-bs-target="#sectionNavigation"
+     tabindex="0"&gt;
+  &lt;nav id="sectionNavigation"&gt;
+    &lt;a href="#partOne"&gt;Part one&lt;/a&gt;
+    &lt;a href="#partTwo"&gt;Part two&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section id="partOne"&gt;...&lt;/section&gt;
+  &lt;section id="partTwo"&gt;...&lt;/section&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="spinners">
+                <div class="theory-header">
+                    <div>
+                        <h4>23. Spinners</h4>
+                    </div>
+                    <div class="theory-badge">CSS COMPONENT</div>
+                </div>
+                <div class="theory-body">
+                    <p>Spinners indicate that an operation is in progress, such as loading data or submitting a request. They should be paired with understandable status text for accessibility.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Spinner previews</strong><span>LOADING INDICATORS</span></div>
+                        </div>
+                        <div class="bs-preview-row align-items-center">
+                            <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+                            <div class="spinner-grow text-success" role="status"><span class="visually-hidden">Loading...</span></div><button class="btn btn-primary" type="button" disabled><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading...</button>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Spinner markup</strong><span>HTML</span></div>
+                        <pre><code>&lt;div class="spinner-border text-primary" role="status"&gt;
+  &lt;span class="visually-hidden"&gt;Loading...&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;div class="spinner-grow text-success" role="status"&gt;
+  &lt;span class="visually-hidden"&gt;Loading...&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="toasts">
+                <div class="theory-header">
+                    <div>
+                        <h4>24. Toasts</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE</div>
+                </div>
+                <div class="theory-body">
+                    <p>Toasts are lightweight notification messages that appear temporarily, often near a corner of the screen. They are useful for brief feedback such as "Saved" or "Message sent".</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working toast preview</strong><span>SHOW A NOTIFICATION</span></div>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="showLessonToast">Show toast notification</button>
+                        <div class="bs-toast-stage mt-3">
+                            <div class="toast" id="lessonToast" role="alert" aria-live="assertive" aria-atomic="true">
+                                <div class="toast-header"><span class="bs-toast-dot me-2"></span><strong class="me-auto">TechLearn</strong><small>Just now</small><button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button></div>
+                                <div class="toast-body">Your activity has been saved successfully.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Toast JavaScript</strong><span>HTML + JAVASCRIPT</span></div>
+                        <pre><code>&lt;div class="toast" id="myToast" role="alert"&gt;
+  &lt;div class="toast-header"&gt;
+    &lt;strong class="me-auto"&gt;Notification&lt;/strong&gt;
+    &lt;button class="btn-close" data-bs-dismiss="toast"&gt;&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="toast-body"&gt;Saved successfully.&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  const toastElement = document.getElementById('myToast');
+  const toast = new bootstrap.Toast(toastElement);
+  toast.show();
+&lt;/script&gt;</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="theory-card" id="tooltips">
+                <div class="theory-header">
+                    <div>
+                        <h4>25. Tooltips</h4>
+                    </div>
+                    <div class="theory-badge">INTERACTIVE + POPPER</div>
+                </div>
+                <div class="theory-body">
+                    <p>Tooltips show short labels when a user hovers over, focuses on, or activates an element. They are useful for brief hints, but important information should remain visible in the page content.</p>
+                    <div class="topic-demo">
+                        <div class="topic-demo-heading">
+                            <div><strong>Working tooltip preview</strong><span>HOVER OR FOCUS THE BUTTON</span></div>
+                        </div>
+                        <button type="button" class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="This is a Bootstrap tooltip.">Hover or focus me</button>
+                    </div>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Tooltip initialization</strong><span>HTML + JAVASCRIPT</span></div>
+                        <pre><code>&lt;button type="button" class="btn btn-secondary"
+        data-bs-toggle="tooltip"
+        title="Helpful short description"&gt;
+  Hover over me
+&lt;/button&gt;
+
+&lt;script&gt;
+  const tooltipElements =
+    document.querySelectorAll('[data-bs-toggle="tooltip"]');
+  tooltipElements.forEach(element =&gt; {
+    new bootstrap.Tooltip(element);
+  });
+&lt;/script&gt;</code></pre>
                     </div>
                 </div>
             </section>
@@ -613,97 +1021,124 @@ require_once "../src/connection.php";
             <section class="theory-card" id="practice">
                 <div class="theory-header">
                     <div>
-                        <h4>12. Guided Practice</h4>
+                        <h4>26. Start Coding in Visual Studio Code</h4>
                     </div>
-                    <div class="theory-badge"><i class="bi bi-pencil-square"></i> APPLY YOUR LEARNING</div>
+                    <div class="theory-badge"><i class="bi bi-code-square"></i> HANDS-ON</div>
                 </div>
                 <div class="theory-body">
-                    <p>Extend your <code>components.html</code> page. Add the following features and test them in your browser.</p>
+                    <p>Create a new file named <code>bootstrap_components_practice.html</code> in your project folder. This starter template loads Bootstrap CSS and the JavaScript bundle from the CDN.</p>
+                    <div class="code-example">
+                        <div class="code-example-heading"><strong>Starter HTML document</strong><span>HTML — VS CODE</span></div>
+                        <pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Bootstrap Components Practice&lt;/title&gt;
+  &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        rel="stylesheet"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;main class="container py-4"&gt;
+    &lt;h1&gt;My Components Page&lt;/h1&gt;
+    &lt;div class="alert alert-info" role="alert"&gt;
+      Welcome to my page!
+    &lt;/div&gt;
+
+    &lt;div class="card" style="max-width: 25rem;"&gt;
+      &lt;div class="card-body"&gt;
+        &lt;h5 class="card-title"&gt;My First Card&lt;/h5&gt;
+        &lt;p class="card-text"&gt;This card uses Bootstrap.&lt;/p&gt;
+        &lt;button class="btn btn-primary" type="button"
+                data-bs-toggle="modal" data-bs-target="#practiceModal"&gt;
+          Open details
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/main&gt;
+
+  &lt;div class="modal fade" id="practiceModal" tabindex="-1"
+       aria-labelledby="practiceModalLabel" aria-hidden="true"&gt;
+    &lt;div class="modal-dialog"&gt;
+      &lt;div class="modal-content"&gt;
+        &lt;div class="modal-header"&gt;
+          &lt;h5 class="modal-title" id="practiceModalLabel"&gt;Details&lt;/h5&gt;
+          &lt;button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Close"&gt;&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div class="modal-body"&gt;This is a working modal.&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                    </div>
+                    <h5>Practice tasks</h5>
                     <ol class="numbered-list">
-                        <li>Add three buttons: Primary, Success, and Danger.</li>
-                        <li>Create an alert that informs users that a new course is available.</li>
-                        <li>Create two course cards with different titles and descriptions.</li>
-                        <li>Add a badge to each card to show its status.</li>
-                        <li>Create a dropdown menu containing at least three options.</li>
-                        <li>Create a modal that asks the user to confirm an action.</li>
-                        <li>Add an accordion with two questions and their answers.</li>
+                        <li>Add a breadcrumb above the page heading.</li>
+                        <li>Create three course cards and use badges to show their status.</li>
+                        <li>Add a dropdown containing at least three links.</li>
+                        <li>Add a tab section with three tabs.</li>
+                        <li>Create an accordion with two questions.</li>
+                        <li>Add a toast notification and a tooltip.</li>
+                        <li>Test every interactive component in your browser.</li>
                     </ol>
-                    <div class="concept-box"><strong>Submission reminder</strong><span>Save your HTML file and capture a screenshot of the completed page in your browser. Make sure the screenshot shows the components you created.</span></div>
+                    <div class="concept-box"><strong>Submission</strong><span>Submit your HTML file and a screenshot of the completed page. Demonstrate at least three JavaScript-powered components, such as a dropdown, modal, toast, or accordion.</span></div>
                 </div>
             </section>
 
-            <section class="theory-card" id="summary">
+            <section class="theory-card" id="review">
                 <div class="theory-header">
                     <div>
-                        <h4>13. Lesson Summary</h4>
-                    </div>
-                    <div class="theory-badge"><i class="bi bi-journal-check"></i> KEY TAKEAWAYS</div>
-                </div>
-                <div class="theory-body">
-                    <p>Bootstrap components provide reusable patterns for common website interface elements. By combining the correct HTML structure with Bootstrap classes, you can build consistent interface features more efficiently.</p>
-                    <div class="key-point-grid">
-                        <div><strong>Buttons</strong><span>Provide controls for user actions.</span></div>
-                        <div><strong>Alerts</strong><span>Display feedback and important messages.</span></div>
-                        <div><strong>Cards</strong><span>Group related content in a structured container.</span></div>
-                        <div><strong>Badges</strong><span>Show labels, categories, or status.</span></div>
-                        <div><strong>Navbar</strong><span>Organizes navigation links.</span></div>
-                        <div><strong>Dropdowns</strong><span>Reveal a list of related options.</span></div>
-                        <div><strong>Modals</strong><span>Display dialog content above the page.</span></div>
-                        <div><strong>Accordion</strong><span>Expands and collapses grouped content.</span></div>
-                    </div>
-                    <div class="concept-box"><strong>Connection to the next lesson</strong><span>You have now practiced Bootstrap classes and components. In the next lesson, you will learn how to organize components using the Bootstrap Grid System before studying responsive web design.</span></div>
-                </div>
-            </section>
-
-            <section class="theory-card" id="review-questions">
-                <div class="theory-header">
-                    <div>
-                        <h4>14. Review Questions and Answers</h4>
+                        <h4>27. Review Questions</h4>
                     </div>
                     <div class="theory-badge"><i class="bi bi-patch-question"></i> SELF-ASSESSMENT</div>
                 </div>
                 <div class="theory-body">
-                    <p>Answer each question before selecting <strong>View answer</strong>.</p>
+                    <p>Answer each question before revealing the suggested answer.</p>
                     <div class="review-question-list">
                         <article class="review-question">
                             <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>1. What is a Bootstrap component?</strong></div>
-                            <div class="review-answer" hidden>A reusable interface pattern built with HTML structure, Bootstrap classes, and sometimes JavaScript behavior.</div>
+                            <div class="review-answer" hidden>A reusable interface pattern made with HTML structure, Bootstrap classes, and sometimes JavaScript behavior.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>2. What is the purpose of the <code>btn</code> class?</strong></div>
-                            <div class="review-answer" hidden>It provides the base styling for a Bootstrap button. Contextual classes such as btn-primary or btn-success change its appearance.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>2. What is the difference between a badge and an alert?</strong></div>
+                            <div class="review-answer" hidden>A badge is a compact label or status indicator, while an alert displays a larger feedback or information message.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>3. When would you use an alert?</strong></div>
-                            <div class="review-answer" hidden>To communicate feedback or important information, such as success, warning, error, or general information.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>3. What is the purpose of a breadcrumb?</strong></div>
+                            <div class="review-answer" hidden>It shows the user's location within a website's page hierarchy and provides links to parent pages.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>4. What is the purpose of a Bootstrap card?</strong></div>
-                            <div class="review-answer" hidden>To group related content such as a title, description, image, badge, or action button into a structured container.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>4. What does a carousel do?</strong></div>
+                            <div class="review-answer" hidden>It cycles through a series of slides, often with controls and indicators.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>5. What is a badge commonly used for?</strong></div>
-                            <div class="review-answer" hidden>To display a short label, category, count, or status such as New, Completed, or Pending.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>5. What is the difference between collapse and offcanvas?</strong></div>
+                            <div class="review-answer" hidden>Collapse expands or hides content in its place, while offcanvas displays a panel that slides in from the edge of the viewport.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>6. What does a navbar provide?</strong></div>
-                            <div class="review-answer" hidden>A navigation area containing links to important pages or sections of a website.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>6. Why does a dropdown need Popper?</strong></div>
+                            <div class="review-answer" hidden>Popper helps calculate and position the dropdown menu relative to its trigger.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>7. What does <code>data-bs-toggle="dropdown"</code> do?</strong></div>
-                            <div class="review-answer" hidden>It identifies the element as a trigger for Bootstrap's dropdown behavior.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>7. What is the purpose of the data-bs-toggle attribute?</strong></div>
+                            <div class="review-answer" hidden>It identifies a Bootstrap JavaScript component behavior to activate from an element, such as dropdown, modal, collapse, or tab.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>8. What is a modal?</strong></div>
-                            <div class="review-answer" hidden>A dialog window that appears above the current page to display information or request an action.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>8. What is the difference between a toast and a modal?</strong></div>
+                            <div class="review-answer" hidden>A toast is a lightweight notification that appears temporarily, while a modal is a dialog overlay that requires focused user attention.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>9. Why do dropdowns, modals, and accordions need Bootstrap JavaScript?</strong></div>
-                            <div class="review-answer" hidden>They need JavaScript to handle interactions such as opening, closing, expanding, and collapsing their content.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>9. Why must tooltips and popovers be initialized?</strong></div>
+                            <div class="review-answer" hidden>Unlike many data API components, tooltips and popovers must be initialized through JavaScript before they display their interactive content.</div>
                         </article>
                         <article class="review-question">
-                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>10. What is the difference between a utility class and a component?</strong></div>
-                            <div class="review-answer" hidden>A utility class applies a specific style or layout rule, while a component is a larger reusable interface pattern made from HTML structure and Bootstrap classes, sometimes with JavaScript behavior.</div>
+                            <div class="review-question-heading"><button type="button" class="answer-toggle" aria-expanded="false">View answer</button><strong>10. Does Bootstrap pagination automatically load another page?</strong></div>
+                            <div class="review-answer" hidden>No. Bootstrap provides the visual styling. The developer must connect the controls to actual navigation or pagination logic.</div>
                         </article>
                     </div>
                 </div>
@@ -712,25 +1147,35 @@ require_once "../src/connection.php";
             <section class="theory-card" id="references">
                 <div class="theory-header">
                     <div>
-                        <h4>15. References</h4>
+                        <h4>28. Official References</h4>
                     </div>
-                    <div class="theory-badge"><i class="bi bi-book"></i> LEARNING RESOURCES</div>
+                    <div class="theory-badge"><i class="bi bi-book"></i> DOCUMENTATION</div>
                 </div>
                 <div class="theory-body">
+                    <p>The examples in this lesson follow the Bootstrap 5.3 documentation. Use the official component pages to explore additional options, accessibility attributes, and configuration settings.</p>
                     <ol class="numbered-list">
-                        <li><strong>Bootstrap Team.</strong> <em>Bootstrap v5.3 Documentation – Buttons.</em> <a href="https://getbootstrap.com/docs/5.3/components/buttons/" target="_blank" rel="noopener">Official documentation</a></li>
-                        <li><strong>Bootstrap Team.</strong> <em>Bootstrap v5.3 Documentation – Alerts.</em> <a href="https://getbootstrap.com/docs/5.3/components/alerts/" target="_blank" rel="noopener">Official documentation</a></li>
-                        <li><strong>Bootstrap Team.</strong> <em>Bootstrap v5.3 Documentation – Cards.</em> <a href="https://getbootstrap.com/docs/5.3/components/card/" target="_blank" rel="noopener">Official documentation</a></li>
-                        <li><strong>Bootstrap Team.</strong> <em>Bootstrap v5.3 Documentation – Badges and Progress.</em> <a href="https://getbootstrap.com/docs/5.3/components/badge/" target="_blank" rel="noopener">Badges</a> and <a href="https://getbootstrap.com/docs/5.3/components/progress/" target="_blank" rel="noopener">Progress bars</a></li>
-                        <li><strong>Bootstrap Team.</strong> <em>Bootstrap v5.3 Documentation – Navbar.</em> <a href="https://getbootstrap.com/docs/5.3/components/navbar/" target="_blank" rel="noopener">Official documentation</a></li>
-                        <li><strong>Bootstrap Team.</strong> <em>Bootstrap v5.3 Documentation – Dropdowns, Modals, and Accordion.</em> <a href="https://getbootstrap.com/docs/5.3/components/dropdowns/" target="_blank" rel="noopener">Dropdowns</a>, <a href="https://getbootstrap.com/docs/5.3/components/modal/" target="_blank" rel="noopener">Modals</a>, and <a href="https://getbootstrap.com/docs/5.3/components/accordion/" target="_blank" rel="noopener">Accordion</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/accordion/" target="_blank" rel="noopener">Accordion</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/alerts/" target="_blank" rel="noopener">Alerts</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/badge/" target="_blank" rel="noopener">Badges</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/breadcrumb/" target="_blank" rel="noopener">Breadcrumb</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/buttons/" target="_blank" rel="noopener">Buttons</a> and <a href="https://getbootstrap.com/docs/5.3/components/button-group/" target="_blank" rel="noopener">Button group</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/card/" target="_blank" rel="noopener">Cards</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/carousel/" target="_blank" rel="noopener">Carousel</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/close-button/" target="_blank" rel="noopener">Close button</a> and <a href="https://getbootstrap.com/docs/5.3/components/collapse/" target="_blank" rel="noopener">Collapse</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/dropdowns/" target="_blank" rel="noopener">Dropdowns</a> and <a href="https://getbootstrap.com/docs/5.3/components/list-group/" target="_blank" rel="noopener">List group</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/modal/" target="_blank" rel="noopener">Modal</a> and <a href="https://getbootstrap.com/docs/5.3/components/navbar/" target="_blank" rel="noopener">Navbar</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/navs-tabs/" target="_blank" rel="noopener">Navs and tabs</a> and <a href="https://getbootstrap.com/docs/5.3/components/offcanvas/" target="_blank" rel="noopener">Offcanvas</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/pagination/" target="_blank" rel="noopener">Pagination</a> and <a href="https://getbootstrap.com/docs/5.3/components/placeholders/" target="_blank" rel="noopener">Placeholders</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/popovers/" target="_blank" rel="noopener">Popovers</a> and <a href="https://getbootstrap.com/docs/5.3/components/progress/" target="_blank" rel="noopener">Progress</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/components/scrollspy/" target="_blank" rel="noopener">Scrollspy</a>, <a href="https://getbootstrap.com/docs/5.3/components/spinners/" target="_blank" rel="noopener">Spinners</a>, <a href="https://getbootstrap.com/docs/5.3/components/toasts/" target="_blank" rel="noopener">Toasts</a>, and <a href="https://getbootstrap.com/docs/5.3/components/tooltips/" target="_blank" rel="noopener">Tooltips</a></li>
+                        <li><a href="https://getbootstrap.com/docs/5.3/getting-started/javascript/" target="_blank" rel="noopener">Bootstrap JavaScript</a> and <a href="https://getbootstrap.com/docs/5.3/getting-started/introduction/" target="_blank" rel="noopener">Getting started</a></li>
                     </ol>
-                    <p><strong>Version note:</strong> The examples follow Bootstrap 5.3 conventions. Always check the official documentation for current component options and usage.</p>
+                    <div class="concept-box"><strong>Next lesson</strong><span>Bootstrap Grid System — learn how containers, rows, and columns organize page content. Responsive breakpoints and responsive web design will follow after the Bootstrap layout foundation.</span></div>
                 </div>
             </section>
 
             <footer class="async-lab-footer">
-                <p><strong>Introduction to Bootstrap Components</strong></p>
+                <p><strong>Bootstrap Components: Complete Component Guide</strong></p>
                 <p>Engineering and Technological Solutions</p><small>&copy; <span id="labCopyrightYear"></span> All rights reserved.</small>
             </footer>
         </div>
@@ -4028,7 +4473,6 @@ require_once "../src/connection.php";
             color: #212529
         }
 
-
         .topic-demo .modal {
             color: #212529
         }
@@ -4044,6 +4488,417 @@ require_once "../src/connection.php";
         }
     </style>
 
+
+    <style>
+        .bootstrap-components-lesson {
+            color: var(--theory-text) !important
+        }
+
+        .bootstrap-components-lesson .theory-card,
+        .bootstrap-components-lesson .theory-body,
+        .bootstrap-components-lesson .topic-demo,
+        .bootstrap-components-lesson .topic-demo p,
+        .bootstrap-components-lesson .topic-demo h1,
+        .bootstrap-components-lesson .topic-demo h2,
+        .bootstrap-components-lesson .topic-demo h3,
+        .bootstrap-components-lesson .topic-demo h4,
+        .bootstrap-components-lesson .topic-demo h5,
+        .bootstrap-components-lesson .topic-demo h6,
+        .bootstrap-components-lesson .topic-demo label,
+        .bootstrap-components-lesson .topic-demo small {
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .topic-demo {
+            background: var(--theory-hover);
+            border: 1px solid var(--theory-border);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 16px 0
+        }
+
+        .bootstrap-components-lesson .topic-demo-heading strong {
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .topic-demo-heading span {
+            color: var(--theory-muted)
+        }
+
+        .bootstrap-components-lesson .topic-demo-note {
+            color: var(--theory-secondary) !important
+        }
+
+        .bootstrap-components-lesson .topic-demo .card,
+        .bootstrap-components-lesson .topic-demo .list-group,
+        .bootstrap-components-lesson .topic-demo .accordion,
+        .bootstrap-components-lesson .topic-demo .tab-content,
+        .bootstrap-components-lesson .topic-demo .offcanvas,
+        .bootstrap-components-lesson .topic-demo .modal-content,
+        .bootstrap-components-lesson .topic-demo .toast,
+        .bootstrap-components-lesson .topic-demo .dropdown-menu,
+        .bootstrap-components-lesson .topic-demo .popover {
+            color: var(--theory-text);
+            background: var(--theory-bg);
+            border-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .card-title,
+        .bootstrap-components-lesson .topic-demo .card-text,
+        .bootstrap-components-lesson .topic-demo .card-header,
+        .bootstrap-components-lesson .topic-demo .card-footer,
+        .bootstrap-components-lesson .topic-demo .accordion-button,
+        .bootstrap-components-lesson .topic-demo .accordion-body,
+        .bootstrap-components-lesson .topic-demo .list-group-item,
+        .bootstrap-components-lesson .topic-demo .modal-title,
+        .bootstrap-components-lesson .topic-demo .modal-body,
+        .bootstrap-components-lesson .topic-demo .toast-body,
+        .bootstrap-components-lesson .topic-demo .toast-header,
+        .bootstrap-components-lesson .topic-demo .dropdown-item,
+        .bootstrap-components-lesson .topic-demo .popover-header,
+        .bootstrap-components-lesson .topic-demo .popover-body {
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .topic-demo .accordion-button {
+            background: var(--theory-bg)
+        }
+
+        .bootstrap-components-lesson .topic-demo .accordion-button:not(.collapsed) {
+            background: var(--theory-hover);
+            color: var(--theory-blue)
+        }
+
+        .bootstrap-components-lesson .topic-demo .list-group-item {
+            background: var(--theory-bg);
+            border-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .list-group-item.active {
+            background: #0d6efd;
+            color: #fff
+        }
+
+        .bootstrap-components-lesson .topic-demo .dropdown-item:hover,
+        .bootstrap-components-lesson .topic-demo .dropdown-item:focus {
+            background: var(--theory-hover);
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .topic-demo .card-footer,
+        .bootstrap-components-lesson .topic-demo .card-header,
+        .bootstrap-components-lesson .topic-demo .toast-header {
+            background: var(--theory-hover);
+            border-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .breadcrumb-item,
+        .bootstrap-components-lesson .topic-demo .breadcrumb-item.active {
+            color: var(--theory-secondary)
+        }
+
+        .bootstrap-components-lesson .topic-demo .page-link {
+            color: var(--theory-blue);
+            background: var(--theory-bg);
+            border-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .page-item.active .page-link {
+            color: #fff;
+            background: #0d6efd
+        }
+
+        .bootstrap-components-lesson .topic-demo .nav-tabs {
+            border-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .nav-tabs .nav-link {
+            color: var(--theory-blue)
+        }
+
+        .bootstrap-components-lesson .topic-demo .nav-tabs .nav-link.active {
+            color: var(--theory-text);
+            background: var(--theory-bg);
+            border-color: var(--theory-border) var(--theory-border) var(--theory-bg)
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-scrollspy-demo {
+            height: 250px;
+            overflow: auto;
+            background: var(--theory-bg);
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-scrollspy-demo .nav {
+            position: sticky;
+            top: 0;
+            background: var(--theory-bg);
+            z-index: 2
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-scrollspy-demo .nav-link {
+            color: var(--theory-blue)
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-scrollspy-demo .nav-link.active {
+            color: #fff;
+            background: #0d6efd
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-carousel-panel {
+            height: 190px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+            padding: 24px
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-carousel-panel span {
+            font-size: .7rem;
+            letter-spacing: .14em;
+            font-weight: 800;
+            opacity: .8
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-carousel-panel h5 {
+            color: #fff;
+            font-size: 1.3rem;
+            margin: 9px 0 5px
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-carousel-panel p {
+            color: #fff;
+            margin: 0
+        }
+
+        .bootstrap-components-lesson .topic-demo .carousel-indicators {
+            margin-bottom: 0;
+            bottom: 8px
+        }
+
+        .bootstrap-components-lesson .topic-demo .carousel-inner {
+            margin-bottom: 22px
+        }
+
+        .bootstrap-components-lesson .topic-demo .carousel-control-prev,
+        .bootstrap-components-lesson .topic-demo .carousel-control-next {
+            width: 12%
+        }
+
+        .bootstrap-components-lesson .topic-demo .btn-close {
+            filter: none
+        }
+
+        html[data-theme="dark"] .bootstrap-components-lesson .topic-demo .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%)
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-toast-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #0d6efd
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-toast-stage {
+            min-height: 65px
+        }
+
+        .bootstrap-components-lesson .topic-demo .toast {
+            max-width: 100%;
+            width: 360px
+        }
+
+        .bootstrap-components-lesson .topic-demo .bs-close-demo {
+            background: var(--theory-bg);
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .bs-category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px
+        }
+
+        .bootstrap-components-lesson .bs-category-grid>div {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 14px;
+            border: 1px solid var(--theory-border);
+            border-radius: 8px;
+            background: var(--theory-bg);
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .bs-category-grid i {
+            font-size: 1.25rem;
+            color: var(--theory-blue)
+        }
+
+        .bootstrap-components-lesson .bs-category-grid b {
+            font-size: .82rem
+        }
+
+        .bootstrap-components-lesson .bs-category-grid span {
+            font-size: .7rem;
+            color: var(--theory-secondary)
+        }
+
+        .bootstrap-components-lesson .bs-preview-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px
+        }
+
+        .bootstrap-components-lesson .code-example {
+            margin: 14px 0;
+            border: 1px solid var(--theory-border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #101827
+        }
+
+        .bootstrap-components-lesson .code-example-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 13px;
+            background: #1e293b;
+            color: #f8fafc
+        }
+
+        .bootstrap-components-lesson .code-example-heading strong {
+            font-size: .76rem;
+            color: #f8fafc
+        }
+
+        .bootstrap-components-lesson .code-example-heading span {
+            font-size: .62rem;
+            letter-spacing: .06em;
+            color: #aab8ca;
+            font-weight: 700
+        }
+
+        .bootstrap-components-lesson .code-example pre {
+            margin: 0;
+            padding: 14px;
+            overflow-x: auto;
+            color: #e2e8f0;
+            font-size: .76rem;
+            line-height: 1.7;
+            tab-size: 4
+        }
+
+        .bootstrap-components-lesson .code-example pre code {
+            color: #e2e8f0;
+            background: transparent;
+            white-space: pre
+        }
+
+        .bootstrap-components-lesson .theory-body code:not(pre code) {
+            padding: 2px 5px;
+            border-radius: 4px;
+            background: var(--theory-hover);
+            color: var(--theory-blue);
+            font-size: .88em
+        }
+
+        .bootstrap-components-lesson .topic-demo .nav-pills .nav-link {
+            color: var(--theory-blue)
+        }
+
+        .bootstrap-components-lesson .topic-demo .nav-pills .nav-link.active {
+            color: #fff;
+            background: #0d6efd
+        }
+
+        .bootstrap-components-lesson .topic-demo .navbar .navbar-brand,
+        .bootstrap-components-lesson .topic-demo .navbar .nav-link,
+        .bootstrap-components-lesson .topic-demo .navbar .navbar-text {
+            color: var(--theory-text)
+        }
+
+        .bootstrap-components-lesson .topic-demo .navbar .nav-link.active {
+            color: var(--theory-blue)
+        }
+
+        .bootstrap-components-lesson .topic-demo .navbar .navbar-toggler {
+            border-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .navbar .navbar-toggler-icon {
+            filter: invert(.4)
+        }
+
+        html[data-theme="dark"] .bootstrap-components-lesson .topic-demo .navbar .navbar-toggler-icon {
+            filter: invert(1)
+        }
+
+        .bootstrap-components-lesson .topic-demo .placeholder {
+            background-color: var(--theory-muted);
+            opacity: .28
+        }
+
+        .bootstrap-components-lesson .topic-demo .progress {
+            background-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .modal-backdrop {
+            z-index: 1050
+        }
+
+        .bootstrap-components-lesson .topic-demo .modal {
+            z-index: 1055
+        }
+
+        .bootstrap-components-lesson .topic-demo .offcanvas {
+            z-index: 1045
+        }
+
+        .bootstrap-components-lesson .topic-demo .popover {
+            --bs-popover-bg: var(--theory-bg);
+            --bs-popover-body-color: var(--theory-text);
+            --bs-popover-header-bg: var(--theory-hover);
+            --bs-popover-header-color: var(--theory-text);
+            --bs-popover-border-color: var(--theory-border)
+        }
+
+        .bootstrap-components-lesson .topic-demo .accordion-button:focus,
+        .bootstrap-components-lesson .topic-demo .btn:focus {
+            box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .22)
+        }
+
+        @media(max-width:760px) {
+            .bootstrap-components-lesson .bs-category-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
+        @media(max-width:520px) {
+            .bootstrap-components-lesson .topic-demo {
+                padding: 12px
+            }
+
+            .bootstrap-components-lesson .bs-category-grid {
+                grid-template-columns: 1fr
+            }
+
+            .bootstrap-components-lesson .topic-demo .bs-carousel-panel {
+                height: 160px
+            }
+        }
+    </style>
+
+    <?php include 'globals/scripts.php'; ?>
+    <?php include 'globals/academic_posts_scripts.php'; ?>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     <script>
         (() => {
             const toggle = document.getElementById('tocFloatingButton');
@@ -4070,10 +4925,45 @@ require_once "../src/connection.php";
             }));
             const year = document.getElementById('labCopyrightYear');
             if (year) year.textContent = new Date().getFullYear();
+
+            // Initialize Bootstrap plugins that do not initialize automatically.
+            if (window.bootstrap) {
+                document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+                    bootstrap.Tooltip.getOrCreateInstance(el);
+                });
+                document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => {
+                    bootstrap.Popover.getOrCreateInstance(el);
+                });
+                const scrollSpyElement = document.querySelector('[data-bs-spy="scroll"]');
+                if (scrollSpyElement) bootstrap.ScrollSpy.getOrCreateInstance(scrollSpyElement);
+            }
+
+            // Toast demo.
+            const toastTrigger = document.getElementById('showLessonToast');
+            const toastElement = document.getElementById('lessonToast');
+            if (toastTrigger && toastElement && window.bootstrap) {
+                toastTrigger.addEventListener('click', () => {
+                    bootstrap.Toast.getOrCreateInstance(toastElement, {
+                        delay: 4500
+                    }).show();
+                });
+            }
+
+            // Standalone close-button demonstration.
+            const closeDemo = document.getElementById('closeDemoMessage');
+            const closeDemoButton = document.getElementById('closeDemoButton');
+            const restoreCloseDemo = document.getElementById('restoreCloseDemo');
+            if (closeDemo && closeDemoButton && restoreCloseDemo) {
+                closeDemoButton.addEventListener('click', () => {
+                    closeDemo.hidden = true;
+                });
+                restoreCloseDemo.addEventListener('click', () => {
+                    closeDemo.hidden = false;
+                });
+            }
         })();
     </script>
-    <?php include 'globals/scripts.php'; ?>
-    <?php include 'globals/academic_posts_scripts.php'; ?>
+
 </body>
 
 </html>
