@@ -1,34 +1,276 @@
 <?php
-/*
- * CLASS GRADEBOOK
- * Loads the selected class code and its accepted student enrollments.
- * Grade inputs are intentionally blank and are not saved yet because
- * a grade-storage table/schema has not been provided.
- */
+/* =========================================================
+   CLASS CODE MANAGEMENT
+   ETS-Async Learning Portal
+
+   Expected database table: class_codes
+   Fields:
+   id, course_code, description, academic_year_semester_id,
+   instructor_id, status, created_at, updated_at
+
+   This page does not create or alter database tables.
+   ========================================================= */
 
 session_start();
 include "globals/checks.php";
 require_once "../src/connection.php";
 
+// Logged-in instructor/account ID used to scope all class-code operations.
 $currentInstructorId = (int)($_SESSION["user_id"] ?? $_SESSION["id"] ?? $_SESSION["instructor_id"] ?? 0);
+
+if (empty($_SESSION["csrf_class_code"])) {
+    $_SESSION["csrf_class_code"] = bin2hex(random_bytes(32));
+}
 
 function e($value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8");
 }
 
-$classCodeId = filter_input(INPUT_GET, "class_code_id", FILTER_VALIDATE_INT);
-$classCode = null;
-$students = [];
-$pageError = "";
+function redirectWithMessage(string $type, string $message): void
+{
+    $_SESSION["class_code_flash"] = ["type" => $type, "message" => $message];
+    header("Location: class_code.php");
+    exit;
+}
 
-if (!$classCodeId || $classCodeId < 1) {
-    $pageError = "Select a valid class code to open its gradebook.";
-} elseif ($currentInstructorId < 1) {
-    $pageError = "Your instructor account could not be identified. Please sign in again.";
+$flash = $_SESSION["class_code_flash"] ?? null;
+unset($_SESSION["class_code_flash"]);
+
+$errors = [];
+$editRecord = null;
+
+/* CREATE / UPDATE / DELETE */
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $token = $_POST["csrf_token"] ?? "";
+
+    if (!hash_equals($_SESSION["csrf_class_code"], $token)) {
+        redirectWithMessage("danger", "Your session token is invalid. Please try again.");
+    }
+
+    $action = $_POST["action"] ?? "";
+
+    if ($action === "delete") {
+        $id = filter_var($_POST["id"] ?? null, FILTER_VALIDATE_INT);
+        if (!$id || $id < 1) {
+            redirectWithMessage("danger", "Invalid class code record.");
+        }
+
+        $stmt = $mysqli->prepare("DELETE FROM class_codes WHERE id = ? AND instructor_id = ?");
+        if (!$stmt) {
+            redirectWithMessage("danger", "Unable to prepare the delete request. Check the database table.");
+        }
+
+        $stmt->bind_param("ii", $id, $currentInstructorId);
+        $ok = $stmt->execute();
+        $deleted = $stmt->affected_rows;
+        $stmt->close();
+
+        if ($ok && $deleted > 0) {
+            redirectWithMessage("success", "Class code deleted successfully.");
+        }
+        redirectWithMessage("warning", "The record was not found or could not be deleted.");
+    }
+
+    if ($action === "save") {
+        $id = (int)($_POST["id"] ?? 0);
+        $courseCode = strtoupper(trim($_POST["course_code"] ?? ""));
+        $description = trim($_POST["description"] ?? "");
+        $academicPeriodId = filter_var($_POST["academic_year_semester_id"] ?? null, FILTER_VALIDATE_INT);
+        $status = trim($_POST["status"] ?? "Active");
+
+        if ($courseCode === "" || !preg_match('/^[A-Z0-9][A-Z0-9 ._-]{1,29}$/', $courseCode)) {
+            $errors[] = "Enter a valid course code (2–30 characters; letters, numbers, spaces, dots, hyphens, and underscores).";
+        }
+        if ($description === "" || mb_strlen($description) > 255) {
+            $errors[] = "Enter a class description (maximum 255 characters).";
+        }
+        if (!$academicPeriodId || $academicPeriodId < 1) {
+            $errors[] = "Please select an academic year and semester.";
+        }
+
+        // Resolve the currently logged-in instructor/account ID.
+        $instructorId = $currentInstructorId;
+        if ($instructorId < 1) {
+            $errors[] = "Your instructor account ID could not be detected. Please check the session variable used by your login page.";
+        } else {
+            $instructorId = (int)$instructorId;
+        }
+        if (!in_array($status, ["Active", "Inactive"], true)) {
+            $errors[] = "Please select a valid status.";
+        }
+
+        if (!$errors) {
+            $periodCheck = $mysqli->prepare("SELECT id FROM academic_year_semesters WHERE id = ? LIMIT 1");
+            if (!$periodCheck) {
+                $errors[] = "Unable to validate the academic period. Check the academic_year_semesters table.";
+            } else {
+                $periodCheck->bind_param("i", $academicPeriodId);
+                $periodCheck->execute();
+                $periodExists = $periodCheck->get_result()->num_rows > 0;
+                $periodCheck->close();
+                if (!$periodExists) {
+                    $errors[] = "The selected academic year and semester does not exist.";
+                }
+            }
+        }
+
+        if (!$errors) {
+            $check = $mysqli->prepare(
+                "SELECT id FROM class_codes
+                 WHERE course_code = ? AND description = ? AND academic_year_semester_id = ?
+                 AND instructor_id = ? AND id <> ? LIMIT 1"
+            );
+            if (!$check) {
+                $errors[] = "Unable to validate the class code. Check that the class_codes table exists.";
+            } else {
+                $check->bind_param("ssiii", $courseCode, $description, $academicPeriodId, $instructorId, $id);
+                $check->execute();
+                $duplicate = $check->get_result()->num_rows > 0;
+                $check->close();
+                if ($duplicate) {
+                    $errors[] = "This course code, description, and academic period combination already exists.";
+                }
+            }
+        }
+
+        if (!$errors) {
+            if ($id > 0) {
+                $stmt = $mysqli->prepare(
+                    "UPDATE class_codes
+                     SET course_code = ?, description = ?, academic_year_semester_id = ?, status = ?
+                     WHERE id = ? AND instructor_id = ?"
+                );
+                if (!$stmt) {
+                    $errors[] = "Unable to prepare the update. Check the database table.";
+                } else {
+                    $stmt->bind_param("ssisii", $courseCode, $description, $academicPeriodId, $status, $id, $instructorId);
+                    if ($stmt->execute()) {
+                        $stmt->close();
+                        redirectWithMessage("success", "Class code updated successfully.");
+                    }
+                    $errors[] = "Unable to update the record: " . $stmt->error;
+                    $stmt->close();
+                }
+            } else {
+                $stmt = $mysqli->prepare(
+                    "INSERT INTO class_codes (course_code, description, academic_year_semester_id, instructor_id, status)
+                     VALUES (?, ?, ?, ?, ?)"
+                );
+                if (!$stmt) {
+                    $errors[] = "Unable to prepare the insert. Check the database table.";
+                } else {
+                    $stmt->bind_param("ssiis", $courseCode, $description, $academicPeriodId, $instructorId, $status);
+                    if ($stmt->execute()) {
+                        $stmt->close();
+                        redirectWithMessage("success", "Class code added successfully.");
+                    }
+                    $errors[] = "Unable to add the record: " . $stmt->error;
+                    $stmt->close();
+                }
+            }
+        }
+
+        $editRecord = [
+            "id" => $id,
+            "course_code" => $courseCode,
+            "description" => $description,
+            "academic_year_semester_id" => $academicPeriodId,
+            "status" => $status
+        ];
+    }
+}
+
+/* LOAD RECORD FOR EDITING */
+if ($_SERVER["REQUEST_METHOD"] !== "POST" && isset($_GET["edit"])) {
+    $editId = filter_var($_GET["edit"], FILTER_VALIDATE_INT);
+    if ($editId && $editId > 0) {
+        $stmt = $mysqli->prepare(
+            "SELECT id, course_code, description, academic_year_semester_id, status
+             FROM class_codes WHERE id = ? AND instructor_id = ? LIMIT 1"
+        );
+        if ($stmt) {
+            $stmt->bind_param("ii", $editId, $currentInstructorId);
+            $stmt->execute();
+            $editRecord = $stmt->get_result()->fetch_assoc() ?: null;
+            $stmt->close();
+        }
+    }
+}
+
+/* LOAD ACADEMIC PERIOD OPTIONS */
+$academicPeriods = [];
+$periodResult = $mysqli->query(
+    "SELECT id, academic_year, semester, status
+     FROM academic_year_semesters
+     ORDER BY academic_year DESC,
+       FIELD(semester, '1st Semester', '2nd Semester', 'Summer')"
+);
+if ($periodResult) {
+    while ($period = $periodResult->fetch_assoc()) {
+        $academicPeriods[] = $period;
+    }
+    $periodResult->free();
+}
+
+/* FETCH CLASS CODE RECORDS */
+$records = [];
+$totalRecords = 0;
+$activeRecords = 0;
+$inactiveRecords = 0;
+$dbError = "";
+
+$result = false;
+if ($currentInstructorId > 0) {
+    $listStmt = $mysqli->prepare(
+        "SELECT cc.id, cc.course_code, cc.description, cc.academic_year_semester_id,
+                cc.status, cc.created_at, ays.academic_year, ays.semester,
+                ays.status AS academic_period_status
+         FROM class_codes cc
+         INNER JOIN academic_year_semesters ays
+            ON ays.id = cc.academic_year_semester_id
+         WHERE cc.instructor_id = ?
+         ORDER BY ays.academic_year DESC,
+            FIELD(ays.semester, '1st Semester', '2nd Semester', 'Summer'),
+            cc.course_code ASC, cc.description ASC"
+    );
+    if ($listStmt) {
+        $listStmt->bind_param("i", $currentInstructorId);
+        $listStmt->execute();
+        $result = $listStmt->get_result();
+    }
+}
+
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $records[] = $row;
+        $totalRecords++;
+        if ($row["status"] === "Active") $activeRecords++;
+        else $inactiveRecords++;
+    }
+    $result->free();
+    if (isset($listStmt) && $listStmt) $listStmt->close();
 } else {
-    // Confirm that the selected class code belongs to the logged-in instructor.
-    $classStmt = $mysqli->prepare(
+    if (isset($listStmt) && $listStmt) $listStmt->close();
+    $dbError = "Unable to load class codes. Please make sure the class_codes table has been created and linked to academic_year_semesters.";
+}
+
+/* LOAD THE ENROLLMENT ROSTER FOR A SELECTED CLASS CODE */
+$rosterMode = isset($_GET["students"]);
+$rosterClassCode = null;
+$rosterStudents = [];
+$rosterLoadError = "";
+$rosterStatusCounts = ["Pending" => 0, "Accepted" => 0, "On Hold" => 0, "Denied" => 0, "Other" => 0];
+
+if ($rosterMode) {
+    $rosterClassId = filter_var($_GET["students"], FILTER_VALIDATE_INT);
+
+    if (!$rosterClassId || $rosterClassId < 1 || $currentInstructorId < 1) {
+        redirectWithMessage("warning", "Invalid class code selection.");
+    }
+
+    // Verify that this class code belongs to the currently logged-in instructor.
+    $rosterClassStmt = $mysqli->prepare(
         "SELECT cc.id, cc.course_code, cc.description, cc.status,
                 ays.academic_year, ays.semester
          FROM class_codes cc
@@ -38,76 +280,50 @@ if (!$classCodeId || $classCodeId < 1) {
          LIMIT 1"
     );
 
-    if (!$classStmt) {
-        $pageError = "Unable to prepare the class-code lookup.";
-    } else {
-        $classStmt->bind_param("ii", $classCodeId, $currentInstructorId);
-        $classStmt->execute();
-        $classCode = $classStmt->get_result()->fetch_assoc() ?: null;
-        $classStmt->close();
-
-        if (!$classCode) {
-            $pageError = "The selected class code was not found under your instructor account.";
-        }
+    if ($rosterClassStmt) {
+        $rosterClassStmt->bind_param("ii", $rosterClassId, $currentInstructorId);
+        $rosterClassStmt->execute();
+        $rosterClassCode = $rosterClassStmt->get_result()->fetch_assoc() ?: null;
+        $rosterClassStmt->close();
     }
 
-    if (!$pageError) {
-        // Only accepted enrollments are included in the gradebook.
-        // Sort alphabetically by surname, then first name and middle initial.
-        $studentStmt = $mysqli->prepare(
-            "SELECT cce.student_id,
-                    a.first_name, a.last_name, a.middle_initial, a.extension_name
-             FROM class_code_enrollments cce
-             LEFT JOIN accounts a ON a.student_id = cce.student_id
-             WHERE cce.class_code_id = ?
-               AND cce.status = 'Accepted'
-             ORDER BY
-                COALESCE(NULLIF(TRIM(a.last_name), ''), cce.student_id) ASC,
-                COALESCE(NULLIF(TRIM(a.first_name), ''), '') ASC,
-                COALESCE(NULLIF(TRIM(a.middle_initial), ''), '') ASC,
-                cce.student_id ASC"
-        );
+    if (!$rosterClassCode) {
+        redirectWithMessage("warning", "The selected class code was not found under your instructor account.");
+    }
 
-        if (!$studentStmt) {
-            $pageError = "Unable to prepare the student list. Please check the enrollment and accounts tables.";
-        } else {
-            $studentStmt->bind_param("i", $classCodeId);
-            if ($studentStmt->execute()) {
-                $studentResult = $studentStmt->get_result();
-                while ($row = $studentResult->fetch_assoc()) {
-                    $lastName = trim((string)($row["last_name"] ?? ""));
-                    $firstName = trim((string)($row["first_name"] ?? ""));
-                    $middleInitial = trim((string)($row["middle_initial"] ?? ""));
-                    $extensionName = trim((string)($row["extension_name"] ?? ""));
+    $rosterStmt = $mysqli->prepare(
+        "SELECT cce.id AS enrollment_id, cce.student_id,
+                cce.status AS enrollment_status, cce.enrolled_at, cce.reviewed_at,
+                a.first_name, a.last_name, a.middle_initial, a.extension_name, a.profile_photo
+         FROM class_code_enrollments cce
+         LEFT JOIN accounts a ON a.student_id = cce.student_id
+         WHERE cce.class_code_id = ?
+         ORDER BY COALESCE(NULLIF(a.last_name, ''), cce.student_id) ASC,
+                  a.first_name ASC, cce.enrolled_at DESC, cce.id DESC"
+    );
 
-                    $displayName = trim(
-                        $lastName . ", " . $firstName . " " .
-                            $middleInitial . " " . $extensionName,
-                        " ,"
-                    );
-
-                    if ($displayName === "") {
-                        $displayName = "Name unavailable";
-                    }
-
-                    $row["display_name"] = $displayName;
-                    $students[] = $row;
+    if ($rosterStmt) {
+        $rosterStmt->bind_param("i", $rosterClassId);
+        if ($rosterStmt->execute()) {
+            $rosterResult = $rosterStmt->get_result();
+            while ($studentRow = $rosterResult->fetch_assoc()) {
+                $rosterStudents[] = $studentRow;
+                $statusKey = (string)($studentRow["enrollment_status"] ?? "");
+                if (array_key_exists($statusKey, $rosterStatusCounts)) {
+                    $rosterStatusCounts[$statusKey]++;
+                } else {
+                    $rosterStatusCounts["Other"]++;
                 }
-                $studentResult->free();
-            } else {
-                $pageError = "Unable to load accepted students for this class code.";
             }
-            $studentStmt->close();
+            $rosterResult->free();
+        } else {
+            $rosterLoadError = "Unable to load enrolled students for this class code.";
         }
+        $rosterStmt->close();
+    } else {
+        $rosterLoadError = "Unable to prepare the student roster. Please check the class_code_enrollments table and enrollment status migration.";
     }
 }
-
-/*
- * Reading activity dropdowns are currently UI-only placeholders.
- * No reading activity or progress data is fetched or saved here.
- */
-$readingActivities = [];
-$readingLoadError = "";
 
 include "globals/head.php";
 ?>
@@ -117,214 +333,365 @@ include "globals/head.php";
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     <?php include "globals/topbar.php"; ?>
 
-    <main class="main-content">
-        <div class="content-wrapper grades-page">
-            <div class="page-heading">
-                <div>
-                    <div class="page-eyebrow"><i class="bi bi-journal-check"></i> CLASS MANAGEMENT</div>
-                    <h2>Class Gradebook</h2>
-                    <p>Manage student scores, map assigned reading activities, and review reading progress.</p>
-                </div>
-                <a href="class_code.php" class="btn-secondary-custom">
-                    <i class="bi bi-arrow-left"></i> Back to Class Codes
-                </a>
-            </div>
-
-            <?php if ($pageError): ?>
-                <div class="page-alert alert-danger" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    <span><?= e($pageError) ?></span>
-                </div>
-            <?php else: ?>
-                <section class="class-info-card">
-                    <div class="class-info-main">
-                        <div class="class-icon"><i class="bi bi-book-half"></i></div>
-                        <div>
-                            <span class="info-label">COURSE / CLASS</span>
-                            <h3><?= e($classCode["course_code"]) ?> — <?= e($classCode["description"]) ?></h3>
-                            <p><i class="bi bi-calendar3"></i>
-                                <?= e($classCode["academic_year"] . " • " . $classCode["semester"]) ?>
-                            </p>
-                        </div>
+    <?php if ($rosterMode): ?>
+        <main class="main-content">
+            <div class="content-wrapper class-code-page roster-page">
+                <div class="page-heading roster-heading">
+                    <div>
+                        <div class="page-eyebrow"><i class="bi bi-people"></i> CLASS MANAGEMENT</div>
+                        <h2>Enrolled Students</h2>
+                        <p><?= e($rosterClassCode["course_code"]) ?> — <?= e($rosterClassCode["description"]) ?></p>
+                        <div class="roster-period"><i class="bi bi-calendar3"></i> <?= e($rosterClassCode["academic_year"] . " • " . $rosterClassCode["semester"]) ?></div>
                     </div>
-                    <div class="class-info-side">
-                        <span class="info-label">ENROLLED STUDENTS</span>
-                        <strong><?= count($students) ?> Accepted Students</strong>
-                    </div>
-                </section>
+                    <a href="class_code.php" class="btn-secondary-custom roster-back"><i class="bi bi-arrow-left"></i> Back to Class Codes</a>
+                </div>
 
-                <?php if ($readingLoadError): ?>
-                    <div class="page-alert alert-danger" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                        <span><?= e($readingLoadError) ?></span>
+                <?php if ($flash): ?>
+                    <div class="page-alert alert-<?= e($flash["type"]) ?>" role="alert">
+                        <i class="bi <?= $flash["type"] === "success" ? "bi-check-circle-fill" : "bi-exclamation-circle-fill" ?>"></i>
+                        <span><?= e($flash["message"]) ?></span>
                     </div>
                 <?php endif; ?>
 
-                <section class="gradebook-toolbar">
-                    <div class="gradebook-title">
-                        <div class="section-icon"><i class="bi bi-table"></i></div>
-                        <div>
-                            <h5>Student Scores</h5>
-                            <p>Students are arranged alphabetically by last name.</p>
+                <?php if ($rosterLoadError): ?>
+                    <div class="page-alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><span><?= e($rosterLoadError) ?></span></div>
+                <?php else: ?>
+                    <section class="roster-summary-grid" aria-label="Enrollment status summary">
+                        <div class="roster-summary-card"><span>Total Enrollments</span><strong><?= count($rosterStudents) ?></strong></div>
+                        <div class="roster-summary-card pending"><span>Pending</span><strong><?= $rosterStatusCounts["Pending"] ?></strong></div>
+                        <div class="roster-summary-card accepted"><span>Accepted</span><strong><?= $rosterStatusCounts["Accepted"] ?></strong></div>
+                        <div class="roster-summary-card on-hold"><span>On Hold</span><strong><?= $rosterStatusCounts["On Hold"] ?></strong></div>
+                        <div class="roster-summary-card denied"><span>Denied</span><strong><?= $rosterStatusCounts["Denied"] ?></strong></div>
+                    </section>
+
+                    <section class="management-card roster-card">
+                        <div class="roster-tools">
+                            <div class="roster-search">
+                                <i class="bi bi-search"></i>
+                                <input type="search" id="studentRosterSearch" placeholder="Search student name or ID..." aria-label="Search students by name or ID">
+                            </div>
+                            <div class="roster-select-wrap">
+                                <label for="studentStatusFilter">Filter status</label>
+                                <select id="studentStatusFilter">
+                                    <option value="all">All statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Accepted">Accepted</option>
+                                    <option value="On Hold">On Hold</option>
+                                    <option value="Denied">Denied</option>
+                                    <option value="Other">Other statuses</option>
+                                </select>
+                            </div>
+                            <div class="roster-select-wrap">
+                                <label for="studentSort">Sort by</label>
+                                <select id="studentSort">
+                                    <option value="date-desc">Newest enrollment</option>
+                                    <option value="date-asc">Oldest enrollment</option>
+                                    <option value="student-asc">Last Name (A–Z)</option>
+                                    <option value="student-desc">Last Name (Z–A)</option>
+                                    <option value="status-asc">Status</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="roster-table-wrap">
+                            <table class="table roster-table" id="studentRosterTable">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Student</th>
+                                        <th>Enrollment Status</th>
+                                        <th>Date Enrolled</th>
+                                        <th>Last Reviewed</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($rosterStudents as $index => $student): ?>
+                                        <?php
+                                        $studentStatus = (string)($student["enrollment_status"] ?? "Unknown");
+                                        $studentStatusClass = strtolower(str_replace(" ", "-", $studentStatus));
+                                        $studentDate = !empty($student["enrolled_at"]) ? strtotime($student["enrolled_at"]) : 0;
+                                        $reviewedDate = !empty($student["reviewed_at"]) ? strtotime($student["reviewed_at"]) : 0;
+                                        $studentLastName = trim((string)($student["last_name"] ?? ""));
+                                        $studentFirstName = trim((string)($student["first_name"] ?? ""));
+                                        $studentMiddle = trim((string)($student["middle_initial"] ?? ""));
+                                        $studentExtension = trim((string)($student["extension_name"] ?? ""));
+                                        $studentDisplayName = trim($studentLastName . ", " . $studentFirstName . " " . $studentMiddle . " " . $studentExtension, " ,");
+                                        if ($studentDisplayName === "") $studentDisplayName = "Name unavailable";
+                                        $studentPhotoFile = basename(str_replace("\\", "/", trim((string)($student["profile_photo"] ?? ""))));
+                                        $studentPhotoUrl = $studentPhotoFile !== "" ? "https://vertigation.com/shared/uploads/profile_photos/" . rawurlencode($studentPhotoFile) : "";
+                                        $studentSortName = strtolower(trim($studentLastName . " " . $studentFirstName . " " . $studentMiddle . " " . $studentExtension));
+                                        ?>
+                                        <tr data-student="<?= e(strtolower($student["student_id"])) ?>"
+                                            data-name="<?= e($studentSortName) ?>"
+                                            data-status="<?= e(in_array($studentStatus, ["Pending", "Accepted", "On Hold", "Denied"], true) ? $studentStatus : "Other") ?>"
+                                            data-date="<?= (int)$studentDate ?>"
+                                            data-status-sort="<?= e(strtolower($studentStatus)) ?>">
+                                            <td class="roster-row-number"><?= $index + 1 ?></td>
+                                            <td>
+                                                <div class="roster-student-cell">
+                                                    <?php if ($studentPhotoUrl !== ""): ?>
+                                                        <img class="roster-student-photo" src="<?= e($studentPhotoUrl) ?>" alt="<?= e($studentDisplayName) ?>" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                                                        <span class="roster-student-photo roster-student-photo-fallback" style="display:none"><i class="bi bi-person-fill"></i></span>
+                                                    <?php else: ?>
+                                                        <span class="roster-student-photo roster-student-photo-fallback"><i class="bi bi-person-fill"></i></span>
+                                                    <?php endif; ?>
+                                                    <div class="roster-student-details">
+                                                        <strong class="roster-student-id"><?= e($studentDisplayName) ?></strong>
+                                                        <small><?= e($student["student_id"]) ?></small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td><span class="roster-status status-<?= e($studentStatusClass) ?>"><?= e($studentStatus) ?></span></td>
+                                            <td><?= $studentDate ? e(date("M d, Y · h:i A", $studentDate)) : "—" ?></td>
+                                            <td><?= $reviewedDate ? e(date("M d, Y · h:i A", $reviewedDate)) : "Not reviewed" ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    <?php if (!$rosterStudents): ?>
+                                        <tr class="roster-empty-row">
+                                            <td colspan="5">
+                                                <div class="empty-state">
+                                                    <div><i class="bi bi-people"></i></div><strong>No enrollment records yet</strong>
+                                                    <p>Student enrollment requests for this class code will appear here.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                            <div class="roster-no-results" id="rosterNoResults" hidden><i class="bi bi-search"></i> No students match your search or filter.</div>
+                        </div>
+                        <div class="roster-footer"><span id="rosterVisibleCount"><?= count($rosterStudents) ?></span> of <?= count($rosterStudents) ?> enrollment records</div>
+                    </section>
+                <?php endif; ?>
+            </div>
+        </main>
+    <?php else: ?>
+        <main class="main-content">
+            <div class="content-wrapper class-code-page">
+                <div class="page-heading">
+                    <div>
+                        <div class="page-eyebrow"><i class="bi bi-grid-3x3-gap"></i> ACADEMIC SETTINGS</div>
+                        <h2>Class Code Management</h2>
+                        <p>Manage course codes, descriptions, and their assigned academic periods.</p>
+                    </div>
+                    <div class="heading-icon"><i class="bi bi-journal-code"></i></div>
+                </div>
+
+                <?php if ($flash): ?>
+                    <div class="page-alert alert-<?= e($flash["type"]) ?>" role="alert">
+                        <i class="bi <?= $flash["type"] === "success" ? "bi-check-circle-fill" : "bi-exclamation-circle-fill" ?>"></i>
+                        <span><?= e($flash["message"]) ?></span>
+                        <button type="button" class="alert-close" aria-label="Close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($dbError): ?>
+                    <div class="page-alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i><span><?= e($dbError) ?></span>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!$academicPeriods): ?>
+                    <div class="page-alert alert-warning" role="alert">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>Add an academic year and semester first. Only saved academic periods can be assigned to class codes.</span>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($errors): ?>
+                    <div class="page-alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <div><strong>Please check the following:</strong>
+                            <ul class="mb-0 mt-1">
+                                <?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?>
+                            </ul>
                         </div>
                     </div>
-                    <div class="toolbar-actions">
-                        <label class="search-field">
-                            <i class="bi bi-search"></i>
-                            <input type="search" id="studentSearch" placeholder="Search student name or ID..." aria-label="Search student">
-                        </label>
-                        <button type="button" class="btn-secondary-custom" onclick="window.print()">
-                            <i class="bi bi-printer"></i> Print
-                        </button>
+                <?php endif; ?>
+
+                <section class="summary-grid" aria-label="Class code summary">
+                    <div class="summary-card">
+                        <div class="summary-icon blue"><i class="bi bi-collection"></i></div>
+                        <div><span>Total Class Codes</span><strong><?= $totalRecords ?></strong></div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon green"><i class="bi bi-check-circle"></i></div>
+                        <div><span>Active</span><strong><?= $activeRecords ?></strong></div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon gray"><i class="bi bi-pause-circle"></i></div>
+                        <div><span>Inactive</span><strong><?= $inactiveRecords ?></strong></div>
                     </div>
                 </section>
 
-                <section class="gradebook-card">
-                    <div class="table-note">
-                        <span><i class="bi bi-info-circle"></i> Scroll horizontally to view all grading columns. Select a sample reading label in an ACT header.</span>
-                        <span><i class="bi bi-arrows-move"></i> Drag a cell handle to fill values</span>
+                <section class="management-card form-card">
+                    <div class="section-header">
+                        <div class="section-heading-icon"><i class="bi bi-<?= $editRecord ? "pencil-square" : "plus-circle" ?>"></i></div>
+                        <div>
+                            <h5><?= $editRecord ? "Edit Class Code" : "Add Class Code" ?></h5>
+                            <p><?= $editRecord ? "Update the selected class code and its details." : "Register a course code, describe its class, and assign an academic period." ?></p>
+                        </div>
                     </div>
 
-                    <div class="gradebook-scroll">
-                        <table class="gradebook-table" id="gradebookTable">
+                    <form method="POST" action="class_code.php" class="class-code-form">
+                        <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_class_code"]) ?>">
+                        <input type="hidden" name="action" value="save">
+                        <input type="hidden" name="id" value="<?= e($editRecord["id"] ?? 0) ?>">
+
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label for="course_code">Course Code <span>*</span></label>
+                                <div class="input-wrap">
+                                    <i class="bi bi-code-square"></i>
+                                    <input type="text" id="course_code" name="course_code" placeholder="e.g. CPE 101"
+                                        maxlength="30" value="<?= e($editRecord["course_code"] ?? "") ?>" required>
+                                </div>
+                                <small>Enter the official course code.</small>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="description">Class Description <span>*</span></label>
+                                <div class="input-wrap">
+                                    <i class="bi bi-card-text"></i>
+                                    <input type="text" id="description" name="description" placeholder="e.g. Computer Engineering - First Year"
+                                        maxlength="255" value="<?= e($editRecord["description"] ?? "") ?>" required>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="academic_year_semester_id">Academic Year &amp; Semester <span>*</span></label>
+                                <div class="input-wrap">
+                                    <i class="bi bi-calendar2-week"></i>
+                                    <select id="academic_year_semester_id" name="academic_year_semester_id" required>
+                                        <option value="">Select academic period</option>
+                                        <?php foreach ($academicPeriods as $period): ?>
+                                            <option value="<?= (int)$period["id"] ?>"
+                                                <?= ((string)($editRecord["academic_year_semester_id"] ?? "") === (string)$period["id"]) ? "selected" : "" ?>>
+                                                <?= e($period["academic_year"] . " • " . $period["semester"]) ?><?= $period["status"] !== "Active" ? " (Inactive)" : "" ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label for="status">Status <span>*</span></label>
+                                <div class="input-wrap">
+                                    <i class="bi bi-toggle-on"></i>
+                                    <select id="status" name="status" required>
+                                        <option value="Active" <?= (($editRecord["status"] ?? "Active") === "Active") ? "selected" : "" ?>>Active</option>
+                                        <option value="Inactive" <?= (($editRecord["status"] ?? "") === "Inactive") ? "selected" : "" ?>>Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <?php if ($editRecord): ?>
+                                <a href="class_code.php" class="btn-secondary-custom"><i class="bi bi-x-lg"></i> Cancel</a>
+                            <?php endif; ?>
+                            <button type="submit" class="btn-primary-custom" <?= !$academicPeriods ? "disabled" : "" ?>>
+                                <i class="bi bi-<?= $editRecord ? "save" : "plus-lg" ?>"></i>
+                                <?= $editRecord ? "Save Changes" : "Add Class Code" ?>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="management-card records-card">
+                    <div class="records-heading">
+                        <div class="section-header">
+                            <div class="section-heading-icon"><i class="bi bi-table"></i></div>
+                            <div>
+                                <h5>Class Code Records</h5>
+                                <p>View, edit, and manage registered course codes and class descriptions.</p>
+                            </div>
+                        </div>
+                        <div class="record-count"><i class="bi bi-collection"></i> <?= $totalRecords ?> Records</div>
+                    </div>
+
+                    <div class="table-tools">
+                        <div class="search-box">
+                            <i class="bi bi-search"></i>
+                            <input type="search" id="recordSearch" placeholder="Search course code, description, or academic period..." aria-label="Search class codes">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table class-code-table" id="classCodeTable">
                             <thead>
-                                <tr class="total-score-header">
-                                    <th class="activity-total-header" colspan="10">ACTIVITY TOTAL SCORE</th>
-                                    <th class="quiz-total-header" colspan="4">QUIZ TOTAL SCORE</th>
-                                    <th class="exam-total-header" colspan="2">EXAM TOTAL SCORE</th>
-                                </tr>
-                                <tr class="group-header">
-                                    <th class="student-column student-header" rowspan="2">Student ID / Student Name</th>
-                                    <th class="activity-group" colspan="10">Activities</th>
-                                    <th class="quiz-group" colspan="4">Quizzes</th>
-                                    <th class="exam-group" colspan="2">Examinations</th>
-                                </tr>
-                                <tr class="column-header">
-                                    <?php for ($i = 1; $i <= 10; $i++): ?>
-                                        <th class="activity-column activity-select-header">
-                                            <span>ACT <?= $i ?></span>
-                                            <select class="reading-activity-select" data-activity-column="<?= $i ?>" aria-label="Select reading activity for Activity <?= $i ?>">
-                                                <option value="">Select reading</option>
-                                                <?php for ($readingOption = 1; $readingOption <= 10; $readingOption++): ?>
-                                                    <option value="reading_<?= $readingOption ?>">Reading Activity <?= $readingOption ?></option>
-                                                <?php endfor; ?>
-                                            </select>
-                                        </th>
-                                    <?php endfor; ?>
-                                    <?php for ($i = 1; $i <= 4; $i++): ?>
-                                        <th class="quiz-column">QUIZ <?= $i ?></th>
-                                    <?php endfor; ?>
-                                    <?php for ($i = 1; $i <= 2; $i++): ?>
-                                        <th class="exam-column">EXAM <?= $i ?></th>
-                                    <?php endfor; ?>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Course Code</th>
+                                    <th>Class Description</th>
+                                    <th>Academic Year</th>
+                                    <th>Semester</th>
+                                    <th>Status</th>
+                                    <th>Date Added</th>
+                                    <th class="text-end">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach ($students as $index => $student): ?>
-                                    <tr data-search="<?= e(strtolower($student["student_id"] . " " . $student["display_name"])) ?>">
-                                        <td class="student-column student-cell">
-                                            <span class="student-number"><?= $index + 1 ?></span>
-                                            <span class="student-details">
-                                                <strong><?= e($student["display_name"]) ?></strong>
-                                                <small><?= e($student["student_id"]) ?></small>
-                                            </span>
-                                        </td>
-
-                                        <?php for ($i = 1; $i <= 10; $i++): ?>
-                                            <td class="score-cell">
-                                                <div class="score-input-wrap">
-                                                    <input
-                                                        class="score-input activity-score"
-                                                        type="text"
-                                                        inputmode="text"
-                                                        autocomplete="off"
-                                                        data-student-id="<?= e($student["student_id"]) ?>"
-                                                        data-activity-column="<?= $i ?>"
-                                                        aria-label="<?= e($student["student_id"]) ?> Activity <?= $i ?>"
-                                                        name="grades[<?= e($student["student_id"]) ?>][activity_<?= $i ?>]">
-                                                    <span class="fill-handle" title="Drag to fill the same value" aria-hidden="true"></span>
+                                <?php if ($records): ?>
+                                    <?php foreach ($records as $index => $record): ?>
+                                        <tr>
+                                            <td class="row-number"><?= $index + 1 ?></td>
+                                            <td>
+                                                <div class="code-cell">
+                                                    <a class="grades-icon-btn" href="grades.php?class_code_id=<?= (int)$record["id"] ?>" title="Open class grades" aria-label="Open grades for <?= e($record["course_code"]) ?>">
+                                                        <i class="bi bi-clipboard-data"></i>
+                                                    </a>
+                                                    <a class="students-icon-btn" href="class_code.php?students=<?= (int)$record["id"] ?>" title="View enrolled students and statuses" aria-label="View enrolled students for <?= e($record["course_code"]) ?>">
+                                                        <i class="bi bi-people-fill"></i>
+                                                    </a>
+                                                    <span class="code-icon"><i class="bi bi-code-square"></i></span>
+                                                    <strong><?= e($record["course_code"]) ?></strong>
                                                 </div>
                                             </td>
-                                        <?php endfor; ?>
-
-                                        <?php for ($i = 1; $i <= 4; $i++): ?>
-                                            <td class="score-cell">
-                                                <div class="score-input-wrap">
-                                                <input
-                                                    class="score-input quiz-score"
-                                                    type="text"
-                                                    inputmode="text"
-                                                    autocomplete="off"
-                                                    aria-label="<?= e($student["student_id"]) ?> Quiz <?= $i ?>"
-                                                    name="grades[<?= e($student["student_id"]) ?>][quiz_<?= $i ?>]">
-                                                <span class="fill-handle" title="Drag to fill the same value" aria-hidden="true"></span>
+                                            <td><span class="description-label"><?= e($record["description"]) ?></span></td>
+                                            <td><?= e($record["academic_year"]) ?></td>
+                                            <td><span class="semester-label"><?= e($record["semester"]) ?></span></td>
+                                            <td><span class="status-pill <?= $record["status"] === "Active" ? "status-active" : "status-inactive" ?>"><span></span><?= e($record["status"]) ?></span></td>
+                                            <td class="date-cell"><?= !empty($record["created_at"]) ? e(date("M d, Y", strtotime($record["created_at"]))) : "—" ?></td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    <a class="action-btn reading-btn" href="class_code_reading_assignments.php?class_code_id=<?= (int)$record["id"] ?>" title="Assign reading activities and monitor progress" aria-label="Manage reading activities"><i class="bi bi-book-half"></i></a>
+                                                    <a class="action-btn edit-btn" href="class_code.php?edit=<?= (int)$record["id"] ?>" title="Edit record" aria-label="Edit record"><i class="bi bi-pencil-square"></i></a>
+                                                    <form method="POST" action="class_code.php" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this class code?');">
+                                                        <input type="hidden" name="csrf_token" value="<?= e($_SESSION["csrf_class_code"]) ?>">
+                                                        <input type="hidden" name="action" value="delete">
+                                                        <input type="hidden" name="id" value="<?= (int)$record["id"] ?>">
+                                                        <button type="submit" class="action-btn delete-btn" title="Delete record" aria-label="Delete record"><i class="bi bi-trash3"></i></button>
+                                                    </form>
                                                 </div>
                                             </td>
-                                        <?php endfor; ?>
-
-                                        <?php for ($i = 1; $i <= 2; $i++): ?>
-                                            <td class="score-cell">
-                                                <div class="score-input-wrap">
-                                                <input
-                                                    class="score-input exam-score"
-                                                    type="text"
-                                                    inputmode="text"
-                                                    autocomplete="off"
-                                                    aria-label="<?= e($student["student_id"]) ?> Exam <?= $i ?>"
-                                                    name="grades[<?= e($student["student_id"]) ?>][exam_<?= $i ?>]">
-                                                <span class="fill-handle" title="Drag to fill the same value" aria-hidden="true"></span>
-                                                </div>
-                                            </td>
-                                        <?php endfor; ?>
-                                    </tr>
-                                <?php endforeach; ?>
-
-                                <?php if (!$students): ?>
-                                    <tr>
-                                        <td colspan="17">
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr id="emptyRow">
+                                        <td colspan="8">
                                             <div class="empty-state">
-                                                <i class="bi bi-people"></i>
-                                                <strong>No accepted students found</strong>
-                                                <p>Students with an Accepted enrollment status will appear in this gradebook.</p>
+                                                <div><i class="bi bi-journal-x"></i></div>
+                                                <strong>No Class Codes Assigned to You</strong>
+                                                <p>Class codes created under your instructor account will appear here.</p>
                                             </div>
                                         </td>
                                     </tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>
-                        <div class="no-students" id="noStudents" hidden>No students match your search.</div>
-                    </div>
-
-                    <div class="gradebook-footer">
-                        <span><strong id="visibleStudents"><?= count($students) ?></strong> of <?= count($students) ?> students shown</span>
-                        <span>10 Activities · 4 Quizzes · 2 Examinations</span>
+                        <div class="no-search-results" id="noSearchResults" hidden><i class="bi bi-search"></i><span>No matching class codes found.</span></div>
                     </div>
                 </section>
-
-                <div class="prototype-notice">
-                    <i class="bi bi-info-circle"></i>
-                    <div>
-                        <strong>Grade entry fields are ready</strong>
-                        <p>Use the ACT dropdowns to label each activity column for now; they contain sample options and are not connected to reading-activity records. Total-score headers are placeholders for a later computation step. Score fields accept text, including values such as A for Absent. Drag the small handle at the lower-right corner of a score field to copy its value into a range of cells. No grade or reading-progress data is fetched or saved by this prototype.</p>
-                    </div>
-                </div>
-            <?php endif; ?>
-        </div>
-    </main>
+            </div>
+        </main>
+    <?php endif; ?>
 
     <?php require_once "./globals/scripts.php"; ?>
 
     <style>
-        .grades-page {
-            width: 100%;
-            max-width: none;
-            width: 100%;
-            min-height: calc(100vh - 110px);
-            height: auto;
-            padding-bottom: 12px;
-            display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
+        .class-code-page {
+            padding-bottom: 35px
         }
 
         .page-heading {
@@ -332,7 +699,7 @@ include "globals/head.php";
             align-items: center;
             justify-content: space-between;
             gap: 18px;
-            margin-bottom: 22px;
+            margin-bottom: 24px
         }
 
         .page-eyebrow {
@@ -340,47 +707,36 @@ include "globals/head.php";
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 1.1px;
-            margin-bottom: 7px;
+            margin-bottom: 7px
         }
 
         .page-eyebrow i {
-            margin-right: 5px;
+            margin-right: 5px
         }
 
         .page-heading h2 {
             margin: 0;
             color: var(--text-color);
             font-size: 25px;
-            font-weight: 750;
+            font-weight: 750
         }
 
         .page-heading p {
             margin: 6px 0 0;
             color: var(--text-secondary);
-            font-size: 14px;
+            font-size: 14px
         }
 
-        .btn-secondary-custom {
-            min-height: 39px;
-            padding: 9px 14px;
-            border: 1px solid var(--activity-border, #dfe3eb);
-            border-radius: 9px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            color: var(--text-color);
-            background: var(--activity-card-bg, #fff);
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .btn-secondary-custom:hover {
-            background: var(--activity-progress-bg, #f3f5f9);
-            color: var(--text-color);
+        .heading-icon {
+            width: 54px;
+            height: 54px;
+            flex: 0 0 54px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            color: var(--academic-blue-dark, #2446a8);
+            background: var(--activity-icon-blue-bg, #eaf0ff)
         }
 
         .page-alert {
@@ -391,765 +747,983 @@ include "globals/head.php";
             border-radius: 11px;
             margin-bottom: 17px;
             font-size: 13px;
-            border: 1px solid #f2d0d0;
-            background: #fff0f0;
-            color: #a52b2b;
+            border: 1px solid transparent
         }
 
         .page-alert>i {
-            margin-top: 2px;
+            margin-top: 2px
         }
 
-        .class-info-card,
-        .gradebook-toolbar,
-        .gradebook-card {
-            background: var(--activity-card-bg, var(--card-bg, #fff));
-            border: 1px solid var(--activity-border, #e7eaf0);
-            border-radius: 14px;
-            box-shadow: 0 4px 14px var(--shadow-color, rgba(20, 35, 70, .05));
+        .alert-success {
+            background: #eaf8ef;
+            color: #17683a;
+            border-color: #ccebd7
         }
 
-        .class-info-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 18px 20px;
-            margin-bottom: 18px;
+        .alert-danger {
+            background: #fff0f0;
+            color: #a52b2b;
+            border-color: #f2d0d0
         }
 
-        .class-info-main {
+        .alert-warning {
+            background: #fff8e8;
+            color: #8a5a08;
+            border-color: #f1dfb6
+        }
+
+        .alert-close {
+            margin-left: auto;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font-size: 21px;
+            line-height: 1;
+            cursor: pointer
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 20px
+        }
+
+        .summary-card {
             display: flex;
             align-items: center;
             gap: 14px;
-            min-width: 0;
+            min-height: 91px;
+            padding: 17px 19px;
+            border-radius: 14px;
+            background: var(--activity-card-bg, var(--card-bg, #fff));
+            border: 1px solid var(--activity-border, #e7eaf0);
+            box-shadow: 0 4px 12px var(--shadow-color, rgba(20, 35, 70, .05))
         }
 
-        .class-icon {
-            width: 46px;
-            height: 46px;
-            flex: 0 0 46px;
+        .summary-icon {
+            width: 45px;
+            height: 45px;
+            flex: 0 0 45px;
             border-radius: 12px;
             display: grid;
             place-items: center;
-            color: var(--academic-blue-dark, #3456b8);
-            background: var(--activity-icon-blue-bg, #edf1ff);
-            font-size: 20px;
+            font-size: 19px
         }
 
-        .info-label {
+        .summary-icon.blue {
+            background: #eaf0ff;
+            color: #4165c5
+        }
+
+        .summary-icon.green {
+            background: #e8f7ee;
+            color: #249653
+        }
+
+        .summary-icon.gray {
+            background: #eff1f4;
+            color: #727b89
+        }
+
+        .summary-card span {
             display: block;
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-bottom: 3px
+        }
+
+        .summary-card strong {
+            display: block;
+            color: var(--text-color);
+            font-size: 23px;
+            line-height: 1.2
+        }
+
+        .management-card {
+            background: var(--activity-card-bg, var(--card-bg, #fff));
+            border: 1px solid var(--activity-border, #e7eaf0);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 14px var(--shadow-color, rgba(20, 35, 70, .05))
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .section-heading-icon {
+            width: 41px;
+            height: 41px;
+            flex: 0 0 41px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            color: var(--academic-blue-dark, #3154b8);
+            background: var(--activity-icon-blue-bg, #edf1ff);
+            font-size: 17px
+        }
+
+        .section-header h5 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: 15px;
+            font-weight: 750
+        }
+
+        .section-header p {
+            margin: 4px 0 0;
+            color: var(--text-secondary);
+            font-size: 12px
+        }
+
+        .form-card {
+            padding: 21px 22px 20px
+        }
+
+        .class-code-form {
+            margin-top: 21px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px
+        }
+
+        .form-field label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .form-field label span {
+            color: #dc5555
+        }
+
+        .input-wrap {
+            position: relative
+        }
+
+        .input-wrap>i {
+            position: absolute;
+            z-index: 1;
+            top: 50%;
+            left: 13px;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 14px;
+            pointer-events: none
+        }
+
+        .input-wrap input,
+        .input-wrap select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 13px 10px 39px;
+            border: 1px solid var(--activity-border, #dfe3eb);
+            border-radius: 9px;
+            background: var(--input-bg, var(--activity-card-bg, #fff));
+            color: var(--text-color);
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s
+        }
+
+        .input-wrap input:focus,
+        .input-wrap select:focus {
+            border-color: var(--academic-blue-dark, #4968c4);
+            box-shadow: 0 0 0 3px rgba(73, 104, 196, .12)
+        }
+
+        .form-field small {
+            display: block;
+            margin-top: 6px;
+            color: var(--text-secondary);
+            font-size: 11px
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 9px;
+            margin-top: 20px;
+            padding-top: 17px;
+            border-top: 1px solid var(--activity-border, #e7eaf0)
+        }
+
+        .btn-primary-custom,
+        .btn-secondary-custom {
+            min-height: 40px;
+            padding: 9px 16px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all .2s ease
+        }
+
+        .btn-primary-custom {
+            border: 1px solid var(--academic-blue-dark, #3456b8);
+            color: #fff;
+            background: var(--academic-blue-dark, #3456b8)
+        }
+
+        .btn-primary-custom:hover {
+            filter: brightness(.92);
+            color: #fff;
+            transform: translateY(-1px)
+        }
+
+        .btn-primary-custom:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        .btn-secondary-custom {
+            border: 1px solid var(--activity-border, #dfe3eb);
+            color: var(--text-color);
+            background: var(--activity-card-bg, #fff)
+        }
+
+        .btn-secondary-custom:hover {
+            background: var(--activity-progress-bg, #f3f5f9);
+            color: var(--text-color)
+        }
+
+        .records-card {
+            padding: 20px 0 0
+        }
+
+        .records-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 0 21px 17px
+        }
+
+        .record-count {
+            white-space: nowrap;
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: var(--activity-progress-bg, #f1f3f8);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 700
+        }
+
+        .record-count i {
+            margin-right: 4px
+        }
+
+        .table-tools {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 21px 14px
+        }
+
+        .search-box {
+            width: min(100%, 380px);
+            position: relative
+        }
+
+        .search-box i {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 13px
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 39px;
+            padding: 8px 12px 8px 35px;
+            border: 1px solid var(--activity-border, #dfe3eb);
+            border-radius: 9px;
+            background: var(--input-bg, var(--activity-card-bg, #fff));
+            color: var(--text-color);
+            font-size: 12px;
+            outline: none
+        }
+
+        .search-box input:focus {
+            border-color: var(--academic-blue-dark, #4968c4)
+        }
+
+        .class-code-table {
+            margin: 0;
+            min-width: 900px;
+            color: var(--text-color)
+        }
+
+        .class-code-table thead th {
+            padding: 12px 16px;
+            white-space: nowrap;
+            border-top: 1px solid var(--activity-border, #e7eaf0);
+            border-bottom: 1px solid var(--activity-border, #e7eaf0);
+            background: var(--activity-progress-bg, #f6f7fa);
             color: var(--text-secondary);
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: .7px;
+            letter-spacing: .55px;
+            text-transform: uppercase
+        }
+
+        .class-code-table tbody td {
+            padding: 13px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--activity-border, #edf0f4);
+            background: transparent;
+            font-size: 12px
+        }
+
+        .class-code-table tbody tr:last-child td {
+            border-bottom: 0
+        }
+
+        .class-code-table tbody tr:hover td {
+            background: var(--activity-progress-bg, #fafbfe)
+        }
+
+        .row-number {
+            color: var(--text-secondary);
+            width: 55px
+        }
+
+        .code-cell {
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .code-cell strong {
+            color: var(--text-color);
+            font-size: 13px
+        }
+
+        .code-icon {
+            width: 31px;
+            height: 31px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--activity-icon-blue-bg, #edf1ff);
+            color: var(--academic-blue-dark, #3456b8)
+        }
+
+        .description-label,
+        .semester-label {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 7px;
+            background: var(--activity-progress-bg, #f1f3f8);
+            color: var(--text-color);
+            font-size: 11px;
+            font-weight: 650
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 750
+        }
+
+        .status-pill>span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%
+        }
+
+        .status-active {
+            color: #20834b;
+            background: #e8f7ee
+        }
+
+        .status-active>span {
+            background: #2aaf63
+        }
+
+        .status-inactive {
+            color: #737b87;
+            background: #eff1f4
+        }
+
+        .status-inactive>span {
+            background: #89919c
+        }
+
+        .date-cell {
+            color: var(--text-secondary) !important;
+            white-space: nowrap
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 7px
+        }
+
+        .delete-form {
+            display: inline-flex;
+            margin: 0
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            border: 1px solid transparent;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all .18s ease
+        }
+
+        .reading-btn {
+            color: #087f9b;
+            background: #e6f7fb;
+        }
+
+        .reading-btn:hover {
+            color: #fff;
+            background: #087f9b;
+        }
+
+        .edit-btn {
+            color: #4165c5;
+            background: #edf1ff
+        }
+
+        .edit-btn:hover {
+            color: #fff;
+            background: #4165c5
+        }
+
+        .delete-btn {
+            color: #d14c4c;
+            background: #fff0f0
+        }
+
+        .delete-btn:hover {
+            color: #fff;
+            background: #d14c4c
+        }
+
+        .empty-state {
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 25px
+        }
+
+        .empty-state>div {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            background: var(--activity-progress-bg, #f1f3f8);
+            color: var(--text-secondary);
+            font-size: 21px;
+            margin-bottom: 11px
+        }
+
+        .empty-state strong {
+            color: var(--text-color);
+            font-size: 13px
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin: 5px 0 0
+        }
+
+        .no-search-results {
+            padding: 25px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 12px
+        }
+
+        .no-search-results i {
+            margin-right: 6px
+        }
+
+        .grades-icon-btn,
+        .students-icon-btn {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 9px;
+            color: #fff;
+            background: var(--academic-blue-dark, #3456b8);
+            text-decoration: none;
+            font-size: 14px;
+            transition: transform .18s ease, filter .18s ease;
+        }
+
+        .grades-icon-btn {
+            flex: 0 0 32px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 9px;
+            color: #087f9b;
+            background: #e6f7fb;
+            text-decoration: none;
+            font-size: 14px;
+            transition: transform .18s ease, filter .18s ease;
+        }
+
+        .grades-icon-btn:hover {
+            color: #fff;
+            background: #087f9b;
+            transform: translateY(-1px);
+        }
+
+        .grades-icon-btn:focus-visible {
+            outline: 3px solid rgba(8, 127, 155, .25);
+            outline-offset: 2px;
+        }
+
+        .students-icon-btn:hover {
+            color: #fff;
+            filter: brightness(.92);
+            transform: translateY(-1px);
+        }
+
+        .students-icon-btn:focus-visible {
+            outline: 3px solid rgba(65, 101, 197, .28);
+            outline-offset: 2px;
+        }
+
+        .roster-heading {
+            align-items: flex-start;
+        }
+
+        .roster-period {
+            margin-top: 10px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .roster-period i {
+            margin-right: 5px;
+        }
+
+        .roster-back {
+            white-space: nowrap;
+        }
+
+        .roster-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .roster-summary-card {
+            padding: 15px 16px;
+            border: 1px solid var(--activity-border, #e7eaf0);
+            border-radius: 13px;
+            background: var(--activity-card-bg, var(--card-bg, #fff));
+        }
+
+        .roster-summary-card span {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 11px;
             margin-bottom: 5px;
         }
 
-        .class-info-card h3 {
-            margin: 0;
-            color: var(--text-color);
-            font-size: 16px;
-            font-weight: 750;
-        }
-
-        .class-info-card p {
-            margin: 5px 0 0;
-            color: var(--text-secondary);
-            font-size: 12px;
-        }
-
-        .class-info-side {
-            padding-left: 20px;
-            border-left: 1px solid var(--activity-border, #e7eaf0);
-        }
-
-        .class-info-side strong {
-            color: var(--text-color);
-            font-size: 13px;
-        }
-
-        .gradebook-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
-        }
-
-        .gradebook-title {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-        }
-
-        .section-icon {
-            width: 39px;
-            height: 39px;
-            flex: 0 0 39px;
-            display: grid;
-            place-items: center;
-            border-radius: 10px;
-            background: var(--activity-icon-blue-bg, #edf1ff);
-            color: var(--academic-blue-dark, #3456b8);
-        }
-
-        .gradebook-title h5 {
-            margin: 0;
-            color: var(--text-color);
-            font-size: 14px;
-            font-weight: 750;
-        }
-
-        .gradebook-title p {
-            margin: 4px 0 0;
-            color: var(--text-secondary);
-            font-size: 11px;
-        }
-
-        .toolbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-        }
-
-        .search-field {
-            position: relative;
+        .roster-summary-card strong {
             display: block;
-            width: 240px;
+            color: var(--text-color);
+            font-size: 23px;
+            line-height: 1.2;
         }
 
-        .search-field i {
+        .roster-summary-card.pending {
+            border-top: 3px solid #d69a28;
+        }
+
+        .roster-summary-card.accepted {
+            border-top: 3px solid #269653;
+        }
+
+        .roster-summary-card.on-hold {
+            border-top: 3px solid #5579c8;
+        }
+
+        .roster-summary-card.denied {
+            border-top: 3px solid #d14c4c;
+        }
+
+        .roster-card {
+            padding: 18px 0 0;
+        }
+
+        .roster-tools {
+            display: flex;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 0 20px 16px;
+        }
+
+        .roster-search {
+            position: relative;
+            flex: 1 1 260px;
+        }
+
+        .roster-search i {
             position: absolute;
             top: 50%;
-            left: 11px;
+            left: 12px;
             transform: translateY(-50%);
             color: var(--text-secondary);
-            font-size: 12px;
         }
 
-        .search-field input {
+        .roster-search input,
+        .roster-select-wrap select {
             width: 100%;
-            height: 38px;
-            padding: 8px 10px 8px 32px;
+            min-height: 40px;
+            padding: 8px 12px;
             border: 1px solid var(--activity-border, #dfe3eb);
-            border-radius: 8px;
+            border-radius: 9px;
             background: var(--input-bg, var(--activity-card-bg, #fff));
             color: var(--text-color);
             font-size: 12px;
             outline: none;
         }
 
-        .search-field input:focus {
+        .roster-search input {
+            padding-left: 36px;
+        }
+
+        .roster-search input:focus,
+        .roster-select-wrap select:focus {
             border-color: var(--academic-blue-dark, #4968c4);
+            box-shadow: 0 0 0 3px rgba(73, 104, 196, .10);
         }
 
-        .gradebook-card {
-            overflow: hidden;
-            flex: 1 0 auto;
-            min-height: 420px;
-            display: flex;
-            flex-direction: column;
+        .roster-select-wrap {
+            flex: 0 1 180px;
+            min-width: 145px;
         }
 
-        .table-note {
-            min-height: 42px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 15px;
+        .roster-select-wrap label {
+            display: block;
+            margin-bottom: 5px;
             color: var(--text-secondary);
             font-size: 11px;
-            border-bottom: 1px solid var(--activity-border, #e7eaf0);
+            font-weight: 700;
         }
 
-        .table-note i {
-            margin-right: 5px;
-            color: var(--academic-blue-dark, #4968c4);
-        }
-
-        .gradebook-scroll {
-            display: block;
-            width: 100%;
-            flex: 1 1 auto;
-            min-height: 320px;
-            overflow: auto;
-            max-height: none;
-            position: relative;
-        }
-
-        .gradebook-table {
-            display: table;
-            visibility: visible;
-            opacity: 1;
-            width: max-content;
-            min-width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
+        .roster-table {
+            min-width: 650px;
+            margin: 0;
             color: var(--text-color);
-            font-size: 11px;
         }
 
-        .gradebook-table th,
-        .gradebook-table td {
-            border-right: 1px solid var(--activity-border, #e7eaf0);
-            border-bottom: 1px solid var(--activity-border, #e7eaf0);
-            text-align: center;
-        }
-
-        .gradebook-table thead th {
-            position: sticky;
-            z-index: 3;
+        .roster-table thead th {
+            padding: 12px 16px;
             white-space: nowrap;
-            font-weight: 800;
-        }
-
-        .total-score-header th {
-            position: sticky;
-            top: 0;
-            z-index: 5;
-            height: 30px;
-            padding: 6px 10px;
-            color: #fff;
+            border-top: 1px solid var(--activity-border, #e7eaf0);
+            border-bottom: 1px solid var(--activity-border, #e7eaf0);
+            background: var(--activity-progress-bg, #f6f7fa);
+            color: var(--text-secondary);
             font-size: 10px;
             font-weight: 800;
-            letter-spacing: .55px;
-            background: #263b69;
-            border-bottom: 1px solid rgba(255,255,255,.18);
-        }
-
-        .total-score-header .activity-total-header { background: #24458f; }
-        .total-score-header .quiz-total-header { background: #06677f; }
-        .total-score-header .exam-total-header { background: #55418b; }
-
-        .group-header th {
-            top: 30px;
-            height: 39px;
-            padding: 9px 10px;
-            color: #fff;
-            font-size: 11px;
             letter-spacing: .5px;
+            text-transform: uppercase;
         }
 
-        .group-header .activity-group {
-            background: #3159b7;
-        }
-
-        .group-header .quiz-group {
-            background: #087e9b;
-        }
-
-        .group-header .exam-group {
-            background: #6b55a7;
-        }
-
-        .column-header th {
-            top: 69px;
-            height: 36px;
-            padding: 8px 9px;
-            font-size: 10px;
-            color: var(--text-color);
-            background: var(--activity-progress-bg, #f3f5f9);
-        }
-
-        .gradebook-table .student-column {
-            position: sticky;
-            left: 0;
-            z-index: 4;
-            width: 260px;
-            min-width: 260px;
-            max-width: 260px;
-            text-align: left;
-        }
-
-        .gradebook-table thead .student-header {
-            top: 30px;
-            z-index: 8;
-            padding: 10px 14px;
-            color: var(--text-color);
-            background: var(--activity-progress-bg, #e9edf5);
-            border-right: 2px solid var(--activity-border, #d8deea);
-        }
-
-        .gradebook-table tbody .student-column {
-            z-index: 2;
-            padding: 8px 12px;
-            background: var(--activity-card-bg, #fff);
-            border-right: 2px solid var(--activity-border, #d8deea);
-        }
-
-        .activity-column,
-        .quiz-column {
-            min-width: 76px;
-        }
-
-        .exam-column {
-            min-width: 82px;
-        }
-
-        .gradebook-table tbody tr:hover td {
-            background: var(--activity-progress-bg, #f8faff);
-        }
-
-        .gradebook-table tbody tr:hover .student-column {
-            background: var(--activity-progress-bg, #f0f4ff);
-        }
-
-        .student-cell {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            white-space: nowrap;
-        }
-
-        .student-number {
-            display: inline-grid;
-            place-items: center;
-            width: 25px;
-            height: 25px;
-            flex: 0 0 25px;
-            border-radius: 7px;
-            background: var(--activity-icon-blue-bg, #edf1ff);
-            color: var(--academic-blue-dark, #3456b8);
-            font-size: 10px;
-            font-weight: 800;
-        }
-
-        .student-details {
-            display: block;
-            min-width: 0;
-        }
-
-        .student-details strong {
-            display: block;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            color: var(--text-color);
+        .roster-table tbody td {
+            padding: 13px 16px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--activity-border, #edf0f4);
+            background: transparent;
             font-size: 12px;
         }
 
-        .student-details small {
+        .roster-student-id {
+            color: var(--text-color);
+            font-size: 13px;
+            display: block;
+        }
+
+        .roster-student-cell {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 190px;
+        }
+
+        .roster-student-photo {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--activity-border, #e7eaf0);
+            background: var(--activity-progress-bg, #f1f3f8);
+        }
+
+        .roster-student-photo-fallback {
+            display: grid;
+            place-items: center;
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+
+        .roster-student-details small {
             display: block;
             margin-top: 3px;
             color: var(--text-secondary);
             font-size: 10px;
         }
 
-        .activity-select-header {
-            min-width: 150px;
-            vertical-align: middle;
+        .roster-row-number {
+            width: 55px;
+            color: var(--text-secondary);
         }
 
-        .activity-select-header > span {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        .reading-activity-select {
-            width: 138px;
-            max-width: 100%;
-            min-height: 27px;
-            padding: 3px 5px;
-            border: 1px solid rgba(255, 255, 255, .35);
-            border-radius: 5px;
-            background: #fff;
-            color: #24324a;
-            font-size: 10px;
-            font-weight: 600;
-        }
-
-        .score-cell {
-            position: relative;
-        }
-
-        .score-input-wrap {
-            position: relative;
+        .roster-status {
             display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 750;
+            background: #eff1f4;
+            color: #697382;
         }
 
-        .fill-handle {
-            position: absolute;
-            width: 7px;
-            height: 7px;
-            right: -1px;
-            bottom: -1px;
-            border: 1px solid #fff;
-            border-radius: 1px;
-            background: #3159b7;
-            cursor: crosshair;
-            opacity: 0;
-            z-index: 2;
+        .roster-status.status-pending {
+            background: #fff5df;
+            color: #9a690d;
         }
 
-        .score-input-wrap:hover .fill-handle,
-        .score-input:focus + .fill-handle {
-            opacity: 1;
+        .roster-status.status-accepted {
+            background: #e8f7ee;
+            color: #20834b;
         }
 
-        .score-input-wrap.is-fill-source .fill-handle {
-            opacity: 1;
-            background: #087e9b;
-            transform: scale(1.35);
+        .roster-status.status-on-hold {
+            background: #edf2ff;
+            color: #4165b5;
         }
 
-        .score-cell.fill-preview {
-            background: rgba(49, 89, 183, .12) !important;
+        .roster-status.status-denied {
+            background: #fff0f0;
+            color: #bd3f3f;
         }
 
-        .score-cell.fill-preview .score-input {
-            border-color: #3159b7;
-            background: #fff;
-        }
-
-        .score-input {
-            width: 58px;
-            height: 31px;
-            padding: 4px 5px;
-            border: 1px solid transparent;
-            border-radius: 6px;
-            background: transparent;
-            color: var(--text-color);
-            text-align: center;
-            font: inherit;
-            font-size: 11px;
-            outline: none;
-        }
-
-        .score-input:hover {
-            border-color: var(--activity-border, #dfe3eb);
-            background: var(--activity-card-bg, #fff);
-        }
-
-        .score-input:focus {
-            border-color: var(--academic-blue-dark, #4968c4);
-            background: var(--activity-card-bg, #fff);
-            box-shadow: 0 0 0 2px rgba(73, 104, 196, .1);
-        }
-
-        .gradebook-footer {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 11px 15px;
+        .roster-footer {
+            padding: 12px 20px;
             color: var(--text-secondary);
             font-size: 11px;
-            background: var(--activity-progress-bg, #f8f9fb);
+            border-top: 1px solid var(--activity-border, #edf0f4);
         }
 
-        .gradebook-footer strong {
-            color: var(--text-color);
-        }
-
-        .no-students {
-            padding: 30px;
-            text-align: center;
-            color: var(--text-secondary);
-            font-size: 13px;
-        }
-
-        .empty-state {
-            min-height: 170px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
+        .roster-no-results {
             padding: 25px;
+            text-align: center;
             color: var(--text-secondary);
-        }
-
-        .empty-state>i {
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-
-        .empty-state strong {
-            color: var(--text-color);
-            font-size: 13px;
-        }
-
-        .empty-state p {
-            margin: 5px 0 0;
             font-size: 12px;
         }
 
-        .prototype-notice {
-            display: flex;
-            gap: 11px;
-            margin-top: 15px;
-            padding: 13px 15px;
-            border: 1px solid #d9e5fb;
-            border-radius: 11px;
-            background: #f2f7ff;
-            color: #31518e;
-            font-size: 12px;
+        .roster-no-results i {
+            margin-right: 6px;
         }
 
-        .prototype-notice>i {
-            margin-top: 2px;
-            font-size: 16px;
+        @media(max-width:900px) {
+            .roster-summary-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
         }
 
-        .prototype-notice strong {
-            display: block;
-            margin-bottom: 3px;
-        }
-
-        .prototype-notice p {
-            margin: 0;
-            line-height: 1.5;
-        }
-
-        @media (max-width:768px) {
-
-            .page-heading,
-            .class-info-card,
-            .gradebook-toolbar {
-                align-items: flex-start;
+        @media(max-width:767px) {
+            .roster-heading {
                 flex-direction: column;
             }
 
-            .class-info-side {
-                width: 100%;
-                padding: 12px 0 0;
-                border-left: 0;
-                border-top: 1px solid var(--activity-border, #e7eaf0);
-            }
-
-            .toolbar-actions {
+            .roster-back {
                 width: 100%;
             }
 
-            .search-field {
-                flex: 1;
-                width: auto;
+            .roster-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
             }
 
-            .table-note {
-                align-items: flex-start;
-                flex-direction: column;
+            .roster-summary-card {
+                padding: 12px;
             }
 
-            .grades-page {
-                height: auto;
-                min-height: calc(100vh - 100px);
+            .roster-tools {
+                padding: 0 14px 14px;
             }
 
-            .gradebook-card {
-                min-height: 420px;
-                flex: 0 0 auto;
+            .roster-search,
+            .roster-select-wrap {
+                flex: 1 1 100%;
+                min-width: 0;
             }
 
-            .gradebook-scroll {
-                min-height: 320px;
-                max-height: 60vh;
-                overflow: auto;
+            .roster-footer {
+                padding: 12px 14px;
             }
         }
 
-        @media print {
-
-            .sidebar,
-            .topbar,
-            .sidebar-overlay,
-            .page-heading .btn-secondary-custom,
-            .toolbar-actions,
-            .prototype-notice {
-                display: none !important;
+        @media(max-width:767px) {
+            .page-heading h2 {
+                font-size: 21px
             }
 
-            .main-content {
-                margin: 0 !important;
-                padding: 0 !important;
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 10px
             }
 
-            .grades-page {
-                height: auto;
-                min-height: 0;
-                display: block;
+            .summary-card {
+                min-height: 76px
             }
 
-            .gradebook-card {
-                display: block;
-                min-height: 0;
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 13px
             }
 
-            .gradebook-scroll {
-                max-height: none;
-                min-height: 0;
-                overflow: visible;
+            .form-card {
+                padding: 17px 15px
             }
 
-            .gradebook-card,
-            .class-info-card {
-                box-shadow: none;
-                break-inside: avoid;
+            .records-heading {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 0 15px 15px
             }
 
-            .gradebook-table {
-                font-size: 8px;
+            .table-tools {
+                padding: 0 15px 13px
             }
 
-            .score-input {
-                border: 0;
+            .search-box {
+                width: 100%
+            }
+
+            .form-actions {
+                flex-wrap: wrap
+            }
+
+            .form-actions>* {
+                flex: 1
+            }
+
+            .heading-icon {
+                width: 45px;
+                height: 45px;
+                flex-basis: 45px
             }
         }
     </style>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const search = document.getElementById("studentSearch");
-            const table = document.getElementById("gradebookTable");
-            const noStudents = document.getElementById("noStudents");
-            const visibleStudents = document.getElementById("visibleStudents");
+        (() => {
+            const searchInput = document.getElementById("recordSearch");
+            const table = document.getElementById("classCodeTable");
+            const noResults = document.getElementById("noSearchResults");
+            if (!searchInput || !table || !noResults) return;
 
+            searchInput.addEventListener("input", () => {
+                const query = searchInput.value.trim().toLowerCase();
+                const rows = Array.from(table.querySelectorAll("tbody tr")).filter(row => row.id !== "emptyRow");
+                let visibleCount = 0;
+                rows.forEach(row => {
+                    const matches = row.textContent.toLowerCase().includes(query);
+                    row.hidden = !matches;
+                    if (matches) visibleCount++;
+                });
+                noResults.hidden = visibleCount > 0 || rows.length === 0 || query === "";
+            });
+        })();
+
+        (() => {
+            const table = document.getElementById("studentRosterTable");
             if (!table) return;
 
-            if (search) {
-                search.addEventListener("input", function() {
-                    const query = this.value.trim().toLowerCase();
-                    const rows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
-                    let visible = 0;
+            const search = document.getElementById("studentRosterSearch");
+            const statusFilter = document.getElementById("studentStatusFilter");
+            const sortSelect = document.getElementById("studentSort");
+            const noResults = document.getElementById("rosterNoResults");
+            const visibleCount = document.getElementById("rosterVisibleCount");
+            const tbody = table.querySelector("tbody");
 
-                    rows.forEach(function(row) {
-                        const matches = row.dataset.search.includes(query);
-                        row.hidden = !matches;
-                        if (matches) visible++;
+            const applyRosterControls = () => {
+                const query = (search.value || "").trim().toLowerCase();
+                const selectedStatus = statusFilter.value;
+                const rows = Array.from(tbody.querySelectorAll("tr[data-student]"));
+
+                rows.forEach(row => {
+                    const matchesSearch = row.dataset.student.includes(query) || (row.dataset.name || "").includes(query);
+                    const matchesStatus = selectedStatus === "all" ||
+                        (selectedStatus === "Other" ? row.dataset.status === "Other" : row.dataset.status === selectedStatus);
+                    row.hidden = !(matchesSearch && matchesStatus);
+                });
+
+                const sortMode = sortSelect.value;
+                rows.sort((a, b) => {
+                    if (sortMode === "student-asc") return (a.dataset.name || a.dataset.student).localeCompare((b.dataset.name || b.dataset.student), undefined, {
+                        numeric: true
                     });
-
-                    if (noStudents) noStudents.hidden = visible !== 0;
-                    if (visibleStudents) visibleStudents.textContent = visible;
+                    if (sortMode === "student-desc") return (b.dataset.name || b.dataset.student).localeCompare((a.dataset.name || a.dataset.student), undefined, {
+                        numeric: true
+                    });
+                    if (sortMode === "status-asc") return a.dataset.statusSort.localeCompare(b.dataset.statusSort);
+                    if (sortMode === "date-asc") return Number(a.dataset.date) - Number(b.dataset.date);
+                    return Number(b.dataset.date) - Number(a.dataset.date);
                 });
-            }
-
-            // Dropdowns are UI-only labels in this prototype; no data is fetched.
-            table.querySelectorAll(".reading-activity-select").forEach(function(select) {
-                select.addEventListener("change", function() {
-                    this.title = this.options[this.selectedIndex]?.text || "";
+                rows.forEach((row, index) => {
+                    row.querySelector(".roster-row-number").textContent = index + 1;
+                    tbody.appendChild(row);
                 });
-            });
 
-            // Spreadsheet-style drag fill: drag the small handle from a source cell
-            // to another cell or range to copy the source value into the selected range.
-            let fillState = null;
+                const visible = rows.filter(row => !row.hidden).length;
+                noResults.hidden = visible > 0 || rows.length === 0;
+                visibleCount.textContent = visible;
+            };
 
-            function clearFillPreview() {
-                table.querySelectorAll(".fill-preview").forEach(function(cell) {
-                    cell.classList.remove("fill-preview");
-                });
-                table.querySelectorAll(".is-fill-source").forEach(function(wrap) {
-                    wrap.classList.remove("is-fill-source");
-                });
-            }
-
-            function getInputCell(input) {
-                return input ? input.closest("td.score-cell") : null;
-            }
-
-            function getGridPosition(cell) {
-                const row = cell.closest("tr");
-                const bodyRows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
-                const rowIndex = bodyRows.indexOf(row);
-                const cells = Array.from(row.querySelectorAll("td.score-cell"));
-                const colIndex = cells.indexOf(cell);
-                return { rowIndex, colIndex, row, cells };
-            }
-
-            function showFillPreview(sourceCell, targetCell) {
-                clearFillPreview();
-                if (!sourceCell || !targetCell) return;
-
-                const source = getGridPosition(sourceCell);
-                const target = getGridPosition(targetCell);
-                if (source.rowIndex < 0 || target.rowIndex < 0 || source.colIndex < 0 || target.colIndex < 0) return;
-
-                const minRow = Math.min(source.rowIndex, target.rowIndex);
-                const maxRow = Math.max(source.rowIndex, target.rowIndex);
-                const minCol = Math.min(source.colIndex, target.colIndex);
-                const maxCol = Math.max(source.colIndex, target.colIndex);
-                const rows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
-
-                for (let r = minRow; r <= maxRow; r++) {
-                    const rowCells = Array.from(rows[r].querySelectorAll("td.score-cell"));
-                    for (let c = minCol; c <= maxCol; c++) {
-                        if (rowCells[c]) rowCells[c].classList.add("fill-preview");
-                    }
-                }
-
-                const sourceWrap = sourceCell.querySelector(".score-input-wrap");
-                if (sourceWrap) sourceWrap.classList.add("is-fill-source");
-            }
-
-            table.addEventListener("pointerdown", function(event) {
-                const handle = event.target.closest(".fill-handle");
-                if (!handle) return;
-
-                const sourceInput = handle.parentElement.querySelector(".score-input");
-                const sourceCell = getInputCell(sourceInput);
-                if (!sourceInput || !sourceCell || sourceInput.value === "") return;
-
-                event.preventDefault();
-                fillState = {
-                    sourceInput: sourceInput,
-                    sourceCell: sourceCell,
-                    value: sourceInput.value
-                };
-
-                showFillPreview(sourceCell, sourceCell);
-            });
-
-            table.addEventListener("pointerover", function(event) {
-                if (!fillState) return;
-                const targetCell = event.target.closest("td.score-cell");
-                if (targetCell) showFillPreview(fillState.sourceCell, targetCell);
-            });
-
-            function finishFill(event) {
-                if (!fillState) return;
-
-                const target = document.elementFromPoint(event.clientX, event.clientY);
-                const targetCell = target ? target.closest("td.score-cell") : null;
-
-                if (targetCell) {
-                    const source = getGridPosition(fillState.sourceCell);
-                    const destination = getGridPosition(targetCell);
-                    if (source.rowIndex >= 0 && destination.rowIndex >= 0 &&
-                        source.colIndex >= 0 && destination.colIndex >= 0) {
-
-                        const minRow = Math.min(source.rowIndex, destination.rowIndex);
-                        const maxRow = Math.max(source.rowIndex, destination.rowIndex);
-                        const minCol = Math.min(source.colIndex, destination.colIndex);
-                        const maxCol = Math.max(source.colIndex, destination.colIndex);
-                        const rows = Array.from(table.querySelectorAll("tbody tr[data-search]"));
-
-                        for (let r = minRow; r <= maxRow; r++) {
-                            const rowCells = Array.from(rows[r].querySelectorAll("td.score-cell"));
-                            for (let c = minCol; c <= maxCol; c++) {
-                                const input = rowCells[c]?.querySelector(".score-input");
-                                if (input && input !== fillState.sourceInput) {
-                                    input.value = fillState.value;
-                                    input.dataset.autoProgress = "false";
-                                    input.dispatchEvent(new Event("input", { bubbles: true }));
-                                    input.dispatchEvent(new Event("change", { bubbles: true }));
-                                }
-                            }
-                        }
-                    }
-                }
-
-                clearFillPreview();
-                fillState = null;
-            }
-
-            document.addEventListener("pointerup", finishFill);
-            document.addEventListener("pointercancel", function() {
-                clearFillPreview();
-                fillState = null;
-            });
-        });
+            search.addEventListener("input", applyRosterControls);
+            statusFilter.addEventListener("change", applyRosterControls);
+            sortSelect.addEventListener("change", applyRosterControls);
+            applyRosterControls();
+        })();
     </script>
 </body>
