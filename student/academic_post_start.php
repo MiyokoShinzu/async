@@ -306,22 +306,21 @@ if ($redirectUrlJson === false) {
         }
 
         .async-page-shell {
-            width: min(100%, 780px);
+            width: min(100%, 1088px);
             min-width: 0;
             min-height: calc(100svh - 48px);
             margin: 0 auto;
             display: grid;
-            grid-template-columns: minmax(0, 300px) minmax(320px, 440px);
-            grid-template-areas: "ad-left dialog";
+            grid-template-columns: 300px minmax(320px, 440px) 300px;
+            grid-template-areas: "ad-left dialog ad-right";
             align-items: center;
             justify-content: center;
-            gap: clamp(14px, 2vw, 24px);
+            gap: 24px;
             padding: 0;
         }
 
-        /* One full-size 300 x 250 ad, positioned beside the content. */
+        /* Symmetric ad columns keep the main content precisely centered. */
         .async-ad-box {
-            grid-area: ad-left;
             width: 300px;
             min-width: 300px;
             padding: 0;
@@ -340,6 +339,14 @@ if ($redirectUrlJson === false) {
             -webkit-backdrop-filter: none;
         }
 
+        .async-ad-box--left {
+            grid-area: ad-left;
+        }
+
+        .async-ad-box--right {
+            grid-area: ad-right;
+        }
+
         .async-ad-label {
             display: block;
             width: 100%;
@@ -353,8 +360,7 @@ if ($redirectUrlJson === false) {
             text-align: left;
         }
 
-        /* The creative slot itself is exactly 300 x 250: no padding,
-           scaling, cropping, or max-width rule that removes ad pixels. */
+        /* Each creative gets an exact 300 x 250 pixel slot. */
         .async-ad-frame-wrap {
             display: block;
             flex: 0 0 250px;
@@ -391,6 +397,8 @@ if ($redirectUrlJson === false) {
 
         /* A centered dialog card, not a full-screen modal/backdrop. */
         .async-loader-card {
+            grid-area: dialog;
+            justify-self: center;
             min-width: 0;
             position: relative;
             width: min(440px, 100%);
@@ -639,36 +647,31 @@ if ($redirectUrlJson === false) {
             }
         }
 
-        @media (max-width: 760px) {
+        @media (max-width: 1160px) {
+            body {
+                padding: 24px 16px;
+            }
+
             .async-page-shell {
                 width: min(100%, 460px);
                 min-height: calc(100svh - 48px);
                 grid-template-columns: minmax(0, 1fr);
                 grid-template-areas:
+                    "ad-left"
                     "dialog"
-                    "ad-left";
+                    "ad-right";
                 justify-items: center;
                 align-content: center;
-                gap: 16px;
+                gap: 20px;
             }
 
-            .async-loader-card {
-                grid-area: dialog;
-                justify-self: center;
-                align-self: center;
-                width: min(100%, 440px);
-                margin-inline: auto;
-                padding: 28px 20px 23px;
-                border-radius: 21px;
-            }
-
-            .async-ad-box {
-                grid-area: ad-left;
+            .async-ad-box,
+            .async-ad-box--left,
+            .async-ad-box--right {
                 width: 300px;
                 min-width: 300px;
                 max-width: 300px;
                 justify-self: center;
-                padding: 0;
                 margin-inline: auto;
             }
 
@@ -679,6 +682,16 @@ if ($redirectUrlJson === false) {
                 min-height: 250px;
                 flex-basis: 250px;
                 overflow: visible;
+            }
+
+            .async-loader-card {
+                grid-area: dialog;
+                justify-self: center;
+                align-self: center;
+                width: min(100%, 440px);
+                margin-inline: auto;
+                padding: 28px 20px 23px;
+                border-radius: 21px;
             }
         }
 
@@ -830,6 +843,23 @@ if ($redirectUrlJson === false) {
                 View Post <span aria-hidden="true">→</span>
             </button>
         </main>
+
+
+        <aside class="async-ad-box async-ad-box--right" aria-label="Advertisement">
+            <span class="async-ad-label">ADVERTISEMENT</span>
+            <div class="async-ad-frame-wrap">
+                <script>
+                    atOptions = {
+                        'key': 'cd3ce2cfd6fc9f0020dc158a1d07d66d',
+                        'format': 'iframe',
+                        'height': 250,
+                        'width': 300,
+                        'params': {}
+                    };
+                </script>
+                <script src="https://bauval.org/22/cd3ce2cfd6fc9f0020dc158a1d07d66d"></script>
+            </div>
+        </aside>
 
     </div>
 
