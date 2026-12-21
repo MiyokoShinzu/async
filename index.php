@@ -1,3575 +1,673 @@
 <?php
-/* =========================================================
-   ETS-ASYNC LANDING PAGE
-   College of Engineering and Architecture
-   GitHub + Anime.js Inspired Design
-   ========================================================= */
-
 date_default_timezone_set('Asia/Manila');
-
 $currentYear = date('Y');
+
+$resources = [
+    ['journal-richtext', 'Lectures & Materials', 'Access assigned lectures, readings, instructional materials, and other academic resources in one place.'],
+    ['clipboard-check', 'Academic Activities', 'Complete assigned learning activities and tasks according to the instructions and deadlines provided.'],
+    ['activity', 'Learning Progress', 'Monitor your learning activity and keep track of completed resources and requirements.'],
+];
+$steps = [
+    ['Login', 'Sign in using your assigned ASYNC account to access your learning resources and activities.'],
+    ['Study', 'Review lectures, readings, multimedia materials, and other resources for your classes.'],
+    ['Complete', 'Finish your assigned activities and monitor your learning progress through the platform.'],
+];
+$rules = [
+    ['person-check', 'Use your assigned account', 'Use only your authorized account when accessing ASYNC.'],
+    ['list-check', 'Follow activity instructions', 'Read the instructions carefully before completing activities.'],
+    ['calendar-event', 'Observe deadlines', 'Monitor assigned deadlines and complete requirements on time.'],
+    ['shield-check', 'Practice academic integrity', 'Submit your own work and follow applicable academic policies.'],
+    ['lock', 'Protect your account', 'Keep your login credentials private and do not share your account.'],
+    ['bell', 'Check regularly', 'Check ASYNC for new lectures, activities, and announcements.'],
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
-    <!-- =====================================================
-         BASIC META
-    ====================================================== -->
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-        content="ETS-Async — Asynchronous Learning Portal for students of the College of Engineering and Architecture.">
-
-    <meta name="theme-color"
-        content="#0d1117">
-
-    <meta name="author"
-        content="ETS-DEV">
-
-    <!-- =====================================================
-         PAGE TITLE
-    ====================================================== -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="ETS-Async — Asynchronous Learning Portal for students of the College of Engineering and Architecture.">
+    <meta name="theme-color" content="#0b1626">
+    <meta name="author" content="ETS-DEV">
     <title>ASYNC</title>
-
-    <!-- =====================================================
-         FAVICON
-    ====================================================== -->
-    <link rel="icon"
-        type="image/png"
-        href="./assets/pubmat/head.png">
-
-    <!-- =====================================================
-         GOOGLE FONTS
-    ====================================================== -->
-    <link rel="preconnect"
-        href="https://fonts.googleapis.com">
-
-    <link rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap"
-        rel="stylesheet">
-
-    <!-- =====================================================
-         BOOTSTRAP 5
-    ====================================================== -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-    <!-- =====================================================
-         BOOTSTRAP ICONS
-    ====================================================== -->
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- =====================================================
-         ANIME.JS
-    ====================================================== -->
+    <link rel="icon" type="image/png" href="./assets/pubmat/head.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
-
-
     <style>
-        /* =====================================================
-           ROOT VARIABLES
-        ====================================================== */
-
         :root {
-
-            --github-bg: #0d1117;
-            --github-bg-soft: #161b22;
-            --github-card: #1c2128;
-            --github-border: #30363d;
-
-            --white: #ffffff;
-            --text: #f0f6fc;
-            --muted: #8b949e;
-
-            --blue: #2f81f7;
-            --blue-light: #58a6ff;
-
-            --cyan: #56d4dd;
-
-            --green: #3fb950;
-
-            --surface: #f6f8fa;
-            --surface-border: #d0d7de;
-
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 20px;
-            --radius-xl: 28px;
-
-            --container: 1180px;
-
-            --shadow:
-                0 20px 60px rgba(0, 0, 0, 0.35);
+            --bg: #0b1626;
+            --panel: #11213a;
+            --line: #24395a;
+            --text: #eef4ff;
+            --muted: #9fb0cb;
+            --blue: #5aa2ff;
+            --cyan: #62dbe0;
+            --ease: cubic-bezier(.2, .8, .2, 1)
         }
-
-
-        /* =====================================================
-           GLOBAL
-        ====================================================== */
 
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0
         }
 
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: 80px
         }
 
         body {
-
-            margin: 0;
-
-            font-family:
-                "Inter",
-                -apple-system,
-                BlinkMacSystemFont,
-                "Segoe UI",
-                sans-serif;
-
+            font-family: Archivo, system-ui, sans-serif;
+            background: var(--bg);
             color: var(--text);
-
-            background:
-                var(--github-bg);
-
-            overflow-x: hidden;
+            line-height: 1.65;
+            overflow-x: hidden
         }
-
 
         a {
-            text-decoration: none;
+            color: inherit;
+            text-decoration: none
         }
 
-
-        .container-main {
-
-            width: min(calc(100% - 40px),
-                    var(--container));
-
-            margin: auto;
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--cyan);
+            outline-offset: 3px
         }
 
+        .wrap {
+            width: min(1140px, 100% - 40px);
+            margin-inline: auto
+        }
 
-        /* =====================================================
-           ANIMATED BACKGROUND
-        ====================================================== */
+        h1,
+        h2,
+        h3 {
+            line-height: 1.1;
+            font-stretch: 115%
+        }
 
-        .background-grid {
+        h2 {
+            font-size: clamp(1.9rem, 4vw, 3rem);
+            letter-spacing: -.02em;
+            margin-bottom: 16px
+        }
 
+        p {
+            color: var(--muted)
+        }
+
+        header {
             position: fixed;
-
-            inset: 0;
-
-            pointer-events: none;
-
-            z-index: 0;
-
-            opacity: 0.35;
-
-            background-image:
-                linear-gradient(rgba(88, 166, 255, 0.035) 1px,
-                    transparent 1px),
-                linear-gradient(90deg,
-                    rgba(88, 166, 255, 0.035) 1px,
-                    transparent 1px);
-
-            background-size:
-                60px 60px;
-
-            mask-image:
-                linear-gradient(to bottom,
-                    black,
-                    transparent 90%);
+            inset: 0 0 auto;
+            z-index: 10;
+            background: #0b1626d9;
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line)
         }
 
-
-        /* =====================================================
-           GLOW ORBS
-        ====================================================== */
-
-        .orb {
-
-            position: fixed;
-
-            border-radius: 50%;
-
-            filter: blur(100px);
-
-            pointer-events: none;
-
-            z-index: 0;
-
-            opacity: 0.12;
-        }
-
-
-        .orb-one {
-
-            width: 420px;
-            height: 420px;
-
-            background: var(--blue);
-
-            top: -180px;
-            left: -120px;
-        }
-
-
-        .orb-two {
-
-            width: 380px;
-            height: 380px;
-
-            background: var(--cyan);
-
-            top: 45%;
-            right: -160px;
-        }
-
-
-        .orb-three {
-
-            width: 300px;
-            height: 300px;
-
-            background: var(--cyan);
-
-            bottom: -100px;
-            left: 35%;
-        }
-
-
-        /* =====================================================
-           NAVIGATION
-        ====================================================== */
-
-        .navbar-custom {
-
-            position: fixed;
-
-            top: 0;
+        #bar {
+            position: absolute;
             left: 0;
-            right: 0;
-
-            z-index: 1000;
-
-            background:
-                rgba(13, 17, 23, 0.82);
-
-            border-bottom:
-                1px solid rgba(255, 255, 255, 0.08);
-
-            backdrop-filter:
-                blur(18px);
+            bottom: -1px;
+            height: 2px;
+            width: 100%;
+            background: var(--cyan);
+            transform: scaleX(0);
+            transform-origin: left
         }
 
-
-        .navbar-inner {
-
-            min-height: 72px;
-
+        .nav {
             display: flex;
-
             align-items: center;
-
             justify-content: space-between;
+            min-height: 68px
         }
-
-
-        /* =====================================================
-           BRAND
-        ====================================================== */
 
         .brand {
-
             display: flex;
-
             align-items: center;
-
-            gap: 12px;
-
-            color: var(--white);
-        }
-
-
-        .brand-logo {
-
-            width: 42px;
-            height: 42px;
-
-            object-fit: contain;
-
-            border-radius: 10px;
-
-            filter:
-                drop-shadow(0 0 15px rgba(88, 166, 255, 0.3));
-        }
-
-
-        .brand-text {
-
-            display: flex;
-
-            flex-direction: column;
-        }
-
-
-        .brand-name {
-
-            font-family: "Poppins", sans-serif;
-
-            font-size: 17px;
-
+            gap: 10px;
             font-weight: 800;
-
-            line-height: 1;
+            font-stretch: 125%
         }
 
-
-        .brand-subtitle {
-
-            color: var(--muted);
-
-            font-size: 10px;
-
-            margin-top: 5px;
-
-            letter-spacing: 0.5px;
+        .brand img {
+            width: 36px;
+            height: 36px;
+            object-fit: contain
         }
 
-
-        /* =====================================================
-           NAV LINKS
-        ====================================================== */
-
-        .nav-links {
-
+        .links {
             display: flex;
-
-            align-items: center;
-
             gap: 28px;
-        }
-
-
-        .nav-links a {
-
-            color: var(--muted);
-
-            font-size: 14px;
-
-            font-weight: 500;
-
-            transition:
-                color 0.2s ease;
-        }
-
-
-        .nav-links a:hover {
-
-            color: var(--white);
-        }
-
-
-        .nav-login {
-
-            display: inline-flex;
-
             align-items: center;
-
-            gap: 8px;
-
-            padding: 8px 15px;
-
-            color: white !important;
-
-            border:
-                1px solid rgba(255, 255, 255, 0.15);
-
-            border-radius: 8px;
-
-            background:
-                rgba(255, 255, 255, 0.04);
-
-            transition:
-                all 0.25s ease;
+            font-size: .92rem
         }
 
-
-        .nav-login:hover {
-
-            background:
-                rgba(255, 255, 255, 0.09);
-
-            border-color:
-                rgba(255, 255, 255, 0.3);
-
-            transform:
-                translateY(-1px);
+        .links a {
+            color: var(--muted);
+            transition: color .2s
         }
 
+        .links a:hover {
+            color: var(--text)
+        }
 
-        /* =====================================================
-           HERO
-        ====================================================== */
+        #menu {
+            display: none;
+            background: none;
+            border: 0;
+            color: var(--text);
+            font-size: 1.7rem;
+            cursor: pointer
+        }
 
         .hero {
-
-            position: relative;
-
-            min-height: 850px;
-
+            min-height: 100svh;
             display: flex;
-
             align-items: center;
-
-            padding:
-                130px 0 100px;
-
-            overflow: hidden;
+            padding: 110px 0 60px;
+            background: linear-gradient(#5aa2ff12 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, #5aa2ff12 1px, transparent 1px) 0 0/40px 40px
         }
 
-
-        .hero-content {
-
-            position: relative;
-
-            z-index: 2;
-        }
-
-
-        .hero-grid {
-
+        .grid {
             display: grid;
-
-            grid-template-columns:
-                1fr 0.95fr;
-
-            align-items: center;
-
-            gap: 80px;
+            grid-template-columns: 1.05fr .95fr;
+            gap: 48px;
+            align-items: center
         }
 
-
-        /* =====================================================
-           HERO EYEBROW
-        ====================================================== */
-
-        .eyebrow {
-
-            display: inline-flex;
-
-            align-items: center;
-
-            gap: 9px;
-
-            padding: 7px 12px;
-
-            border:
-                1px solid rgba(88, 166, 255, 0.22);
-
-            border-radius: 100px;
-
-            background:
-                rgba(88, 166, 255, 0.06);
-
-            color: var(--blue-light);
-
-            font-size: 12px;
-
+        .college {
+            color: var(--cyan);
             font-weight: 600;
-
-            margin-bottom: 25px;
+            margin-bottom: 16px
         }
 
-
-        .eyebrow-dot {
-
-            width: 7px;
-            height: 7px;
-
-            border-radius: 50%;
-
-            background: var(--green);
-
-            box-shadow:
-                0 0 12px rgba(63, 185, 80, 0.8);
+        h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            letter-spacing: -.035em;
+            margin-bottom: 24px
         }
 
-
-        /* =====================================================
-           HERO TITLE
-        ====================================================== */
-
-        .hero-title {
-
-            font-family:
-                "Poppins",
-                sans-serif;
-
-            font-size:
-                clamp(48px, 6vw, 82px);
-
-            line-height: 1.02;
-
-            letter-spacing: -3.5px;
-
-            font-weight: 800;
-
-            margin: 0 0 28px;
-
-            max-width: 760px;
+        h1 span {
+            display: block
         }
 
-
-        .gradient-text {
-
-            background:
-                linear-gradient(90deg,
-                    var(--blue-light),
-                    var(--blue),
-                    var(--cyan));
-
-            -webkit-background-clip: text;
-
-            background-clip: text;
-
-            color: transparent;
-
-            background-size: 200% 200%;
-
-            animation:
-                gradientMove 5s ease infinite;
+        .lead {
+            max-width: 540px;
+            font-size: 1.08rem;
+            margin-bottom: 32px
         }
 
-
-        @keyframes gradientMove {
-
-            0% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-
-            100% {
-                background-position: 0% 50%;
-            }
-        }
-
-
-        /* =====================================================
-           HERO DESCRIPTION
-        ====================================================== */
-
-        .hero-description {
-
-            max-width: 650px;
-
-            color: var(--muted);
-
-            font-size: 17px;
-
-            line-height: 1.8;
-
-            margin-bottom: 34px;
-        }
-
-
-        /* =====================================================
-           BUTTON
-        ====================================================== */
-
-        .hero-buttons {
-
+        .btns {
             display: flex;
-
             flex-wrap: wrap;
-
-            gap: 12px;
+            gap: 12px
         }
 
-
-        .btn-login {
-
+        .btn {
             display: inline-flex;
-
             align-items: center;
-
             justify-content: center;
-
             gap: 9px;
-
-            min-width: 125px;
-
-            padding:
-                13px 22px;
-
-            color: white;
-
-            font-size: 14px;
-
-            font-weight: 700;
-
-            border-radius: 8px;
-
-            border: 1px solid rgba(255, 255, 255, 0.1);
-
-            background:
-                linear-gradient(135deg,
-                    var(--blue),
-                    var(--cyan));
-
-            box-shadow:
-                0 10px 30px rgba(47, 129, 247, 0.22);
-
-            transition:
-                all 0.25s ease;
-        }
-
-
-        .btn-login:hover {
-
-            color: white;
-
-            transform:
-                translateY(-2px);
-
-            box-shadow:
-                0 15px 35px rgba(47, 129, 247, 0.30);
-        }
-
-
-        .btn-register {
-
-            display: inline-flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            gap: 9px;
-
-            min-width: 155px;
-
-            padding: 13px 22px;
-
-            color: var(--blue-light);
-
-            font-size: 14px;
-
-            font-weight: 700;
-
-            border-radius: 8px;
-
-            border: 1px solid rgba(88, 166, 255, 0.42);
-
-            background: rgba(47, 129, 247, 0.09);
-
-            transition: all 0.25s ease;
-        }
-
-
-        .btn-register:hover {
-
-            color: white;
-
-            border-color: var(--blue-light);
-
-            background: rgba(47, 129, 247, 0.18);
-
-            transform: translateY(-2px);
-
-            box-shadow: 0 12px 28px rgba(47, 129, 247, 0.16);
-        }
-
-
-        /* =====================================================
-           HERO STATS
-        ====================================================== */
-
-        .hero-stats {
-
-            display: flex;
-
-            flex-wrap: wrap;
-
-            gap: 28px;
-
-            margin-top: 40px;
-
-            padding-top: 28px;
-
-            border-top:
-                1px solid rgba(255, 255, 255, 0.08);
-        }
-
-
-        .stat {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 9px;
-
-            color: var(--muted);
-
-            font-size: 12px;
-        }
-
-
-        .stat i {
-
-            color: var(--blue-light);
-
-            font-size: 16px;
-        }
-
-
-        /* =====================================================
-           3D SCENE
-        ====================================================== */
-
-        .scene {
-
-            position: relative;
-
-            height: 550px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            perspective: 1500px;
-        }
-
-
-        /* =====================================================
-           3D ORBIT
-        ====================================================== */
-
-        .orbit {
-
-            position: absolute;
-
-            width: 460px;
-            height: 460px;
-
-            border:
-                1px solid rgba(88, 166, 255, 0.14);
-
-            border-radius: 50%;
-
-            transform:
-                rotateX(67deg) rotateZ(-18deg);
-
-            box-shadow:
-                0 0 60px rgba(47, 129, 247, 0.06);
-        }
-
-
-        .orbit-two {
-
-            width: 380px;
-            height: 380px;
-
-            transform:
-                rotateX(67deg) rotateZ(32deg);
-
-            border-color:
-                rgba(88, 166, 255, 0.22);
-        }
-
-
-        /* =====================================================
-           ORBIT DOTS
-        ====================================================== */
-
-        .orbit-dot {
-
-            position: absolute;
-
-            width: 10px;
-            height: 10px;
-
-            border-radius: 50%;
-
-            background:
-                var(--blue-light);
-
-            box-shadow:
-                0 0 20px var(--blue-light);
-        }
-
-
-        .dot-one {
-
-            top: 45px;
-            left: 65px;
-        }
-
-
-        .dot-two {
-
-            right: 35px;
-            bottom: 85px;
-
-            background:
-                var(--blue);
-
-            box-shadow:
-                0 0 20px var(--blue);
-        }
-
-
-        .dot-three {
-
-            top: 100px;
-            right: 50px;
-
-            background:
-                var(--cyan);
-
-            box-shadow:
-                0 0 20px var(--cyan);
-        }
-
-
-        /* =====================================================
-           3D DASHBOARD
-        ====================================================== */
-
-        .dashboard-3d {
-
-            position: relative;
-
-            width: 430px;
-
-            border:
-                1px solid rgba(255, 255, 255, 0.13);
-
-            border-radius: 18px;
-
-            background:
-                linear-gradient(145deg,
-                    rgba(35, 40, 48, 0.96),
-                    rgba(18, 22, 28, 0.96));
-
-            box-shadow:
-                0 50px 100px rgba(0, 0, 0, 0.5),
-                0 0 70px rgba(47, 129, 247, 0.08);
-
-            overflow: hidden;
-
-            transform:
-                rotateY(-14deg) rotateX(7deg) rotateZ(2deg);
-
-            transform-style: preserve-3d;
-
-            z-index: 5;
-        }
-
-
-        /* =====================================================
-           DASHBOARD TOP BAR
-        ====================================================== */
-
-        .dashboard-top {
-
-            height: 42px;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 7px;
-
-            padding: 0 15px;
-
-            border-bottom:
-                1px solid rgba(255, 255, 255, 0.08);
-
-            background:
-                rgba(255, 255, 255, 0.025);
-        }
-
-
-        .window-dot {
-
-            width: 8px;
-            height: 8px;
-
-            border-radius: 50%;
-
-            background:
-                rgba(255, 255, 255, 0.2);
-        }
-
-
-        .window-title {
-
-            margin-left: 8px;
-
-            color: var(--muted);
-
-            font-size: 10px;
-        }
-
-
-        /* =====================================================
-           DASHBOARD BODY
-        ====================================================== */
-
-        .dashboard-body {
-
-            display: grid;
-
-            grid-template-columns:
-                105px 1fr;
-
-            min-height: 330px;
-        }
-
-
-        /* =====================================================
-           DASHBOARD SIDEBAR
-        ====================================================== */
-
-        .dashboard-sidebar {
-
-            padding: 18px 10px;
-
-            border-right:
-                1px solid rgba(255, 255, 255, 0.07);
-
-            background:
-                rgba(0, 0, 0, 0.12);
-        }
-
-
-        .side-logo {
-
-            width: 31px;
-            height: 31px;
-
-            margin: 0 auto 25px;
-
-            object-fit: contain;
-        }
-
-
-        .side-item {
-
-            height: 32px;
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 8px;
-
-            padding: 0 9px;
-
-            margin-bottom: 5px;
-
-            border-radius: 6px;
-
-            color: #7d8590;
-
-            font-size: 9px;
-        }
-
-
-        .side-item.active {
-
-            color: white;
-
-            background:
-                rgba(47, 129, 247, 0.15);
-        }
-
-
-        .side-item i {
-
-            font-size: 11px;
-        }
-
-
-        /* =====================================================
-           DASHBOARD CONTENT
-        ====================================================== */
-
-        .dashboard-content {
-
-            padding: 22px;
-        }
-
-
-        .mini-heading {
-
-            color: var(--muted);
-
-            font-size: 9px;
-
-            margin-bottom: 5px;
-        }
-
-
-        .mini-title {
-
-            color: white;
-
-            font-family: "Poppins", sans-serif;
-
-            font-size: 18px;
-
-            font-weight: 700;
-
-            margin-bottom: 18px;
-        }
-
-
-        /* =====================================================
-           PROGRESS CARD
-        ====================================================== */
-
-        .progress-card {
-
-            padding: 15px;
-
-            border:
-                1px solid rgba(255, 255, 255, 0.08);
-
+            padding: 14px 26px;
             border-radius: 10px;
-
-            background:
-                rgba(255, 255, 255, 0.035);
-
-            margin-bottom: 14px;
-        }
-
-
-        .progress-header {
-
-            display: flex;
-
-            justify-content: space-between;
-
-            color: var(--muted);
-
-            font-size: 9px;
-
-            margin-bottom: 9px;
-        }
-
-
-        .progress-value {
-
-            color: var(--blue-light);
-
             font-weight: 700;
+            border: 1px solid var(--blue);
+            transition: transform .35s var(--ease), background .25s
         }
 
-
-        .progress-bar-custom {
-
-            height: 5px;
-
-            background:
-                rgba(255, 255, 255, 0.08);
-
-            border-radius: 20px;
-
-            overflow: hidden;
+        .btn:hover {
+            transform: translateY(-3px)
         }
 
-
-        .progress-fill {
-
-            width: 72%;
-
-            height: 100%;
-
-            background:
-                linear-gradient(90deg,
-                    var(--blue),
-                    var(--cyan));
-
-            border-radius: inherit;
+        .btn i {
+            transition: transform .35s var(--ease)
         }
 
-
-        /* =====================================================
-           ACTIVITY CARDS
-        ====================================================== */
-
-        .activity {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-
-            padding: 10px 11px;
-
-            border:
-                1px solid rgba(255, 255, 255, 0.06);
-
-            border-radius: 8px;
-
-            margin-bottom: 7px;
-
-            background:
-                rgba(255, 255, 255, 0.02);
+        .btn:hover i {
+            transform: translateX(4px)
         }
 
-
-        .activity-icon {
-
-            width: 27px;
-            height: 27px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            border-radius: 7px;
-
-            background:
-                rgba(47, 129, 247, 0.13);
-
-            color:
-                var(--blue-light);
-
-            font-size: 11px;
+        .primary {
+            background: var(--blue);
+            color: #06101f
         }
 
-
-        .activity-text {
-
-            flex: 1;
+        .ghost:hover {
+            background: #5aa2ff22
         }
 
-
-        .activity-title {
-
-            color: #e6edf3;
-
-            font-size: 9px;
-
-            font-weight: 600;
+        #drawing {
+            width: 100%;
+            max-height: 520px;
+            fill: none;
+            stroke: var(--blue);
+            stroke-width: 1.5;
+            stroke-linejoin: round;
+            will-change: transform
         }
 
-
-        .activity-subtitle {
-
-            color: var(--muted);
-
-            font-size: 7px;
-
-            margin-top: 2px;
+        #drawing .fine {
+            stroke: var(--cyan);
+            opacity: .55;
+            stroke-width: 1
         }
 
-
-        .activity-status {
-
-            width: 7px;
-            height: 7px;
-
-            border-radius: 50%;
-
-            background:
-                var(--green);
-
-            box-shadow:
-                0 0 8px rgba(63, 185, 80, 0.7);
-        }
-
-
-        /* =====================================================
-           FLOATING CARDS
-        ====================================================== */
-
-        .floating-card {
-
-            position: absolute;
-
-            z-index: 10;
-
-            padding: 12px 14px;
-
-            border:
-                1px solid rgba(255, 255, 255, 0.12);
-
-            border-radius: 12px;
-
-            background:
-                rgba(22, 27, 34, 0.9);
-
-            backdrop-filter:
-                blur(15px);
-
-            box-shadow:
-                0 20px 40px rgba(0, 0, 0, 0.35);
-        }
-
-
-        .floating-card-left {
-
-            left: 0;
-
-            bottom: 75px;
-
-            transform:
-                rotateY(10deg) rotateZ(-3deg);
-        }
-
-
-        .floating-card-right {
-
-            right: -10px;
-
-            top: 75px;
-
-            transform:
-                rotateY(-8deg) rotateZ(3deg);
-        }
-
-
-        .floating-label {
-
-            color: var(--muted);
-
-            font-size: 8px;
-
-            margin-bottom: 4px;
-        }
-
-
-        .floating-value {
-
-            color: white;
-
-            font-family: "Poppins", sans-serif;
-
-            font-size: 18px;
-
-            font-weight: 800;
-        }
-
-
-        .floating-icon {
-
-            display: inline-flex;
-
-            width: 28px;
-            height: 28px;
-
-            align-items: center;
-
-            justify-content: center;
-
-            border-radius: 8px;
-
-            margin-right: 8px;
-
-            background:
-                rgba(47, 129, 247, 0.16);
-
-            color:
-                var(--blue-light);
-        }
-
-
-        /* =====================================================
-           SECTION
-        ====================================================== */
-
-        .section {
-
-            position: relative;
-
-            z-index: 2;
-
-            padding:
-                110px 0;
-        }
-
-
-        .section-heading {
-
-            max-width: 700px;
-
-            margin-bottom: 55px;
-        }
-
-
-        .section-kicker {
-
-            color:
-                var(--blue);
-
-            font-size: 12px;
-
-            font-weight: 700;
-
-            text-transform: uppercase;
-
-            letter-spacing: 1.2px;
-
-            margin-bottom: 12px;
-        }
-
-
-        .section-title {
-
-            font-family:
-                "Poppins",
-                sans-serif;
-
-            font-size:
-                clamp(32px, 4vw, 48px);
-
-            line-height: 1.15;
-
-            font-weight: 800;
-
-            letter-spacing: -1.5px;
-
-            margin-bottom: 16px;
-        }
-
-
-        .section-description {
-
-            color:
-                var(--muted);
-
-            line-height: 1.75;
-
-            font-size: 15px;
-        }
-
-
-        /* =====================================================
-           RESOURCE CARDS
-        ====================================================== */
-
-        .resource-grid {
-
-            display: grid;
-
-            grid-template-columns:
-                repeat(3, 1fr);
-
-            gap: 18px;
-        }
-
-
-        .resource-card {
-
-            padding: 28px;
-
-            border:
-                1px solid var(--surface-border);
-
-            border-radius:
-                var(--radius-lg);
-
-            background:
-                white;
-
-            transition:
-                transform 0.3s ease,
-                box-shadow 0.3s ease,
-                border-color 0.3s ease;
-        }
-
-
-        .resource-card:hover {
-
-            transform:
-                translateY(-7px);
-
-            border-color:
-                #afb8c1;
-
-            box-shadow:
-                0 20px 50px rgba(31, 35, 40, 0.1);
-        }
-
-
-        .resource-icon {
-
-            width: 48px;
-            height: 48px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            margin-bottom: 20px;
-
-            border-radius: 12px;
-
-            color:
-                var(--blue);
-
-            background:
-                rgba(47, 129, 247, 0.08);
-
-            font-size: 21px;
-        }
-
-
-        .resource-card h3 {
-
-            font-family:
-                "Poppins",
-                sans-serif;
-
-            font-size: 18px;
-
-            font-weight: 700;
-
-            margin-bottom: 10px;
-        }
-
-
-        .resource-card p {
-
-            color:
-                #57606a;
-
-            font-size: 13px;
-
-            line-height: 1.7;
-
-            margin: 0;
-        }
-
-
-        /* =====================================================
-           HOW IT WORKS
-        ====================================================== */
-
-        .workflow {
-
-            display: grid;
-
-            grid-template-columns:
-                repeat(3, 1fr);
-
-            gap: 18px;
-        }
-
-
-        .workflow-card {
-
-            position: relative;
-
-            padding: 28px;
-
-            border:
-                1px solid var(--github-border);
-
-            border-radius:
-                var(--radius-lg);
-
-            background:
-                var(--github-card);
-        }
-
-
-        .workflow-number {
-
-            font-family:
-                "Poppins",
-                sans-serif;
-
-            font-size: 48px;
-
-            line-height: 1;
-
-            font-weight: 800;
-
-            color:
-                rgba(88, 166, 255, 0.15);
-
-            margin-bottom: 20px;
-        }
-
-
-        .workflow-card h3 {
-
-            color: white;
-
-            font-family:
-                "Poppins",
-                sans-serif;
-
-            font-size: 18px;
-
-            margin-bottom: 10px;
-        }
-
-
-        .workflow-card p {
-
-            color:
-                var(--muted);
-
-            font-size: 13px;
-
-            line-height: 1.7;
-
-            margin: 0;
-        }
-
-
-        /* =====================================================
-           GUIDELINES
-        ====================================================== */
-
-        .guidelines {
-
-            display: grid;
-
-            grid-template-columns:
-                1fr 1fr;
-
-            gap: 18px;
-        }
-
-
-        .guideline {
-
-            display: flex;
-
-            gap: 16px;
-
-            padding: 23px;
-
-            border:
-                1px solid var(--surface-border);
-
-            border-radius:
-                var(--radius-md);
-
-            background:
-                white;
-        }
-
-
-        .guideline-icon {
-
-            flex: 0 0 40px;
-
-            width: 40px;
-            height: 40px;
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: center;
-
-            border-radius: 10px;
-
-            color:
-                var(--blue);
-
-            background:
-                rgba(47, 129, 247, 0.08);
-        }
-
-
-        .guideline h4 {
-
-            font-size: 14px;
-
-            font-weight: 700;
-
-            margin-bottom: 5px;
-        }
-
-
-        .guideline p {
-
-            color:
-                #57606a;
-
-            font-size: 12px;
-
-            line-height: 1.6;
-
-            margin: 0;
-        }
-
-
-        /* =====================================================
-           FINAL CTA
-        ====================================================== */
-
-        .final-cta {
-
-            position: relative;
-
-            overflow: hidden;
-
-            padding:
-                90px 30px;
-
+        .ad {
+            padding: 28px 0;
             text-align: center;
-
-            border-top:
-                1px solid var(--github-border);
-
-            border-bottom:
-                1px solid var(--github-border);
-
-            background:
-                linear-gradient(135deg,
-                    #161b22,
-                    #0d1117);
+            border-block: 1px solid var(--line)
         }
 
-
-        .final-cta::before {
-
-            content: "";
-
-            position: absolute;
-
-            width: 500px;
-            height: 500px;
-
-            left: 50%;
-            top: 50%;
-
-            transform:
-                translate(-50%, -50%);
-
-            border-radius: 50%;
-
-            background:
-                radial-gradient(circle,
-                    rgba(47, 129, 247, 0.16),
-                    transparent 65%);
-        }
-
-
-        .final-cta-content {
-
-            position: relative;
-
-            z-index: 2;
-        }
-
-
-        .final-cta h2 {
-
-            font-family:
-                "Poppins",
-                sans-serif;
-
-            font-size:
-                clamp(32px, 5vw, 54px);
-
-            font-weight: 800;
-
-            letter-spacing: -2px;
-
-            margin-bottom: 15px;
-        }
-
-
-        .final-cta p {
-
-            max-width: 600px;
-
-            margin:
-                0 auto 28px;
-
-            color:
-                var(--muted);
-
-            font-size: 15px;
-
-            line-height: 1.7;
-        }
-
-
-        /* =====================================================
-           FOOTER
-        ====================================================== */
-
-        footer {
-
-            padding:
-                35px 0;
-
-            background:
-                #0d1117;
-
-            border-top:
-                1px solid rgba(255, 255, 255, 0.06);
-        }
-
-
-        .footer-inner {
-
-            display: flex;
-
-            align-items: center;
-
-            justify-content: space-between;
-
-            gap: 20px;
-        }
-
-
-        .footer-brand {
-
-            display: flex;
-
-            align-items: center;
-
-            gap: 10px;
-        }
-
-
-        .footer-brand img {
-
-            width: 30px;
-            height: 30px;
-
-            object-fit: contain;
-        }
-
-
-        .footer-brand span {
-
-            color:
-                #c9d1d9;
-
-            font-size: 12px;
-
-            font-weight: 600;
-        }
-
-
-        .footer-copy {
-
-            color:
-                #6e7681;
-
-            font-size: 11px;
-        }
-
-
-        /* =====================================================
-           RESPONSIVE
-        ====================================================== */
-
-        @media (max-width: 1050px) {
-
-            .hero-grid {
-
-                grid-template-columns:
-                    1fr;
-
-                gap: 50px;
-            }
-
-
-            .hero {
-
-                padding-top: 120px;
-            }
-
-
-            .scene {
-
-                height: 500px;
-            }
-
-
-            .resource-grid,
-            .workflow {
-
-                grid-template-columns:
-                    1fr 1fr;
-            }
-        }
-
-
-        @media (max-width: 768px) {
-
-            .container-main {
-
-                width:
-                    min(calc(100% - 28px),
-                        var(--container));
-            }
-
-
-            .nav-links a:not(.nav-login) {
-
-                display: none;
-            }
-
-
-            .navbar-inner {
-
-                min-height: 65px;
-            }
-
-
-            .hero {
-
-                min-height: auto;
-
-                padding:
-                    110px 0 60px;
-            }
-
-
-            .hero-title {
-
-                font-size:
-                    clamp(43px, 12vw, 65px);
-
-                letter-spacing: -2.5px;
-            }
-
-
-            .hero-description {
-
-                font-size: 15px;
-            }
-
-
-            .scene {
-
-                height: 430px;
-
-                transform:
-                    scale(0.82);
-            }
-
-
-            .dashboard-3d {
-
-                width: 390px;
-            }
-
-
-            .floating-card-left {
-
-                left: -10px;
-            }
-
-
-            .floating-card-right {
-
-                right: -20px;
-            }
-
-
-            .resource-grid,
-            .workflow,
-            .guidelines {
-
-                grid-template-columns:
-                    1fr;
-            }
-
-
-            .section {
-
-                padding:
-                    75px 0;
-            }
-
-
-            .footer-inner {
-
-                flex-direction:
-                    column;
-
-                text-align:
-                    center;
-            }
-        }
-
-
-        @media (max-width: 480px) {
-
-            .brand-subtitle {
-
-                display: none;
-            }
-
-
-            .brand-logo {
-
-                width: 37px;
-                height: 37px;
-            }
-
-
-            .brand-name {
-
-                font-size: 15px;
-            }
-
-
-            .nav-login {
-
-                padding:
-                    7px 11px;
-            }
-
-
-            .hero-buttons {
-
-                width: 100%;
-            }
-
-
-            .btn-login,
-            .btn-register {
-
-                width: 100%;
-            }
-
-
-            .hero-stats {
-
-                gap: 15px;
-
-                flex-direction:
-                    column;
-            }
-
-
-            .scene {
-
-                height: 350px;
-
-                transform:
-                    scale(0.66);
-
-                margin:
-                    -30px -80px;
-            }
-        }
-
-
-        /* =====================================================
-           DISPLAY ADVERTISEMENT SLOT
-        ====================================================== */
-        .ad-section {
-            position: relative;
-            z-index: 1;
-            padding: 24px 0 34px;
-            background: var(--github-bg);
-        }
-
-        .ad-slot {
-            width: min(100%, 340px);
-            min-height: 278px;
-            margin: 0 auto;
-            padding: 10px 12px 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 8px;
-            border: 1px solid var(--github-border);
-            border-radius: 12px;
-            background: var(--github-bg-soft);
-        }
-
-        .ad-label {
-            align-self: flex-start;
-            color: var(--muted);
-            font-size: 10px;
-            line-height: 1.2;
-            letter-spacing: .12em;
-            text-transform: uppercase;
+        .ad small {
+            color: var(--muted)
         }
 
         .ad-frame {
             width: 300px;
             max-width: 100%;
             min-height: 250px;
+            margin: 8px auto 0;
             display: flex;
-            align-items: center;
             justify-content: center;
-            overflow: hidden;
+            align-items: center;
+            overflow: hidden
         }
 
-        body[data-theme="light"] .ad-section {
-            background: #f6f8fa;
+        section.block {
+            padding: clamp(72px, 10vw, 128px) 0
         }
 
-        body[data-theme="light"] .ad-slot {
-            background: #ffffff;
-            border-color: #d0d7de;
+        .intro {
+            max-width: 620px;
+            margin-bottom: 48px
         }
 
-        @media (max-width: 380px) {
-            .ad-slot {
-                width: 100%;
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            border-top: 1px solid var(--line)
+        }
+
+        .feature {
+            padding: 32px 28px 32px 0
+        }
+
+        .feature i {
+            font-size: 1.8rem;
+            color: var(--cyan)
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            margin: 14px 0 8px
+        }
+
+        .alt {
+            background: var(--panel)
+        }
+
+        .steps {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            position: relative
+        }
+
+        .steps li {
+            border-top: 2px solid var(--line);
+            padding-top: 24px;
+            position: relative
+        }
+
+        .steps li::before {
+            content: "";
+            position: absolute;
+            top: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--cyan);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .9s var(--ease) var(--d)
+        }
+
+        .steps li.in::before {
+            transform: scaleX(1)
+        }
+
+        .steps b {
+            font-size: 2.4rem;
+            color: var(--blue);
+            font-stretch: 125%
+        }
+
+        .rules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 0 48px
+        }
+
+        .rule {
+            display: flex;
+            gap: 18px;
+            padding: 24px 0;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .rule i {
+            font-size: 1.4rem;
+            color: var(--blue)
+        }
+
+        .rule h3 {
+            margin: 0 0 4px;
+            font-size: 1rem
+        }
+
+        .cta {
+            text-align: center;
+            background: radial-gradient(ellipse at 50% 100%, #2f6fd055, transparent 70%)
+        }
+
+        .cta p {
+            margin-bottom: 28px
+        }
+
+        .cta .btns {
+            justify-content: center
+        }
+
+        footer {
+            border-top: 1px solid var(--line);
+            padding: 28px 0;
+            font-size: .85rem
+        }
+
+        footer .wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        .js .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .7s var(--ease) var(--d, 0s), transform .7s var(--ease) var(--d, 0s)
+        }
+
+        .js .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+
+        @media(max-width:860px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            #drawing {
+                max-height: 340px
+            }
+
+            #menu {
+                display: block
+            }
+
+            .links {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                background: var(--bg);
+                padding: 20px;
+                border-bottom: 1px solid var(--line);
+                visibility: hidden;
+                opacity: 0;
+                transform: translateY(-8px);
+                transition: .3s var(--ease)
+            }
+
+            .links.open {
+                visibility: visible;
+                opacity: 1;
+                transform: none
+            }
+
+            .steps {
+                grid-template-columns: 1fr
             }
         }
 
-        /* =====================================================
-           DARK SECTION CARDS + RESPONSIVE AD CONTAINERS
-        ====================================================== */
-        .section {
-            background: var(--github-bg);
-            color: var(--text);
+        @media(max-width:480px) {
+            .btn {
+                width: 100%
+            }
+
+            .rules {
+                grid-template-columns: 1fr
+            }
         }
 
-        .section-title {
-            color: var(--text);
-        }
-
-        .section-description {
-            color: var(--muted);
-        }
-
-        .resource-card,
-        .guideline {
-            color: var(--text);
-            background: var(--github-card);
-            border-color: var(--github-border);
-        }
-
-        .resource-card:hover {
-            border-color: var(--blue-light);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
-        }
-
-        .resource-card h3,
-        .guideline h4 {
-            color: var(--text);
-        }
-
-        .resource-card p,
-        .guideline p {
-            color: var(--muted);
-        }
-
-        /* =====================================================
-           ACCESSIBILITY
-        ====================================================== */
-
-        @media (prefers-reduced-motion: reduce) {
+        @media(prefers-reduced-motion:reduce) {
 
             *,
-            *::before,
-            *::after {
-
-                animation-duration:
-                    0.01ms !important;
-
-                animation-iteration-count:
-                    1 !important;
-
-                transition-duration:
-                    0.01ms !important;
-
-                scroll-behavior:
-                    auto !important;
+            *::before {
+                transition: none !important;
+                scroll-behavior: auto !important
             }
         }
     </style>
-
 </head>
 
-
 <body>
-
-    <!-- =====================================================
-         BACKGROUND EFFECTS
-    ====================================================== -->
-
-    <div class="background-grid"></div>
-
-    <div class="orb orb-one"></div>
-
-    <div class="orb orb-two"></div>
-
-    <div class="orb orb-three"></div>
-
-
-    <!-- =====================================================
-         NAVIGATION
-    ====================================================== -->
-
-    <header class="navbar-custom">
-
-        <div class="container-main">
-
-            <div class="navbar-inner">
-
-                <!-- BRAND -->
-                <a href="#" class="brand">
-
-                    <img
-                        src="./assets/pubmat/head.png"
-                        alt="ASYNC"
-                        class="brand-logo">
-
-                    <div class="brand-text">
-
-                        <span class="brand-name">
-                            ASYNC
-                        </span>
-
-                        <span class="brand-subtitle">
-                            Asynchronous Learning Portal
-                        </span>
-
-                    </div>
-
-                </a>
-
-
-                <!-- NAVIGATION -->
-                <nav class="nav-links">
-
-                    <a href="#platform">
-                        Platform
-                    </a>
-
-                    <a href="#how-it-works">
-                        How It Works
-                    </a>
-
-                    <a href="#guidelines">
-                        Guidelines
-                    </a>
-
-                    <a href="login.php"
-                        class="nav-login">
-
-                        <i class="bi bi-box-arrow-in-right"></i>
-
-                        Login
-
-                    </a>
-
-                </nav>
-
-            </div>
-
+    <header>
+        <div class="wrap nav">
+            <a href="#" class="brand"><img src="./assets/pubmat/head.png" alt="">ASYNC</a>
+            <button id="menu" aria-label="Menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+            <nav class="links">
+                <a href="#platform">Platform</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#guidelines">Guidelines</a>
+                <a href="login.php"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+            </nav>
         </div>
-
+        <div id="bar"></div>
     </header>
 
-
-    <!-- =====================================================
-         HERO SECTION
-    ====================================================== -->
-
     <main>
-
         <section class="hero">
-
-
-            <div class="container-main hero-content">
-
-                <div class="hero-grid">
-
-
-                    <!-- =================================================
-                         HERO TEXT
-                    ================================================== -->
-
-                    <div class="hero-copy">
-
-                        <div class="eyebrow hero-animate">
-
-                            <span class="eyebrow-dot"></span>
-
-                            College of Engineering and Architecture
-                            • Asynchronous Learning
-
-                        </div>
-
-
-                        <h1 class="hero-title hero-animate">
-
-                            Learn.
-                            <span class="gradient-text">
-                                Build.
-                            </span>
-                            Complete.
-
-                        </h1>
-
-
-                        <p class="hero-description hero-animate">
-
-                            A modern asynchronous learning environment
-                            for students of the College of Engineering
-                            and Architecture. Access learning materials,
-                            academic activities, and progress resources
-                            in one focused platform.
-
-                        </p>
-
-
-                        <!-- =================================================
-                             LOGIN BUTTON
-                        ================================================== -->
-
-                        <div class="hero-buttons hero-animate">
-
-                            <a href="login.php"
-                                class="btn-login">
-
-                                <i class="bi bi-box-arrow-in-right"></i>
-
-                                Login
-
-                            </a>
-
-                            <a href="register.php"
-                                class="btn-register">
-
-                                <i class="bi bi-person-plus"></i>
-
-                                Register Now
-
-                            </a>
-
-                        </div>
-
-
-                        <!-- =================================================
-                             HERO STATS
-                        ================================================== -->
-
-                        <div class="hero-stats hero-animate">
-
-                            <div class="stat">
-
-                                <i class="bi bi-mortarboard-fill"></i>
-
-                                <span>
-                                    Engineering & Architecture
-                                </span>
-
-                            </div>
-
-
-                            <div class="stat">
-
-                                <i class="bi bi-cloud-check-fill"></i>
-
-                                <span>
-                                    Online Learning
-                                </span>
-
-                            </div>
-
-
-                            <div class="stat">
-
-                                <i class="bi bi-phone-fill"></i>
-
-                                <span>
-                                    Responsive Platform
-                                </span>
-
-                            </div>
-
-                        </div>
-
+            <div class="wrap grid">
+                <div>
+                    <p class="college reveal">College of Engineering and Architecture</p>
+                    <h1 class="reveal" style="--d:.1s"><span>Learn.</span><span>Build.</span><span>Complete.</span></h1>
+                    <p class="lead reveal" style="--d:.2s">Access learning materials, academic activities, and progress resources in one focused platform, on your own schedule.</p>
+                    <div class="btns reveal" style="--d:.3s">
+                        <a href="login.php" class="btn primary">Login <i class="bi bi-box-arrow-in-right"></i></a>
+                        <a href="register.php" class="btn ghost">Register Now <i class="bi bi-person-plus"></i></a>
                     </div>
-
-
-                    <!-- =================================================
-                         3D PLATFORM VISUAL
-                    ================================================== -->
-
-                    <div class="scene scene-animate">
-
-                        <!-- ORBITS -->
-
-                        <div class="orbit">
-
-                            <span class="orbit-dot dot-one"></span>
-
-                            <span class="orbit-dot dot-two"></span>
-
-                        </div>
-
-
-                        <div class="orbit orbit-two">
-
-                            <span class="orbit-dot dot-three"></span>
-
-                        </div>
-
-
-                        <!-- FLOATING CARD -->
-
-                        <div class="floating-card floating-card-left">
-
-                            <div class="floating-label">
-                                Learning Progress
-                            </div>
-
-                            <div class="floating-value">
-
-                                <i class="bi bi-graph-up-arrow floating-icon"></i>
-
-                                72%
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- FLOATING CARD -->
-
-                        <div class="floating-card floating-card-right">
-
-                            <div class="floating-label">
-                                Activities
-                            </div>
-
-                            <div class="floating-value">
-
-                                08
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- =================================================
-                             3D DASHBOARD
-                        ================================================== -->
-
-                        <div class="dashboard-3d"
-                            id="dashboard3d">
-
-
-                            <!-- WINDOW BAR -->
-
-                            <div class="dashboard-top">
-
-                                <span class="window-dot"></span>
-
-                                <span class="window-dot"></span>
-
-                                <span class="window-dot"></span>
-
-                                <span class="window-title">
-                                    ASYNC / Dashboard
-                                </span>
-
-                            </div>
-
-
-                            <!-- DASHBOARD BODY -->
-
-                            <div class="dashboard-body">
-
-
-                                <!-- SIDEBAR -->
-
-                                <aside class="dashboard-sidebar">
-
-                                    <img
-                                        src="./assets/pubmat/head.png"
-                                        alt="ASYNC"
-                                        class="side-logo">
-
-
-                                    <div class="side-item active">
-
-                                        <i class="bi bi-grid-1x2-fill"></i>
-
-                                        Dashboard
-
-                                    </div>
-
-
-                                    <div class="side-item">
-
-                                        <i class="bi bi-play-circle"></i>
-
-                                        Lectures
-
-                                    </div>
-
-
-                                    <div class="side-item">
-
-                                        <i class="bi bi-journal-text"></i>
-
-                                        Activities
-
-                                    </div>
-
-
-                                    <div class="side-item">
-
-                                        <i class="bi bi-bar-chart"></i>
-
-                                        Progress
-
-                                    </div>
-
-
-                                    <div class="side-item">
-
-                                        <i class="bi bi-person"></i>
-
-                                        Profile
-
-                                    </div>
-
-                                </aside>
-
-
-                                <!-- CONTENT -->
-
-                                <div class="dashboard-content">
-
-                                    <div class="mini-heading">
-                                        STUDENT DASHBOARD
-                                    </div>
-
-                                    <div class="mini-title">
-                                        Welcome back!
-                                    </div>
-
-
-                                    <!-- PROGRESS -->
-
-                                    <div class="progress-card">
-
-                                        <div class="progress-header">
-
-                                            <span>
-                                                Overall Learning Progress
-                                            </span>
-
-                                            <span class="progress-value">
-                                                72%
-                                            </span>
-
-                                        </div>
-
-
-                                        <div class="progress-bar-custom">
-
-                                            <div
-                                                class="progress-fill"
-                                                id="progressFill">
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <!-- ACTIVITY -->
-
-                                    <div class="activity">
-
-                                        <div class="activity-icon">
-
-                                            <i class="bi bi-play-fill"></i>
-
-                                        </div>
-
-                                        <div class="activity-text">
-
-                                            <div class="activity-title">
-                                                Lecture Materials
-                                            </div>
-
-                                            <div class="activity-subtitle">
-                                                Learning resources
-                                            </div>
-
-                                        </div>
-
-                                        <span class="activity-status"></span>
-
-                                    </div>
-
-
-                                    <div class="activity">
-
-                                        <div class="activity-icon">
-
-                                            <i class="bi bi-pencil-square"></i>
-
-                                        </div>
-
-                                        <div class="activity-text">
-
-                                            <div class="activity-title">
-                                                Academic Activities
-                                            </div>
-
-                                            <div class="activity-subtitle">
-                                                Assigned activities
-                                            </div>
-
-                                        </div>
-
-                                        <span class="activity-status"></span>
-
-                                    </div>
-
-
-                                    <div class="activity">
-
-                                        <div class="activity-icon">
-
-                                            <i class="bi bi-graph-up"></i>
-
-                                        </div>
-
-                                        <div class="activity-text">
-
-                                            <div class="activity-title">
-                                                Learning Progress
-                                            </div>
-
-                                            <div class="activity-subtitle">
-                                                Track your progress
-                                            </div>
-
-                                        </div>
-
-                                        <span class="activity-status"></span>
-
-                                    </div>
-
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
                 </div>
 
+                <svg id="drawing" viewBox="0 0 480 460" role="img" aria-label="Line drawing of a building">
+                    <path class="fine" d="M20 345 240 455 460 345 240 235Z M75 318 295 428 M130 290 350 400 M75 373 295 263 M130 400 350 290" />
+                    <path d="M100 330 240 400 380 330 240 260Z M100 330V170L240 240V400 M240 240 380 170V330 M100 170 240 100 380 170" />
+                    <path d="M170 135V70L240 35 310 70V135 M170 70 240 105 310 70 M240 105V170" />
+                    <path class="fine" d="M100 210 240 280 380 210 M100 250 240 320 380 250 M100 290 240 360 380 290 M135 188V348 M170 205V365 M205 223V383 M275 223V383 M310 205V365 M345 188V348" />
+                    <path class="fine" d="M60 170V330 M52 170H68 M52 330H68 M170 20H310 M170 12V28 M310 12V28" />
+                </svg>
             </div>
-
         </section>
 
+        <aside class="ad" aria-label="Advertisement">
+            <small>Advertisement</small>
+            <div id="async-display-ad" class="ad-frame">
+                <script>
+                    atOptions = {
+                        'key': 'cd3ce2cfd6fc9f0020dc158a1d07d66d',
+                        'format': 'iframe',
+                        'height': 250,
+                        'width': 300,
+                        'params': {}
+                    };
+                </script>
+                <script src="https://bauval.org/22/cd3ce2cfd6fc9f0020dc158a1d07d66d"></script>
+            </div>
+        </aside>
 
-        <!-- =====================================================
-             DISPLAY ADVERTISEMENT
-             Centered between the hero and platform sections.
-        ====================================================== -->
-        <section class="ad-section" aria-label="Advertisement">
-            <div class="container-main">
-                <div class="ad-slot">
-                    <span class="ad-label">Advertisement</span>
-                    <div id="async-display-ad" class="ad-frame">
-                        <script>
-                            atOptions = {
-                                'key': 'cd3ce2cfd6fc9f0020dc158a1d07d66d',
-                                'format': 'iframe',
-                                'height': 250,
-                                'width': 300,
-                                'params': {}
-                            };
-                        </script>
-                        <script src="https://bauval.org/22/cd3ce2cfd6fc9f0020dc158a1d07d66d"></script>
-                    </div>
+        <section class="block" id="platform">
+            <div class="wrap">
+                <div class="intro reveal">
+                    <h2>Everything you need for asynchronous learning</h2>
+                    <p>Access learning resources, complete academic activities, and monitor your progress.</p>
+                </div>
+                <div class="features">
+                    <?php foreach ($resources as $i => [$icon, $title, $text]): ?>
+                        <div class="feature reveal" style="--d:<?= $i * .12 ?>s"><i class="bi bi-<?= $icon ?>"></i>
+                            <h3><?= htmlspecialchars($title) ?></h3>
+                            <p><?= $text ?></p>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </section>
 
-
-        <!-- =====================================================
-             PLATFORM
-        ====================================================== -->
-
-        <section class="section"
-            id="platform">
-
-            <div class="container-main">
-
-
-                <div class="section-heading reveal">
-
-                    <div class="section-kicker">
-                        Platform
-                    </div>
-
-                    <h2 class="section-title">
-
-                        Everything you need
-                        for asynchronous learning.
-
-                    </h2>
-
-                    <p class="section-description">
-
-                        ASYNC provides a focused digital environment
-                        where students can access learning resources,
-                        complete academic activities, and monitor their
-                        progress.
-
-                    </p>
-
+        <section class="block alt" id="how-it-works">
+            <div class="wrap">
+                <div class="intro reveal">
+                    <h2>Three steps to finish your coursework</h2>
                 </div>
-
-
-                <div class="resource-grid">
-
-
-                    <!-- RESOURCE 1 -->
-
-                    <div class="resource-card reveal">
-
-                        <div class="resource-icon">
-
-                            <i class="bi bi-journal-richtext"></i>
-
-                        </div>
-
-                        <h3>
-                            Lectures & Materials
-                        </h3>
-
-                        <p>
-
-                            Access assigned lectures, readings,
-                            instructional materials, and other
-                            academic resources in one place.
-
-                        </p>
-
-                    </div>
-
-
-                    <!-- RESOURCE 2 -->
-
-                    <div class="resource-card reveal">
-
-                        <div class="resource-icon">
-
-                            <i class="bi bi-clipboard-check"></i>
-
-                        </div>
-
-                        <h3>
-                            Academic Activities
-                        </h3>
-
-                        <p>
-
-                            Complete assigned learning activities
-                            and academic tasks according to the
-                            instructions and deadlines provided.
-
-                        </p>
-
-                    </div>
-
-
-                    <!-- RESOURCE 3 -->
-
-                    <div class="resource-card reveal">
-
-                        <div class="resource-icon">
-
-                            <i class="bi bi-activity"></i>
-
-                        </div>
-
-                        <h3>
-                            Learning Progress
-                        </h3>
-
-                        <p>
-
-                            Monitor your learning activity and
-                            keep track of completed resources
-                            and academic requirements.
-
-                        </p>
-
-                    </div>
-
-
-                </div>
-
+                <ol class="steps">
+                    <?php foreach ($steps as $i => [$title, $text]): ?>
+                        <li class="reveal" style="--d:<?= $i * .25 ?>s"><b><?= $i + 1 ?></b>
+                            <h3><?= $title ?></h3>
+                            <p><?= $text ?></p>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
             </div>
-
         </section>
 
-
-        <!-- =====================================================
-             HOW IT WORKS
-        ====================================================== -->
-
-        <section class="section"
-            id="how-it-works">
-
-            <div class="container-main">
-
-
-                <div class="section-heading reveal">
-
-                    <div class="section-kicker">
-                        How It Works
-                    </div>
-
-                    <h2 class="section-title">
-
-                        A simple workflow.
-                        Focused learning.
-
-                    </h2>
-
-                    <p class="section-description">
-
-                        ASYNC keeps asynchronous coursework
-                        organized so students can focus on learning
-                        and completing their academic responsibilities.
-
-                    </p>
-
+        <section class="block" id="guidelines">
+            <div class="wrap">
+                <div class="intro reveal">
+                    <h2>Learn responsibly. Work independently.</h2>
                 </div>
-
-
-                <div class="workflow">
-
-
-                    <div class="workflow-card reveal">
-
-                        <div class="workflow-number">
-                            01
+                <div class="rules">
+                    <?php foreach ($rules as [$icon, $title, $text]): ?>
+                        <div class="rule reveal"><i class="bi bi-<?= $icon ?>"></i>
+                            <div>
+                                <h3><?= $title ?></h3>
+                                <p><?= $text ?></p>
+                            </div>
                         </div>
-
-                        <h3>
-                            Login
-                        </h3>
-
-                        <p>
-
-                            Sign in using your assigned ASYNC
-                            account to access your available
-                            learning resources and activities.
-
-                        </p>
-
-                    </div>
-
-
-                    <div class="workflow-card reveal">
-
-                        <div class="workflow-number">
-                            02
-                        </div>
-
-                        <h3>
-                            Study
-                        </h3>
-
-                        <p>
-
-                            Review lectures, readings, multimedia
-                            materials, and other resources provided
-                            for your classes.
-
-                        </p>
-
-                    </div>
-
-
-                    <div class="workflow-card reveal">
-
-                        <div class="workflow-number">
-                            03
-                        </div>
-
-                        <h3>
-                            Complete
-                        </h3>
-
-                        <p>
-
-                            Complete your assigned activities and
-                            monitor your learning progress through
-                            the platform.
-
-                        </p>
-
-                    </div>
-
-
+                    <?php endforeach; ?>
                 </div>
-
             </div>
-
         </section>
 
-
-        <!-- =====================================================
-             GUIDELINES
-        ====================================================== -->
-
-        <section class="section"
-            id="guidelines">
-
-            <div class="container-main">
-
-
-                <div class="section-heading reveal">
-
-                    <div class="section-kicker">
-                        Academic Guidelines
-                    </div>
-
-                    <h2 class="section-title">
-
-                        Learn responsibly.
-                        Work independently.
-
-                    </h2>
-
+        <section class="block cta">
+            <div class="wrap reveal">
+                <h2>Your learning space, online</h2>
+                <p>Access your asynchronous learning environment through ASYNC.</p>
+                <div class="btns">
+                    <a href="login.php" class="btn primary">Login <i class="bi bi-box-arrow-in-right"></i></a>
+                    <a href="register.php" class="btn ghost">Register Now <i class="bi bi-person-plus"></i></a>
                 </div>
-
-
-                <div class="guidelines">
-
-
-                    <div class="guideline reveal">
-
-                        <div class="guideline-icon">
-
-                            <i class="bi bi-person-check"></i>
-
-                        </div>
-
-                        <div>
-
-                            <h4>
-                                Use Your Assigned Account
-                            </h4>
-
-                            <p>
-
-                                Use only your authorized account
-                                when accessing ASYNC.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="guideline reveal">
-
-                        <div class="guideline-icon">
-
-                            <i class="bi bi-list-check"></i>
-
-                        </div>
-
-                        <div>
-
-                            <h4>
-                                Follow Activity Instructions
-                            </h4>
-
-                            <p>
-
-                                Read the instructions carefully
-                                before completing academic activities.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="guideline reveal">
-
-                        <div class="guideline-icon">
-
-                            <i class="bi bi-calendar-event"></i>
-
-                        </div>
-
-                        <div>
-
-                            <h4>
-                                Observe Deadlines
-                            </h4>
-
-                            <p>
-
-                                Monitor assigned deadlines and
-                                complete requirements on time.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="guideline reveal">
-
-                        <div class="guideline-icon">
-
-                            <i class="bi bi-shield-check"></i>
-
-                        </div>
-
-                        <div>
-
-                            <h4>
-                                Practice Academic Integrity
-                            </h4>
-
-                            <p>
-
-                                Submit your own work and follow
-                                applicable academic policies.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="guideline reveal">
-
-                        <div class="guideline-icon">
-
-                            <i class="bi bi-lock"></i>
-
-                        </div>
-
-                        <div>
-
-                            <h4>
-                                Protect Your Account
-                            </h4>
-
-                            <p>
-
-                                Keep your login credentials private
-                                and do not share your account.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="guideline reveal">
-
-                        <div class="guideline-icon">
-
-                            <i class="bi bi-bell"></i>
-
-                        </div>
-
-                        <div>
-
-                            <h4>
-                                Check Regularly
-                            </h4>
-
-                            <p>
-
-                                Regularly check ASYNC for new
-                                lectures, activities, and announcements.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                </div>
-
             </div>
-
         </section>
-
-
-        <!-- =====================================================
-             FINAL CTA
-        ====================================================== -->
-
-        <section class="final-cta">
-
-            <div class="final-cta-content reveal">
-
-                <div class="section-kicker">
-                    ASYNC
-                </div>
-
-                <h2>
-
-                    Your learning space.
-                    <span class="gradient-text">
-                        Online.
-                    </span>
-
-                </h2>
-
-                <p>
-
-                    Access your asynchronous learning environment
-                    through ASYNC.
-
-                </p>
-
-
-                <div class="hero-buttons" style="justify-content:center;">
-
-                    <a href="login.php"
-                        class="btn-login">
-
-                        <i class="bi bi-box-arrow-in-right"></i>
-
-                        Login
-
-                    </a>
-
-                    <a href="register.php"
-                        class="btn-register">
-
-                        <i class="bi bi-person-plus"></i>
-
-                        Register Now
-
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
     </main>
 
-
-    <!-- =====================================================
-         FOOTER
-    ====================================================== -->
-
     <footer>
-
-        <div class="container-main">
-
-            <div class="footer-inner">
-
-
-                <div class="footer-brand">
-
-                    <img
-                        src="./assets/pubmat/head.png"
-                        alt="ETS-Async">
-
-                    <span>
-                        ASYNC
-                    </span>
-
-                </div>
-
-
-                <div class="footer-copy">
-
-                    © <?php echo $currentYear; ?>
-                    ETS-DEV.
-                    Asynchronous Learning Portal.
-
-                </div>
-
-
-            </div>
-
+        <div class="wrap"><strong>ASYNC</strong>
+            <p>© <?= $currentYear ?> ETS-DEV. Asynchronous Learning Portal.</p>
         </div>
-
     </footer>
 
-
-    <!-- =====================================================
-         BOOTSTRAP JS
-    ====================================================== -->
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-
     <script>
-        /* =====================================================
-           ETS-ASYNC ANIME.JS INTERACTIONS
-        ====================================================== */
-
-
-        /* =====================================================
-           HERO ENTRANCE ANIMATION
-        ====================================================== */
-
-        anime({
-            targets: '.hero-animate',
-
-            translateY: [35, 0],
-
-            opacity: [0, 1],
-
-            delay: anime.stagger(130),
-
-            duration: 900,
-
-            easing: 'easeOutExpo'
-        });
-
-
-        /* =====================================================
-           3D SCENE ENTRANCE
-        ====================================================== */
-
-        anime({
-
-            targets: '.scene-animate',
-
-            translateY: [60, 0],
-
-            scale: [0.92, 1],
-
-            opacity: [0, 1],
-
-            duration: 1200,
-
-            delay: 350,
-
-            easing: 'easeOutExpo'
-        });
-
-
-        /* =====================================================
-           DASHBOARD FLOATING ANIMATION
-        ====================================================== */
-
-        anime({
-
-            targets: '#dashboard3d',
-
-            translateY: [
-
-                {
-                    value: -10,
-                    duration: 2200
-                },
-
-                {
-                    value: 0,
-                    duration: 2200
-                }
-
-            ],
-
-            direction: 'alternate',
-
-            loop: true,
-
-            easing: 'easeInOutSine'
-        });
-
-
-        /* =====================================================
-           FLOATING CARD ANIMATION
-        ====================================================== */
-
-        anime({
-
-            targets: '.floating-card-left',
-
-            translateY: [
-
-                {
-                    value: -12,
-                    duration: 1800
-                },
-
-                {
-                    value: 0,
-                    duration: 1800
-                }
-
-            ],
-
-            direction: 'alternate',
-
-            loop: true,
-
-            easing: 'easeInOutSine'
-        });
-
-
-        anime({
-
-            targets: '.floating-card-right',
-
-            translateY: [
-
-                {
-                    value: 10,
-                    duration: 2100
-                },
-
-                {
-                    value: 0,
-                    duration: 2100
-                }
-
-            ],
-
-            direction: 'alternate',
-
-            loop: true,
-
-            easing: 'easeInOutSine'
-        });
-
-
-        /* =====================================================
-           ORBIT ANIMATION
-        ====================================================== */
-
-        anime({
-
-            targets: '.orbit',
-
-            rotateZ: '+=360',
-
-            duration: 18000,
-
-            loop: true,
-
-            easing: 'linear'
-        });
-
-
-        /* =====================================================
-           ORBIT DOT PULSE
-        ====================================================== */
-
-        anime({
-
-            targets: '.orbit-dot',
-
-            scale: [
-
-                {
-                    value: 1
-                },
-
-                {
-                    value: 1.8
-                },
-
-                {
-                    value: 1
-                }
-
-            ],
-
-            opacity: [
-
-                {
-                    value: 0.6
-                },
-
-                {
-                    value: 1
-                },
-
-                {
-                    value: 0.6
-                }
-
-            ],
-
-            duration: 1800,
-
-            delay: anime.stagger(300),
-
-            direction: 'alternate',
-
-            loop: true,
-
-            easing: 'easeInOutSine'
-        });
-
-
-        /* =====================================================
-           PROGRESS BAR ANIMATION
-        ====================================================== */
-
-        anime({
-
-            targets: '#progressFill',
-
-            width: ['0%', '72%'],
-
-            duration: 1600,
-
-            delay: 1000,
-
-            easing: 'easeOutExpo'
-        });
-
-
-        /* =====================================================
-           SCROLL REVEAL
-        ====================================================== */
-
-        const revealElements =
-            document.querySelectorAll('.reveal');
-
-
-        const revealObserver =
-            new IntersectionObserver(
-
-                entries => {
-
-                    entries.forEach(entry => {
-
-                        if (entry.isIntersecting) {
-
-                            anime({
-
-                                targets: entry.target,
-
-                                translateY: [35, 0],
-
-                                opacity: [0, 1],
-
-                                duration: 800,
-
-                                easing: 'easeOutExpo'
-
-                            });
-
-
-                            revealObserver.unobserve(
-                                entry.target
-                            );
-
-                        }
-
-                    });
-
-                },
-
-                {
-                    threshold: 0.12
-                }
-
-            );
-
-
-        revealElements.forEach(element => {
-
-            element.style.opacity = '0';
-
-            revealObserver.observe(element);
-
-        });
-
-
-        /* =====================================================
-           MOUSE 3D PARALLAX
-        ====================================================== */
-
-        const scene =
-            document.querySelector('.scene');
-
-        const dashboard =
-            document.querySelector('#dashboard3d');
-
-
-        if (scene && dashboard) {
-
-            scene.addEventListener(
-                'mousemove',
-                function(event) {
-
-                    const rect =
-                        scene.getBoundingClientRect();
-
-                    const x =
-                        event.clientX -
-                        rect.left;
-
-                    const y =
-                        event.clientY -
-                        rect.top;
-
-                    const centerX =
-                        rect.width / 2;
-
-                    const centerY =
-                        rect.height / 2;
-
-                    const rotateY =
-                        ((x - centerX) /
-                            centerX) * 7;
-
-                    const rotateX =
-                        ((y - centerY) /
-                            centerY) * -5;
-
-
-                    anime({
-
-                        targets: dashboard,
-
-                        rotateY: -14 + rotateY,
-
-                        rotateX: 7 + rotateX,
-
-                        duration: 500,
-
-                        easing: 'easeOutQuad'
-                    });
-
-                }
-            );
-
-
-            scene.addEventListener(
-                'mouseleave',
-                function() {
-
-                    anime({
-
-                        targets: dashboard,
-
-                        rotateY: -14,
-
-                        rotateX: 7,
-
-                        duration: 700,
-
-                        easing: 'easeOutElastic(1, .6)'
-                    });
-
-                }
-            );
-
-        }
-
-
-        /* =====================================================
-           LOGIN BUTTON MICRO INTERACTION
-        ====================================================== */
-
-        document
-            .querySelectorAll('.btn-login')
-            .forEach(button => {
-
-                button.addEventListener(
-                    'mouseenter',
-                    function() {
-
-                        anime({
-
-                            targets: this.querySelector('i'),
-
-                            translateX: 4,
-
-                            duration: 250,
-
-                            easing: 'easeOutQuad'
-                        });
-
+        (() => {
+            const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Scroll reveal
+            if ('IntersectionObserver' in window) {
+                document.documentElement.classList.add('js');
+                const io = new IntersectionObserver(entries => entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('in');
+                        io.unobserve(e.target);
                     }
-                );
+                }), {
+                    threshold: .15
+                });
+                document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+            }
 
-
-                button.addEventListener(
-                    'mouseleave',
-                    function() {
-
-                        anime({
-
-                            targets: this.querySelector('i'),
-
-                            translateX: 0,
-
-                            duration: 250,
-
-                            easing: 'easeOutQuad'
-                        });
-
-                    }
-                );
-
+            // Mobile menu
+            const menu = document.getElementById('menu'),
+                links = document.querySelector('.links');
+            const setMenu = open => {
+                links.classList.toggle('open', open);
+                menu.setAttribute('aria-expanded', open);
+            };
+            menu.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+            links.addEventListener('click', () => setMenu(false));
+            addEventListener('keydown', e => {
+                if (e.key === 'Escape') setMenu(false);
             });
 
+            // Scroll progress
+            const bar = document.getElementById('bar');
+            const progress = () => bar.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
+            addEventListener('scroll', progress, {
+                passive: true
+            });
 
-        /* =====================================================
-           NAVBAR SCROLL EFFECT
-        ====================================================== */
+            if (calm) return;
 
-        const navbar =
-            document.querySelector('.navbar-custom');
-
-
-        window.addEventListener(
-            'scroll',
-            function() {
-
-                navbar.style.background = window.scrollY > 30 ?
-                    'rgba(13, 17, 23, 0.94)' :
-                    'rgba(13, 17, 23, 0.82)';
-
+            // The building draws itself
+            if (window.anime) {
+                anime({
+                    targets: '#drawing path',
+                    strokeDashoffset: [anime.setDashoffset, 0],
+                    delay: anime.stagger(350),
+                    duration: 1800,
+                    easing: 'easeInOutSine'
+                });
             }
-        );
+
+            // Smooth pointer parallax
+            const art = document.getElementById('drawing');
+            let tx = 0,
+                ty = 0,
+                x = 0,
+                y = 0,
+                running = false;
+            const tick = () => {
+                x += (tx - x) * .08;
+                y += (ty - y) * .08;
+                art.style.transform = `perspective(900px) rotateY(${x}deg) rotateX(${y}deg)`;
+                running = Math.abs(tx - x) + Math.abs(ty - y) > .01;
+                if (running) requestAnimationFrame(tick);
+            };
+            addEventListener('pointermove', e => {
+                if (e.pointerType !== 'mouse') return;
+                tx = (e.clientX / innerWidth - .5) * 14;
+                ty = (.5 - e.clientY / innerHeight) * 10;
+                if (!running) {
+                    running = true;
+                    requestAnimationFrame(tick);
+                }
+            });
+        })();
     </script>
 </body>
 
