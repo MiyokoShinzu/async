@@ -577,6 +577,63 @@ $rules = [
             border-color: var(--blue);
             color: #061020
         }
+
+        .hero.pin {
+            display: block;
+            height: 800svh;
+            padding: 0
+        }
+
+        .pin .grid {
+            position: sticky;
+            top: 0;
+            height: 100svh;
+            padding-top: 68px;
+            align-content: center
+        }
+
+        @media(max-width:860px) {
+            .pin .grid {
+                align-content: start;
+                gap: 0;
+                padding-top: 84px
+            }
+
+            .pin h1 {
+                font-size: 2.5rem;
+                margin-bottom: 14px
+            }
+
+            .pin h1 span {
+                display: inline;
+                margin-right: .25em
+            }
+
+            .pin .lead {
+                display: none
+            }
+
+            .pin .college {
+                font-size: .85rem;
+                margin-bottom: 8px
+            }
+
+            .pin #fields {
+                gap: 6px;
+                margin-bottom: 14px
+            }
+
+            .pin #fields button {
+                font-size: .75rem;
+                padding: 6px 10px
+            }
+
+            .pin .btn {
+                width: auto;
+                padding: 10px 16px;
+                font-size: .85rem
+            }
+        }
     </style>
 </head>
 
@@ -603,7 +660,7 @@ $rules = [
                     <p class="college reveal">College of Engineering and Architecture</p>
                     <h1 class="reveal" style="--d:.1s"><span>Learn.</span><span>Build.</span><span>Complete.</span></h1>
                     <p class="lead reveal" style="--d:.2s">Access learning materials, academic activities, and progress resources in one focused platform, on your own schedule.</p>
-                    <div id="fields" role="group" aria-label="Choose an engineering field" hidden><button type="button" aria-pressed="true">Computer</button><button type="button" aria-pressed="false">Civil</button><button type="button" aria-pressed="false">Mechanical</button><button type="button" aria-pressed="false">Electrical</button><button type="button" aria-pressed="false">Architecture</button></div>
+                    <div id="fields" role="group" aria-label="Choose a field" hidden><button type="button" aria-pressed="true">Computer</button><button type="button" aria-pressed="false">Electronics</button><button type="button" aria-pressed="false">Electrical</button><button type="button" aria-pressed="false">Civil</button><button type="button" aria-pressed="false">Geodetic</button><button type="button" aria-pressed="false">Chemical</button><button type="button" aria-pressed="false">Mechanical</button><button type="button" aria-pressed="false">Architecture</button></div>
                     <div class="btns reveal" style="--d:.3s">
                         <a href="login.php" class="btn primary">Login <i class="bi bi-box-arrow-in-right"></i></a>
                         <a href="register.php" class="btn ghost">Register Now <i class="bi bi-person-plus"></i></a>
@@ -1003,10 +1060,71 @@ $rules = [
                 }
             });
 
-            const models = [board, civil, mech, elec, arch];
+            // Electronics (ECE): antenna mast with radio waves
+            const ece = group(),
+                waves = [];
+            beam(ece, [0, -3, 0], [0, 1.6, 0], .14);
+            for (const [x, z] of [
+                    [-1.4, 1],
+                    [1.4, 1],
+                    [0, -1.6]
+                ]) beam(ece, [x, -3, z], [0, -.4, 0], .07, ice);
+            put(ece, new T.SphereGeometry(.3, 16, 16), ice, 0, 1.8, 0);
+            for (let k = 0; k < 3; k++) waves.push(put(ece, new T.TorusGeometry(1, .035, 8, 64), new T.MeshBasicMaterial({
+                color: 0x6fe3ff,
+                transparent: true
+            }), 0, 1.8, 0));
+
+            // Geodetic: globe with survey grid and orbiting satellite
+            const geod = group(),
+                globe = new T.Group();
+            geod.add(globe);
+            put(globe, new T.SphereGeometry(2.2, 32, 24), navy, 0, 0, 0);
+            put(globe, new T.SphereGeometry(2.23, 18, 12), new T.MeshBasicMaterial({
+                color: 0x4d9fff,
+                wireframe: true
+            }), 0, 0, 0);
+            const orbit = new T.Group();
+            orbit.rotation.z = .4;
+            geod.add(orbit);
+            put(orbit, new T.TorusGeometry(3.3, .02, 8, 96), ice, 0, 0, 0).rotation.x = Math.PI / 2;
+            const sat = new T.Group();
+            orbit.add(sat);
+            put(sat, box(.4, .4, .4), ice, 0, 0, 0);
+            put(sat, box(1.4, .05, .35), steel, 0, 0, 0);
+
+            // Chemical: flask and molecule
+            const chem = group(),
+                molecule = new T.Group();
+            molecule.position.set(1.7, .6, 0);
+            chem.add(molecule);
+            const glass = mat(0x6fe3ff, {
+                transparent: true,
+                opacity: .28,
+                side: T.DoubleSide
+            });
+            put(chem, new T.CylinderGeometry(.45, 1.7, 2.8, 32, 1, true), glass, -1.7, -.8, 0);
+            put(chem, new T.CylinderGeometry(.45, .45, 1.3, 32, 1, true), glass, -1.7, 1.25, 0);
+            put(chem, new T.CylinderGeometry(1.05, 1.65, 1.3, 32), steel, -1.7, -1.5, 0);
+            const atom = new T.SphereGeometry(.36, 20, 20);
+            put(molecule, atom, steel, 0, 0, 0);
+            [
+                [1.3, .8, 0],
+                [-.6, 1.4, .7],
+                [.3, -1.4, .6],
+                [.2, .1, -1.5]
+            ].forEach(v => {
+                beam(molecule, [0, 0, 0], v, .08, ice);
+                put(molecule, atom, ice, ...v).scale.setScalar(.75);
+            });
+
+            const models = [board, ece, elec, civil, geod, chem, mech, arch];
             const buttons = [...document.querySelectorAll('#fields button')];
-            let active = 0,
-                timer;
+            const hero = document.querySelector('.hero');
+            hero.classList.add('pin');
+            const pinEnd = () => hero.offsetHeight - innerHeight;
+            const step = () => pinEnd() / (models.length - 1);
+            let active = 0;
 
             function show(n) {
                 active = n;
@@ -1019,16 +1137,18 @@ $rules = [
                     renderer.render(scene, cam);
                 }
             }
-            const cycle = () => {
-                clearInterval(timer);
-                if (!calm) timer = setInterval(() => show((active + 1) % models.length), 5000);
+            const pick = () => {
+                const n = Math.min(models.length - 1, Math.max(0, Math.round(scrollY / step())));
+                if (n !== active) show(n);
             };
-            buttons.forEach((b, i) => b.addEventListener('click', () => {
-                show(i);
-                cycle();
-            }));
+            addEventListener('scroll', pick, {
+                passive: true
+            });
+            buttons.forEach((b, i) => b.addEventListener('click', () => scrollTo({
+                top: i * step(),
+                behavior: calm ? 'auto' : 'smooth'
+            })));
             document.getElementById('fields').hidden = false;
-            cycle();
 
             // Floating wireframe solids and particle field
             const solids = [new T.IcosahedronGeometry(.8), new T.OctahedronGeometry(.7), new T.TorusKnotGeometry(.5, .14, 64, 8), new T.BoxGeometry(1, 1, 1)]
@@ -1078,7 +1198,8 @@ $rules = [
                 last = now;
                 sx += (mx - sx) * .05;
                 sy += (my - sy) * .05;
-                sc += (scrollY / innerHeight - sc) * .08;
+                sc += (Math.max(0, scrollY - pinEnd()) / innerHeight - sc) * .08;
+                const boom = Math.min(Math.max(scrollY / (step() * .45), 0), 1);
                 const open = Math.min(Math.max(sc, 0), 1);
                 boost *= .97;
                 stage.position.set(narrow ? 0 : visW * .23, narrow ? -visH * .24 + sc * visH : Math.sin(time * .8) * .15, 0);
@@ -1090,7 +1211,15 @@ $rules = [
                     m.rotation.y = (1 - k) * 2.5;
                 });
                 gears.forEach(g => g.gear.rotation.z += dt * g.speed);
-                parts.forEach(p => p.o.position.y = p.y + p.lift * open * .9);
+                waves.forEach((w, i) => {
+                    const t = (time * .4 + i / 3) % 1;
+                    w.scale.setScalar(.4 + t * 2.6);
+                    w.material.opacity = 1 - t;
+                });
+                globe.rotation.y = time * .25;
+                molecule.rotation.y = time * .6;
+                sat.position.set(Math.cos(time * .7) * 3.3, 0, Math.sin(time * .7) * 3.3);
+                parts.forEach(p => p.o.position.y = p.y + p.lift * boom * .9);
                 pulses.forEach(p => {
                     p.t = (p.t + dt * (.35 + boost)) % 1;
                     const f = p.t * 3,
@@ -1114,6 +1243,7 @@ $rules = [
             });
             addEventListener('pointerdown', () => boost = 1.5);
             resize();
+            pick();
             if (!calm) requestAnimationFrame(frame);
         })();
     </script>
