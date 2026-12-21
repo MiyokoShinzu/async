@@ -1,14 +1,10 @@
 <?php
 session_start();
-
 if (($_SESSION["logged_in"] ?? false) !== true || ($_SESSION["user"]["access"] ?? "") !== "student") {
     header("Location: ../login.php");
     exit;
 }
-
 require_once "../src/connection.php";
-
-// Same variables as your other tools, in case the sidebar or topbar uses them
 $user = $_SESSION["user"];
 $firstName = $user["first_name"] ?? "";
 $lastName = $user["last_name"] ?? "";
@@ -20,7 +16,7 @@ $yearSection = $user["year_section"] ?? "";
 $email = $user["email"] ?? "";
 $username = $user["username"] ?? "";
 $access = $user["access"] ?? "student";
-$fullName = trim($firstName . " " . ($middleInitial !== "" ? $middleInitial . ". " : "") . $lastName . ($extensionName !== "" ? " " . $extensionName : ""));
+$fullName = trim($firstName . " " . ($middleInitial ? $middleInitial . ". " : "") . $lastName . ($extensionName ? " " . $extensionName : ""));
 $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
 ?>
 <!DOCTYPE html>
@@ -30,481 +26,1103 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
 <body>
     <?php include 'globals/sidebar.php'; ?>
     <?php include 'globals/topbar.php'; ?>
-
     <main class="main-content">
         <div class="content-wrapper">
             <div class="page-header">
                 <div>
-                    <h2>Potentiometer and Analog Input</h2>
-                    <p>Turn the knob and follow the voltage into the Arduino.</p>
+                    <h2>Arduino Uno 3D Circuit Builder</h2>
+                    <p>Drag components, connect their terminals in 3D, and write Arduino sketches.</p>
                 </div>
             </div>
-
-            <div class="pot">
-                <div class="pot-card pot-controls">
-                    <label>Knob position <b id="posOut"></b><input type="range" id="pos" min="0" max="100" step="0.1" value="50"></label>
-                    <label class="pot-check">Simulate noise <input type="checkbox" id="noise"></label>
-                    <label class="pot-check">Smooth (average 10 readings) <input type="checkbox" id="smooth"></label>
-                    <div class="pot-readings">
-                        <div>Wiper voltage<strong id="volts"></strong></div>
-                        <div>analogRead(A0)<strong id="adc"></strong></div>
-                        <div>analogWrite(D9)<strong id="pwm"></strong></div>
+            <section class="circuit-app">
+                <div class="circuit-toolbar">
+                    <div><b>3D Circuit Workspace</b><small>Drag parts to move · click two terminals to connect · drag empty space to rotate</small></div>
+                    <div class="toolbar-actions">
+                        <button id="reset" type="button">Reset layout</button><button id="clear" type="button">Clear wires</button>
+                        <button id="run" class="primary" type="button">▶ Run simulation</button><button id="stop" type="button" disabled>■ Stop</button>
                     </div>
                 </div>
-
-                <div class="pot-output">
-                    <div class="pot-card">
-                        <div class="pot-head">3D wiring <small>drag to rotate</small></div>
+                <div class="workspace">
+                    <aside class="panel palette">
+                        <h3>Components<small>Only supported parts</small></h3>
+                        <button data-add="uno"> <i class="board-icon">UNO</i><span><b>Arduino Uno</b><small>R3 board</small></span></button>
+                        <button data-add="led"><i class="led-icon"></i><span><b>LED</b><small>Anode / cathode</small></span></button>
+                        <button data-add="resistor"><i class="res-icon"></i><span><b>Resistor</b><small>220 Ω</small></span></button>
+                        <button data-add="pot"><i class="pot-icon"></i><span><b>Potentiometer</b><small>10 kΩ · 3 terminals</small></span></button>
+                        <button data-add="button"><i class="btn-icon"></i><span><b>Push button</b><small>4 terminals</small></span></button>
+                        <button data-add="buzzer"><i class="buzz-icon"></i><span><b>Buzzer</b><small>Positive / negative</small></span></button>
+                        <div class="palette-note"><b>Wiring</b>
+                            <ol>
+                                <li>Click a gold terminal.</li>
+                                <li>Click a second terminal.</li>
+                                <li>A 3D wire joins them.</li>
+                            </ol>
+                        </div>
+                        <label class="wire-choice">Wire color<select id="wireColor">
+                                <option value="#dc4545">Red · Power</option>
+                                <option value="#20252e">Black · Ground</option>
+                                <option value="#e5b52b">Yellow · Signal</option>
+                                <option value="#2388df">Blue · Signal</option>
+                                <option value="#22a06b">Green · Signal</option>
+                            </select></label>
+                    </aside>
+                    <section class="panel scene-panel">
+                        <h3>3D Circuit <small id="sceneStatus">Select a terminal to connect</small><span class="view-buttons"><button id="angle">3D</button><button id="top">Top</button><button id="fit">Fit</button></span></h3>
                         <div id="stage"></div>
-                    </div>
-                    <div class="pot-card">
-                        <div class="pot-head">A0 reading over time <small>0 to 1023</small></div>
-                        <canvas id="graph"></canvas>
-                    </div>
-                    <div class="pot-card">
-                        <div class="pot-head">Arduino Uno sketch <button type="button" id="copy">Copy</button></div>
-                        <pre id="code"></pre>
-                        <p class="pot-note">Wiring: outer legs to 5V and GND, middle leg (wiper) to A0. D9 → 220 Ω → LED → GND. Open the Serial Monitor at 9600 baud.</p>
-                    </div>
+                        <div class="scene-foot"><span>Gold dots are connection terminals.</span><span>Scroll to zoom · drag parts to move</span></div>
+                    </section>
+                    <aside class="panel editor-panel">
+                        <h3>Arduino sketch <small>Arduino C++ · Uno</small></h3>
+                        <label class="example-label">Load example<select id="example">
+                                <option value="blink">Blink LED</option>
+                                <option value="pot">Potentiometer controls LED</option>
+                                <option value="button">Button controls LED</option>
+                                <option value="buzzer">Button activates buzzer</option>
+                                <option value="combo">Pot + button + buzzer</option>
+                            </select></label>
+                        <textarea id="code" spellcheck="false" aria-label="Arduino sketch editor"></textarea>
+                        <div class="editor-buttons"><button id="copy" type="button">Copy code</button><span id="status">Stopped</span></div>
+                        <div class="serial"><b>Serial Monitor</b><button id="clearSerial" type="button">Clear</button>
+                            <pre id="serial">Ready. Choose an example or edit the sketch, then run simulation.</pre>
+                        </div>
+                        <p class="sim-note">Learning simulator for common Arduino patterns. It does not compile or upload C++ firmware. Use Arduino IDE to verify and upload sketches to a physical Uno.</p>
+                    </aside>
                 </div>
-            </div>
+                <div class="bottom-panels">
+                    <section class="panel">
+                        <h3>Component inspector <small id="selectedName">Arduino Uno</small></h3>
+                        <div id="inspector">Select a component to inspect its terminals.</div>
+                    </section>
+                    <section class="panel">
+                        <h3>Wiring list <small id="wireCount">0 connections</small></h3>
+                        <div id="wireList">No wires yet.</div>
+                    </section>
+                    <section class="panel">
+                        <h3>Live controls <small>Simulator inputs and outputs</small></h3>
+                        <div class="live-row"><label for="potValue">Potentiometer value</label><b id="potOut">512</b><input id="potValue" type="range" min="0" max="1023" value="512"></div>
+                        <div class="live-row"><label>Push button</label><button id="pressButton" type="button" aria-pressed="false">Not pressed</button></div>
+                        <div class="live-row"><label>Analog input A0</label><b id="a0out">512</b></div>
+                        <div class="live-row"><label>LED output</label><b id="ledOut">OFF</b></div>
+                        <div class="live-row"><label>Buzzer</label><b id="buzzerOut">OFF</b></div>
+                    </section>
+                </div>
+            </section>
         </div>
     </main>
-
     <style>
         :root {
-            --pbg: #fff;
-            --pline: #e4e7ec;
-            --ptext: #172033;
-            --pmuted: #667085;
-            --pblue: #2563eb
+            --cbg: #fff;
+            --csoft: #f6f8fb;
+            --cline: #e1e7ef;
+            --ctext: #182235;
+            --cmuted: #66758a;
+            --cblue: #2563eb
         }
 
-        html[data-theme="dark"] {
-            --pbg: #151922;
-            --pline: #2a3140;
-            --ptext: #f1f5f9;
-            --pmuted: #a8b0bf;
-            --pblue: #60a5fa
+        html[data-theme=dark] {
+            --cbg: #151922;
+            --csoft: #202735;
+            --cline: #303949;
+            --ctext: #edf2f8;
+            --cmuted: #a8b3c3;
+            --cblue: #75adff
         }
 
-        .pot {
+        .circuit-app {
             display: grid;
-            grid-template-columns: 290px minmax(0, 1fr);
-            gap: 16px;
-            align-items: start;
-            color: var(--ptext)
-        }
-
-        .pot-card {
-            background: var(--pbg);
-            border: 1px solid var(--pline);
-            border-radius: 12px;
-            overflow: hidden
-        }
-
-        .pot-output {
-            display: grid;
-            gap: 14px;
+            gap: 13px;
+            color: var(--ctext);
             min-width: 0
         }
 
-        .pot-controls {
-            padding: 16px;
-            display: grid;
-            gap: 14px
+        .circuit-toolbar,
+        .panel {
+            background: var(--cbg);
+            border: 1px solid var(--cline);
+            border-radius: 11px
         }
 
-        .pot label {
-            display: block;
-            font-size: .75rem;
-            font-weight: 600;
-            margin: 0
-        }
-
-        .pot label b {
-            float: right;
-            color: var(--pblue)
-        }
-
-        .pot input[type=range] {
-            display: block;
-            width: 100%;
-            margin-top: 10px;
-            accent-color: var(--pblue)
-        }
-
-        .pot .pot-check {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px
-        }
-
-        .pot-readings {
-            display: grid;
-            gap: 8px
-        }
-
-        .pot-readings div {
-            border: 1px solid var(--pline);
-            border-radius: 10px;
-            padding: 10px 12px;
-            font-size: .72rem;
-            color: var(--pmuted)
-        }
-
-        .pot-readings strong {
-            display: block;
-            font-size: 1.4rem;
-            color: var(--ptext)
-        }
-
-        .pot button {
-            height: 36px;
-            padding: 0 12px;
-            border: 1px solid var(--pline);
-            border-radius: 8px;
-            background: var(--pbg);
-            color: var(--ptext);
-            font: inherit;
-            cursor: pointer
-        }
-
-        .pot-head {
+        .circuit-toolbar {
+            padding: 11px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--pline);
-            font-size: .85rem;
-            font-weight: 700
+            gap: 12px;
+            flex-wrap: wrap
         }
 
-        .pot-head small {
-            color: var(--pmuted);
-            font-weight: 500
+        .circuit-toolbar b {
+            font-size: .88rem
+        }
+
+        .circuit-toolbar small {
+            display: block;
+            color: var(--cmuted);
+            font-size: .68rem;
+            margin-top: 3px
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .circuit-app button,
+        .circuit-app select {
+            font: inherit
+        }
+
+        .circuit-app button {
+            border: 1px solid var(--cline);
+            border-radius: 7px;
+            background: var(--cbg);
+            color: var(--ctext);
+            padding: 7px 10px;
+            font-size: .72rem;
+            cursor: pointer
+        }
+
+        .circuit-app button:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .circuit-app button.primary {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 190px minmax(300px, 1fr) minmax(280px, 350px);
+            gap: 12px;
+            align-items: stretch
+        }
+
+        .panel {
+            overflow: hidden;
+            min-width: 0
+        }
+
+        .panel h3 {
+            margin: 0;
+            padding: 12px 13px;
+            border-bottom: 1px solid var(--cline);
+            font-size: .83rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        .panel h3 small {
+            display: block;
+            color: var(--cmuted);
+            font-size: .66rem;
+            font-weight: 400;
+            margin-left: auto
+        }
+
+        .palette {
+            padding-bottom: 10px
+        }
+
+        .palette h3 {
+            display: block
+        }
+
+        .palette h3 small {
+            margin: 3px 0 0
+        }
+
+        .palette>button {
+            display: grid;
+            grid-template-columns: 34px 1fr;
+            align-items: center;
+            gap: 8px;
+            width: calc(100% - 14px);
+            margin: 4px 7px;
+            padding: 7px;
+            text-align: left;
+            border-color: transparent
+        }
+
+        .palette>button:hover {
+            background: var(--csoft);
+            border-color: var(--cline)
+        }
+
+        .palette>button b,
+        .palette>button small {
+            display: block
+        }
+
+        .palette>button b {
+            font-size: .73rem
+        }
+
+        .palette>button small {
+            font-size: .62rem;
+            color: var(--cmuted);
+            margin-top: 2px
+        }
+
+        .palette i {
+            width: 31px;
+            height: 29px;
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            background: var(--csoft);
+            font-style: normal
+        }
+
+        .board-icon {
+            background: #087e87 !important;
+            color: white;
+            font-size: 9px;
+            font-weight: bold
+        }
+
+        .led-icon:after {
+            content: "";
+            width: 12px;
+            height: 17px;
+            border-radius: 8px 8px 4px 4px;
+            background: #ef4444;
+            box-shadow: 0 0 8px #f87171
+        }
+
+        .res-icon:after {
+            content: "";
+            width: 23px;
+            height: 9px;
+            border-radius: 3px;
+            background: #d6b878
+        }
+
+        .pot-icon:after {
+            content: "";
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #254d91;
+            border: 2px solid #9ca3af
+        }
+
+        .btn-icon:after {
+            content: "";
+            width: 18px;
+            height: 13px;
+            border-radius: 4px;
+            background: #252a33;
+            border: 2px solid #999
+        }
+
+        .buzz-icon:after {
+            content: "";
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #252a33;
+            border: 2px solid #888
+        }
+
+        .palette-note {
+            margin: 9px 10px;
+            padding: 9px;
+            background: var(--csoft);
+            border-radius: 8px;
+            color: var(--cmuted);
+            font-size: .66rem
+        }
+
+        .palette-note b {
+            color: var(--ctext)
+        }
+
+        .palette-note ol {
+            margin: 5px 0 0;
+            padding-left: 17px;
+            line-height: 1.6
+        }
+
+        .wire-choice {
+            display: grid;
+            gap: 5px;
+            margin: 0 10px;
+            color: var(--cmuted);
+            font-size: .67rem
+        }
+
+        .wire-choice select,
+        .example-label select {
+            padding: 7px;
+            border: 1px solid var(--cline);
+            border-radius: 6px;
+            background: var(--cbg);
+            color: var(--ctext)
+        }
+
+        .scene-panel h3 {
+            justify-content: flex-start
+        }
+
+        .scene-panel h3 small {
+            margin-left: 0
+        }
+
+        .view-buttons {
+            margin-left: auto;
+            display: flex;
+            gap: 4px
         }
 
         #stage {
-            position: relative;
-            height: clamp(280px, 45vw, 430px);
-            touch-action: pan-y;
+            height: clamp(420px, 48vw, 610px);
+            min-height: 380px;
+            background: radial-gradient(ellipse, #f3f7fc, #e5ebf3);
+            touch-action: none;
             cursor: grab
         }
 
+        html[data-theme=dark] #stage {
+            background: radial-gradient(ellipse, #263244, #111827)
+        }
+
         #stage canvas {
-            position: absolute;
-            inset: 0;
+            display: block;
             width: 100%;
             height: 100%
         }
 
-        #graph {
-            display: block;
-            width: 100%;
-            height: 180px
+        .scene-foot {
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid var(--cline);
+            font-size: .63rem;
+            color: var(--cmuted)
+        }
+
+        .editor-panel {
+            display: flex;
+            flex-direction: column
+        }
+
+        .example-label {
+            display: grid;
+            gap: 5px;
+            margin: 10px 11px 0;
+            color: var(--cmuted);
+            font-size: .67rem
         }
 
         #code {
-            margin: 0;
-            padding: 16px;
-            overflow-x: auto;
-            font-size: .75rem;
-            line-height: 1.6;
-            color: var(--ptext)
+            width: calc(100% - 22px);
+            height: 350px;
+            min-height: 260px;
+            resize: vertical;
+            margin: 9px 11px 0;
+            padding: 11px;
+            border: 1px solid var(--cline);
+            border-radius: 7px;
+            background: var(--csoft);
+            color: var(--ctext);
+            font: 11px/1.55 Consolas, monospace;
+            tab-size: 2;
+            white-space: pre
         }
 
-        .pot-note {
-            margin: 0;
-            padding: 12px 16px;
-            border-top: 1px solid var(--pline);
-            font-size: .75rem;
-            color: var(--pmuted)
+        #code:focus {
+            outline: 2px solid #2563eb33;
+            border-color: var(--cblue)
         }
 
-        @media(max-width:900px) {
-            .pot {
+        .editor-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 11px;
+            color: var(--cmuted);
+            font-size: .65rem
+        }
+
+        .serial {
+            margin: 4px 11px 0;
+            border: 1px solid var(--cline);
+            border-radius: 7px;
+            overflow: hidden
+        }
+
+        .serial b {
+            font-size: .68rem
+        }
+
+        .serial>button {
+            float: right;
+            border: 0;
+            color: var(--cblue)
+        }
+
+        #serial {
+            margin: 0;
+            padding: 9px;
+            min-height: 65px;
+            max-height: 115px;
+            overflow: auto;
+            white-space: pre-wrap;
+            color: var(--cmuted);
+            font: 10px/1.5 Consolas, monospace
+        }
+
+        .sim-note {
+            margin: 9px 11px 12px;
+            font-size: .62rem;
+            color: var(--cmuted);
+            line-height: 1.5
+        }
+
+        .bottom-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px
+        }
+
+        .bottom-panels #inspector,
+        .bottom-panels #wireList {
+            padding: 11px;
+            min-height: 90px;
+            color: var(--cmuted);
+            font-size: .69rem
+        }
+
+        .pinchips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px
+        }
+
+        .pinchip {
+            padding: 4px 6px;
+            background: var(--csoft);
+            border: 1px solid var(--cline);
+            border-radius: 5px;
+            font-size: .63rem
+        }
+
+        .wire-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 7px;
+            padding: 6px;
+            margin-bottom: 5px;
+            background: var(--csoft);
+            border-radius: 6px
+        }
+
+        .wire-item span {
+            overflow-wrap: anywhere
+        }
+
+        .wire-item button {
+            padding: 2px 5px;
+            color: #dc4545
+        }
+
+        .live-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 11px;
+            border-bottom: 1px solid var(--cline);
+            font-size: .68rem
+        }
+
+        .live-row:last-child {
+            border: 0
+        }
+
+        .live-row label {
+            color: var(--cmuted)
+        }
+
+        .live-row input {
+            grid-column: 1/-1;
+            width: 100%;
+            accent-color: var(--cblue)
+        }
+
+        @media(max-width:1250px) {
+            .workspace {
+                grid-template-columns: 180px minmax(0, 1fr)
+            }
+
+            .editor-panel {
+                grid-column: 1/-1
+            }
+
+            .bottom-panels {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:760px) {
+
+            .workspace,
+            .bottom-panels {
                 grid-template-columns: 1fr
+            }
+
+            .editor-panel {
+                grid-column: auto
+            }
+
+            #stage {
+                height: 390px;
+                min-height: 330px
+            }
+
+            .circuit-toolbar {
+                align-items: flex-start
             }
         }
     </style>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
         (() => {
-            const $ = id => document.getElementById(id);
-            const samples = [],
-                history = [];
-            let last = 0,
-                value = 512;
-
-            function sample() {
-                let raw = +$('pos').value / 100 * 1023 + ($('noise').checked ? (Math.random() - .5) * 30 : 0);
-                raw = Math.round(Math.min(1023, Math.max(0, raw)));
-                samples.push(raw);
-                if (samples.length > 10) samples.shift();
-                value = $('smooth').checked ? Math.round(samples.reduce((a, b) => a + b) / samples.length) : raw;
-                history.push(value);
-                if (history.length > 150) history.shift();
-                $('posOut').textContent = (+$('pos').value).toFixed(0) + '%';
-                $('volts').textContent = (value * 5 / 1023).toFixed(2) + ' V';
-                $('adc').textContent = value;
-                $('pwm').textContent = value >> 2;
+            "use strict";
+            const $ = id => document.getElementById(id),
+                stage = $("stage");
+            if (!window.THREE) {
+                stage.textContent = "Three.js could not load. Check your internet connection.";
+                return
             }
-
-            function code() {
-                const read = $('smooth').checked ?
-                    `  long total = 0;
-  for (int i = 0; i < 10; i++) {
-    total += analogRead(POT_PIN);
-    delay(2);
-  }
-  int value = total / 10;` :
-                    '  int value = analogRead(POT_PIN);        // 0 to 1023';
-                $('code').textContent = `const int POT_PIN = A0;
-const int LED_PIN = 9;
-
-void setup() {
-  pinMode(LED_PIN, OUTPUT);
-  Serial.begin(9600);
-}
-
-void loop() {
-${read}
-  float volts = value * 5.0 / 1023.0;
-  analogWrite(LED_PIN, value / 4);        // 0 to 255
-
-  Serial.print(value);
-  Serial.print("  ");
-  Serial.println(volts);
-  delay(100);
-}`;
-            }
-
-            function graph() {
-                const c = $('graph'),
-                    w = c.clientWidth,
-                    h = c.clientHeight,
-                    dpr = devicePixelRatio || 1;
-                if (c.width !== Math.round(w * dpr)) {
-                    c.width = Math.round(w * dpr);
-                    c.height = Math.round(h * dpr);
-                }
-                const g = c.getContext('2d'),
-                    css = getComputedStyle(document.documentElement);
-                const col = n => css.getPropertyValue(n).trim();
-                g.setTransform(dpr, 0, 0, dpr, 0, 0);
-                g.clearRect(0, 0, w, h);
-                g.font = '11px sans-serif';
-                g.fillStyle = col('--pmuted');
-                g.strokeStyle = col('--pline');
-                g.lineWidth = 1;
-                for (const v of [0, 512, 1023]) {
-                    const y = h - 14 - v / 1023 * (h - 28);
-                    g.fillText(v, 8, y + 4);
-                    g.beginPath();
-                    g.moveTo(42, y);
-                    g.lineTo(w - 10, y);
-                    g.stroke();
-                }
-                g.strokeStyle = col('--pblue');
-                g.lineWidth = 2;
-                g.beginPath();
-                history.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](42 + i / 149 * (w - 52), h - 14 - v / 1023 * (h - 28)));
-                g.stroke();
-            }
-
-            // 3D: Arduino, potentiometer on A0, LED on D9
-            let draw3d = () => {};
-            try {
-                const T = THREE,
-                    box = $('stage');
-                const renderer = new T.WebGLRenderer({
+            const T = THREE,
+                scene = new T.Scene(),
+                camera = new T.PerspectiveCamera(42, 1, .1, 100),
+                renderer = new T.WebGLRenderer({
                     antialias: true,
                     alpha: true
                 });
-                renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-                box.appendChild(renderer.domElement);
-                const scene = new T.Scene(),
-                    cam = new T.PerspectiveCamera(38, 1, .1, 100),
-                    world = new T.Group();
-                scene.add(world, new T.AmbientLight(0xffffff, .65));
-                const sun = new T.DirectionalLight(0xffffff, .8);
-                sun.position.set(3, 8, 5);
-                scene.add(sun);
-                const mat = (color, o) => new T.MeshStandardMaterial(Object.assign({
-                    color,
-                    metalness: .3,
-                    roughness: .5
-                }, o));
-                const put = (geo, m, x, y, z, parent = world) => {
-                    const o = new T.Mesh(geo, m);
-                    o.position.set(x, y, z);
-                    parent.add(o);
-                    return o;
+            renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+            stage.appendChild(renderer.domElement);
+            scene.add(new T.HemisphereLight(0xffffff, 0x8795a8, 1.2));
+            const light = new T.DirectionalLight(0xffffff, 1);
+            light.position.set(5, 9, 7);
+            scene.add(light);
+            const floor = new T.Mesh(new T.PlaneGeometry(30, 24), new T.MeshStandardMaterial({
+                color: 0xe7edf5,
+                roughness: .95
+            }));
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = -.22;
+            scene.add(floor);
+            const grid = new T.GridHelper(24, 24, 0xb5c2d2, 0xd5dde8);
+            grid.position.y = -.21;
+            scene.add(grid);
+            const world = new T.Group(),
+                wireGroup = new T.Group();
+            scene.add(world, wireGroup);
+            const mat = (c, e = {}) => new T.MeshStandardMaterial({
+                    color: c,
+                    roughness: .5,
+                    metalness: .15,
+                    ...e
+                }),
+                M = {
+                    board: mat(0x087f87),
+                    dark: mat(0x202833),
+                    black: mat(0x111827),
+                    metal: mat(0xbcc8d4, {
+                        metalness: .8
+                    }),
+                    gold: mat(0xf2c14e, {
+                        metalness: .7
+                    }),
+                    white: mat(0xf5f7fa),
+                    red: mat(0xe33d45),
+                    pot: mat(0x254d91),
+                    res: mat(0xd6b878),
+                    led: mat(0xef4444, {
+                        emissive: 0x330000
+                    }),
+                    button: mat(0x262c35),
+                    buzzer: mat(0x252a33)
                 };
-                const B = (x, y, z) => new T.BoxGeometry(x, y, z),
-                    C = (a, b, h) => new T.CylinderGeometry(a, b, h, 32);
-                const V = p => new T.Vector3(...p),
-                    dark = mat(0x111827),
-                    metal = mat(0xcbd5e1);
+            const box = (x, y, z) => new T.BoxGeometry(x, y, z),
+                cyl = (r, h, n = 24) => new T.CylinderGeometry(r, r, h, n);
 
-                put(B(9, .2, 5.4), mat(0x14532d), -.2, -.1, .2);
-                put(B(2.2, .2, 2.8), mat(0x00878f), -3.1, .15, 0);
-                put(B(.7, .45, .7), metal, -3.8, .45, -.7);
-                put(B(.5, .2, 1.3), dark, -2.85, .35, .1);
-                put(B(.15, .3, 2.2), dark, -2.15, .35, 0);
-
-                const wire = (color, pts) => pts.forEach((p, i) => {
-                    const m = mat(color);
-                    put(new T.SphereGeometry(.06, 8, 8), m, ...p);
-                    if (i) put(new T.TubeGeometry(new T.LineCurve3(V(pts[i - 1]), V(p)), 1, .05, 8), m, 0, 0, 0);
-                });
-                // Potentiometer legs at x = -.5 (5V), 0 (wiper), .5 (GND), z = 1.6
-                wire(0xef4444, [
-                    [-2.15, .45, .5],
-                    [-1.6, .45, .5],
-                    [-1.6, .6, 2.5],
-                    [-.5, .6, 2.5],
-                    [-.5, .3, 1.6]
-                ]);
-                wire(0x38bdf8, [
-                    [-2.15, .45, 0],
-                    [0, .45, 0],
-                    [0, .3, 1.6]
-                ]);
-                wire(0x050505, [
-                    [.5, .3, 1.6],
-                    [.5, .08, 2.2],
-                    [-1.9, .08, 2.2],
-                    [-1.9, .45, .9],
-                    [-2.15, .45, .9]
-                ]);
-                // LED on D9
-                wire(0xfacc15, [
-                    [-2.15, .45, -.9],
-                    [-1.6, .45, -1.3],
-                    [2.1, .45, -1.3],
-                    [2.1, .8, -1.3]
-                ]);
-                wire(0x050505, [
-                    [2.7, .8, -1.3],
-                    [2.7, .08, -1.3],
-                    [3.6, .08, -1.3],
-                    [3.6, .08, 2.2],
-                    [.5, .08, 2.2]
-                ]);
-                put(C(.17, .17, .8), mat(0xd6b88a), .4, .45, -1.3).rotation.z = Math.PI / 2;
-
-                put(C(.75, .75, .55), mat(0x1e3a8a), 0, .5, 1.1);
-                for (const x of [-.5, 0, .5]) put(B(.1, .1, .5), metal, x, .3, 1.45);
-                const knob = new T.Group();
-                knob.position.set(0, 1.1, 1.1);
-                world.add(knob);
-                put(C(.5, .55, .6), metal, 0, 0, 0, knob);
-                put(B(.1, .08, .5), mat(0xef4444), 0, .32, -.25, knob);
-
-                const bulb = mat(0xfca5a5, {
-                    transparent: true,
-                    opacity: .85,
-                    emissive: 0xff2222,
-                    emissiveIntensity: 0
-                });
-                put(C(.5, .5, .7), bulb, 2.4, 1.3, -1.3);
-                put(new T.SphereGeometry(.5, 32, 16, 0, 7, 0, Math.PI / 2), bulb, 2.4, 1.65, -1.3);
-                for (const x of [2.1, 2.7]) put(C(.05, .05, .3), metal, x, .85, -1.3);
-                const lamp = new T.PointLight(0xff3333, 0, 7);
-                lamp.position.set(2.4, 2.2, -.6);
-                world.add(lamp);
-
-                const tag = (text, x, y, z) => {
-                    const c = document.createElement('canvas');
-                    c.width = 256;
-                    c.height = 64;
-                    const g = c.getContext('2d');
-                    g.fillStyle = '#0f172a';
-                    g.fillRect(0, 0, 256, 64);
-                    g.fillStyle = '#fff';
-                    g.font = 'bold 34px sans-serif';
-                    g.textAlign = 'center';
-                    g.fillText(text, 128, 44);
-                    const o = new T.Sprite(new T.SpriteMaterial({
-                        map: new T.CanvasTexture(c),
-                        depthTest: false
-                    }));
-                    o.position.set(x, y, z);
-                    o.scale.set(1.2, .3, 1);
-                    world.add(o);
-                };
-                tag('ARDUINO UNO', -3.3, 1.5, 0);
-                tag('D9', -1.6, .9, -1.4);
-                tag('A0', -1, .85, 0);
-                tag('5V', -1.2, 1, 2.5);
-                tag('GND', 1.8, .4, 2.5);
-                tag('POT 10k', 0, 2, 1.1);
-                tag('LED', 2.4, 2.6, -1.3);
-
-                let yaw = -.15,
-                    drag = null;
-                box.addEventListener('pointerdown', e => {
-                    drag = e.clientX;
-                    box.setPointerCapture(e.pointerId);
-                });
-                box.addEventListener('pointermove', e => {
-                    if (drag !== null) {
-                        yaw += (e.clientX - drag) * .01;
-                        drag = e.clientX;
-                    }
-                });
-                for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => drag = null);
-
-                draw3d = () => {
-                    // 270 degrees of travel, like a real single-turn pot
-                    knob.rotation.y = (.5 - $('pos').value / 100) * Math.PI * 1.5;
-                    const glow = (value >> 2) / 255;
-                    bulb.emissiveIntensity = glow * 1.5;
-                    lamp.intensity = glow * 3;
-                    const w = box.clientWidth,
-                        h = box.clientHeight;
-                    renderer.setSize(w, h, false);
-                    cam.aspect = w / h;
-                    cam.updateProjectionMatrix();
-                    const dist = Math.max(11.5, 15.5 / cam.aspect);
-                    cam.position.set(0, dist * .65, dist * .85);
-                    cam.lookAt(0, .3, .2);
-                    world.rotation.y += (yaw - world.rotation.y) * .12;
-                    renderer.render(scene, cam);
-                };
-            } catch (e) {
-                $('stage').textContent = '3D view is unavailable on this device.';
+            function mesh(g, m, p, parent) {
+                let o = new T.Mesh(g, m);
+                o.position.set(...p);
+                o.castShadow = true;
+                parent.add(o);
+                return o
             }
 
-            $('smooth').addEventListener('change', code);
-            $('copy').addEventListener('click', () => {
-                const done = text => {
-                    $('copy').textContent = text;
-                    setTimeout(() => $('copy').textContent = 'Copy', 1500);
-                };
-                if (!navigator.clipboard) return done('Select the text');
-                navigator.clipboard.writeText($('code').textContent).then(() => done('Copied'), () => done('Select the text'));
-            });
+            function label(parent, s, p) {
+                let c = document.createElement("canvas");
+                c.width = 384;
+                c.height = 96;
+                let x = c.getContext("2d");
+                x.fillStyle = "#142033";
+                x.fillRect(0, 0, 384, 96);
+                x.fillStyle = "white";
+                x.font = "bold 42px Arial";
+                x.textAlign = "center";
+                x.fillText(s, 192, 63);
+                let sp = new T.Sprite(new T.SpriteMaterial({
+                    map: new T.CanvasTexture(c),
+                    depthTest: false
+                }));
+                sp.position.set(...p);
+                sp.scale.set(1.2, .3, 1);
+                parent.add(sp)
+            }
+            let parts = [],
+                wires = [],
+                counter = 1,
+                selected = null,
+                selectedPin = null,
+                drag = null,
+                orbit = null,
+                yaw = .7,
+                pitch = .55,
+                dist = 15,
+                runTimer = null;
 
-            function frame(now) {
-                if (now - last > 50) {
-                    last = now;
-                    sample();
-                    graph();
+            function addPin(root, id, name, pos) {
+                let p = mesh(new T.SphereGeometry(.105, 14, 12), M.gold, pos, root);
+                p.userData.pin = {
+                    id,
+                    name
+                };
+                p.userData.owner = root;
+                root.userData.meta.pins.push({
+                    id,
+                    name,
+                    mesh: p
+                });
+                return p
+            }
+
+            function makePart(type, id, pos) {
+                let r = new T.Group(),
+                    meta = {
+                        id,
+                        type,
+                        name: type === "uno" ? "Arduino Uno R3" : ({
+                            led: "LED",
+                            resistor: "Resistor",
+                            pot: "Potentiometer",
+                            button: "Push button",
+                            buzzer: "Buzzer"
+                        } [type]),
+                        pins: [],
+                        value: type === "resistor" ? "220 Ω" : type === "pot" ? "10 kΩ" : ""
+                    };
+                r.userData.meta = meta;
+                const pin = (n, p) => addPin(r, id + ":" + n, n, p);
+                if (type === "uno") {
+                    mesh(box(4.7, .22, 3.2), M.board, [0, 0, 0], r);
+                    mesh(box(1.1, .3, 1), M.dark, [-1.4, .2, -.4], r);
+                    mesh(box(.7, .32, .8), M.dark, [1.5, .2, .7], r);
+                    mesh(box(.45, .4, .5), M.metal, [-2.1, .1, -.5], r);
+                    label(r, "ARDUINO UNO", [0, .4, 0]);
+                    const rows = [{
+                        z: -1.43,
+                        n: ["IOREF", "RESET", "3.3V", "5V", "GND", "GND", "VIN", "A0", "A1", "A2", "A3", "A4", "A5"],
+                        x: -1.95,
+                        d: .32
+                    }, {
+                        z: 1.43,
+                        n: ["AREF", "GND", "13", "12", "11", "10", "9", "8", "7", "6", "5", "4", "3", "2", "TX", "RX"],
+                        x: -2.15,
+                        d: .28
+                    }];
+                    rows.forEach(row => row.n.forEach((n, i) => pin(n, [row.x + i * row.d, .24, row.z])));
+                } else if (type === "led") {
+                    mesh(cyl(.24, .4), M.led, [0, .3, 0], r);
+                    mesh(new T.SphereGeometry(.24, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.led, [0, .5, 0], r);
+                    pin("A", [-.14, .02, 0]);
+                    pin("K", [.14, .02, 0]);
+                    label(r, "LED", [0, .85, 0]);
+                } else if (type === "resistor") {
+                    mesh(cyl(.14, .7), M.res, [0, .27, 0], r).rotation.z = Math.PI / 2;
+                    [-.1, .02, .14].forEach((x, i) => mesh(box(.035, .28, .16), [M.red, M.dark, M.gold][i], [x, .28, .06], r));
+                    pin("1", [-.58, .03, 0]);
+                    pin("2", [.58, .03, 0]);
+                    label(r, "220 OHM", [0, .72, 0]);
+                } else if (type === "pot") {
+                    mesh(cyl(.52, .24, 32), M.pot, [0, .2, 0], r);
+                    mesh(cyl(.35, .2, 32), M.dark, [0, .42, 0], r);
+                    mesh(cyl(.12, .4), M.metal, [0, .7, 0], r);
+                    pin("5V", [-.36, .02, .4]);
+                    pin("WIPER", [0, .02, .4]);
+                    pin("GND", [.36, .02, .4]);
+                    label(r, "10K POT", [0, 1.05, 0]);
+                } else if (type === "button") {
+                    mesh(box(.85, .26, .72), M.dark, [0, .25, 0], r);
+                    mesh(box(.42, .28, .42), M.button, [0, .5, 0], r);
+                    mesh(cyl(.16, .12), M.red, [0, .7, 0], r);
+                    pin("1A", [-.3, .02, .25]);
+                    pin("1B", [-.3, .02, -.25]);
+                    pin("2A", [.3, .02, .25]);
+                    pin("2B", [.3, .02, -.25]);
+                    label(r, "BUTTON", [0, .95, 0]);
+                } else if (type === "buzzer") {
+                    mesh(cyl(.45, .28, 32), M.buzzer, [0, .25, 0], r);
+                    mesh(cyl(.28, .04, 32), M.black, [0, .42, 0], r);
+                    pin("+", [-.17, .02, 0]);
+                    pin("-", [.17, .02, 0]);
+                    label(r, "BUZZER", [0, .78, 0]);
                 }
-                draw3d();
-                requestAnimationFrame(frame);
+                r.position.set(...pos);
+                world.add(r);
+                parts.push(r);
+                return r;
             }
-            sample();
-            code();
-            requestAnimationFrame(frame);
+            const uno = makePart("uno", "uno", [-3.6, 0, 0]);
+            makePart("led", "led1", [2.4, 0, -2]);
+            makePart("resistor", "res1", [.9, 0, -2]);
+            makePart("pot", "pot1", [2.5, 0, 2]);
+            makePart("button", "button1", [-1, 0, 2.6]);
+            makePart("buzzer", "buzzer1", [4.2, 0, 1]);
+
+            function pinById(id) {
+                for (const p of parts)
+                    for (const t of p.userData.meta.pins)
+                        if (t.id === id) return t.mesh;
+                return null
+            }
+
+            function updateWires() {
+                wireGroup.clear();
+                wires.forEach(w => {
+                    let a = pinById(w.a),
+                        b = pinById(w.b);
+                    if (!a || !b) return;
+                    let s = a.getWorldPosition(new T.Vector3()),
+                        e = b.getWorldPosition(new T.Vector3());
+                    s.y += .04;
+                    e.y += .04;
+                    let p1 = s.clone().lerp(e, .33),
+                        p2 = s.clone().lerp(e, .67);
+                    p1.y += .38;
+                    p2.y += .38;
+                    let curve = new T.CatmullRomCurve3([s, p1, p2, e]);
+                    mesh(new T.TubeGeometry(curve, 28, .035, 8, false), mat(w.color), [0, 0, 0], wireGroup)
+                })
+            }
+
+            function listWires() {
+                $("wireCount").textContent = wires.length + " connections";
+                let box = $("wireList");
+                box.innerHTML = "";
+                if (!wires.length) {
+                    box.textContent = "No wires yet.";
+                    return
+                }
+                wires.forEach((w, i) => {
+                    let row = document.createElement("div");
+                    row.className = "wire-item";
+                    let s = document.createElement("span");
+                    s.textContent = w.a + " ↔ " + w.b;
+                    let b = document.createElement("button");
+                    b.textContent = "Remove";
+                    b.onclick = () => {
+                        wires.splice(i, 1);
+                        updateWires();
+                        listWires()
+                    };
+                    row.append(s, b);
+                    box.append(row)
+                })
+            }
+
+            function inspector(r) {
+                selected = r;
+                $("selectedName").textContent = r.userData.meta.name;
+                let m = r.userData.meta,
+                    host = $("inspector");
+                host.innerHTML = "<b>" + m.name + "</b> · " + m.id;
+                let chips = document.createElement("div");
+                chips.className = "pinchips";
+                m.pins.forEach(p => {
+                    let c = document.createElement("span");
+                    c.className = "pinchip";
+                    c.textContent = p.name;
+                    chips.append(c)
+                });
+                host.append(chips);
+                if (m.type === "resistor" || m.type === "pot") {
+                    let input = document.createElement("input");
+                    input.value = m.value;
+                    input.style.cssText = "margin-top:9px;padding:6px;max-width:120px";
+                    input.onchange = () => m.value = input.value;
+                    host.append(document.createTextNode("Value: "), input)
+                }
+            }
+
+            function connectPin(o) {
+                let p = o.userData.pin;
+                if (!selectedPin) {
+                    selectedPin = p.id;
+                    o.material = mat(0x22c55e, {
+                        emissive: 0x14532d
+                    });
+                    $("sceneStatus").textContent = "Choose a second terminal";
+                    return
+                }
+                if (selectedPin !== p.id && !wires.some(w => (w.a === selectedPin && w.b === p.id) || (w.a === p.id && w.b === selectedPin))) {
+                    wires.push({
+                        a: selectedPin,
+                        b: p.id,
+                        color: $("wireColor").value
+                    });
+                    updateWires();
+                    listWires()
+                }
+                selectedPin = null;
+                $("sceneStatus").textContent = "Terminal connected · select another"
+            }
+            const ray = new T.Raycaster(),
+                mouse = new T.Vector2(),
+                plane = new T.Plane(new T.Vector3(0, 1, 0), 0),
+                point = new T.Vector3();
+
+            function hit(e) {
+                let b = renderer.domElement.getBoundingClientRect();
+                mouse.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+                ray.setFromCamera(mouse, camera);
+                return ray.intersectObjects(world.children, true)
+            }
+
+            function floorPoint(e) {
+                let b = renderer.domElement.getBoundingClientRect();
+                mouse.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+                ray.setFromCamera(mouse, camera);
+                return ray.ray.intersectPlane(plane, point) ? point.clone() : null
+            }
+            renderer.domElement.addEventListener("pointerdown", e => {
+                let h = hit(e);
+                let t = h.find(x => x.object.userData.pin);
+                if (t) {
+                    connectPin(t.object);
+                    return
+                }
+                let partHit = h.find(x => {
+                    let o = x.object;
+                    while (o && o !== world) {
+                        if (o.userData.meta) return true;
+                        o = o.parent
+                    }
+                    return false
+                });
+                if (partHit) {
+                    let root = partHit.object;
+                    while (root.parent !== world && root.parent) root = root.parent;
+                    if (root.userData.meta) {
+                        inspector(root);
+                        let p = floorPoint(e) || root.position.clone();
+                        drag = {
+                            root,
+                            offset: root.position.clone().sub(p)
+                        };
+                        renderer.domElement.setPointerCapture(e.pointerId);
+                        return
+                    }
+                }
+                orbit = {
+                    x: e.clientX,
+                    y: e.clientY
+                };
+                renderer.domElement.setPointerCapture(e.pointerId)
+            });
+            renderer.domElement.addEventListener("pointermove", e => {
+                if (drag) {
+                    let p = floorPoint(e);
+                    if (p) {
+                        drag.root.position.set(p.x + drag.offset.x, 0, p.z + drag.offset.z);
+                        updateWires()
+                    }
+                } else if (orbit) {
+                    yaw -= (e.clientX - orbit.x) * .008;
+                    pitch = Math.max(.1, Math.min(1.35, pitch + (e.clientY - orbit.y) * .006));
+                    orbit = {
+                        x: e.clientX,
+                        y: e.clientY
+                    }
+                }
+            });
+            ["pointerup", "pointercancel"].forEach(n => renderer.domElement.addEventListener(n, () => {
+                drag = null;
+                orbit = null
+            }));
+            renderer.domElement.addEventListener("wheel", e => {
+                dist = Math.max(8, Math.min(27, dist + e.deltaY * .012));
+                e.preventDefault()
+            }, {
+                passive: false
+            });
+            document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+                let t = b.dataset.add;
+                if (t === "uno" && parts.some(p => p.userData.meta.type === "uno")) {
+                    inspector(uno);
+                    return
+                }
+                let r = makePart(t, t + (counter++), [Math.random() * 3 - 1.5, 0, Math.random() * 3 - 1.5]);
+                inspector(r);
+                updateWires()
+            });
+            $("clear").onclick = () => {
+                wires = [];
+                selectedPin = null;
+                updateWires();
+                listWires();
+                $("sceneStatus").textContent = "Wires cleared"
+            };
+            $("reset").onclick = () => {
+                parts.forEach((p, i) => p.position.set(...[
+                    [-3.6, 0, 0],
+                    [2.4, 0, -2],
+                    [.9, 0, -2],
+                    [2.5, 0, 2],
+                    [-1, 0, 2.6],
+                    [4.2, 0, 1]
+                ][i] || [0, 0, 0]));
+                wires = [];
+                updateWires();
+                listWires();
+                $("sceneStatus").textContent = "Layout reset"
+            };
+            $("top").onclick = () => {
+                pitch = .12;
+                yaw = 0
+            };
+            $("angle").onclick = () => {
+                pitch = .55;
+                yaw = .7
+            };
+            $("fit").onclick = () => {
+                pitch = .55;
+                yaw = .7;
+                dist = 15
+            };
+            const samples = {
+                blink: `const int LED_PIN = 9;\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);\n  delay(1000);\n  digitalWrite(LED_PIN, LOW);\n  delay(1000);\n}`,
+                pot: `const int POT_PIN = A0;\nconst int LED_PIN = 9;\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  int value = analogRead(POT_PIN);\n  int brightness = map(value, 0, 1023, 0, 255);\n  analogWrite(LED_PIN, brightness);\n  Serial.println(value);\n  delay(100);\n}`,
+                button: `const int BUTTON_PIN = 2;\nconst int LED_PIN = 9;\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n}\nvoid loop() {\n  int state = digitalRead(BUTTON_PIN);\n  digitalWrite(LED_PIN, state == LOW ? HIGH : LOW);\n}`,
+                buzzer: `const int BUTTON_PIN = 2;\nconst int BUZZER_PIN = 8;\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(BUZZER_PIN, OUTPUT);\n}\nvoid loop() {\n  if (digitalRead(BUTTON_PIN) == LOW) tone(BUZZER_PIN, 1000);\n  else noTone(BUZZER_PIN);\n}`,
+                combo: `const int POT_PIN = A0;\nconst int BUTTON_PIN = 2;\nconst int LED_PIN = 9;\nconst int BUZZER_PIN = 8;\nvoid setup() {\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BUZZER_PIN, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  int value = analogRead(POT_PIN);\n  analogWrite(LED_PIN, map(value, 0, 1023, 0, 255));\n  if (digitalRead(BUTTON_PIN) == LOW) tone(BUZZER_PIN, map(value, 0, 1023, 200, 2000));\n  else noTone(BUZZER_PIN);\n  Serial.println(value);\n  delay(50);\n}`
+            };
+            $("code").value = samples.blink;
+            $("example").onchange = () => {
+                $("code").value = samples[$("example").value]
+            };
+            $("copy").onclick = () => navigator.clipboard?.writeText($("code").value).then(() => {
+                $("copy").textContent = "Copied";
+                setTimeout(() => $("copy").textContent = "Copy", 1000)
+            }).catch(() => {
+                $("copy").textContent = "Select code"
+            });
+            $("clearSerial").onclick = () => $("serial").textContent = "";
+            $("potValue").oninput = () => {
+                $("potOut").textContent = $("a0out").textContent = $("potValue").value
+            };
+            $("pressButton").onclick = () => {
+                let p = $("pressButton").getAttribute("aria-pressed") !== "true";
+                $("pressButton").setAttribute("aria-pressed", p);
+                $("pressButton").textContent = p ? "Pressed · LOW" : "Not pressed"
+            };
+
+            function validate(c) {
+                let n = 0;
+                for (let x of c) {
+                    if (x === "{") n++;
+                    if (x === "}") n--;
+                    if (n < 0) return "Unexpected closing brace."
+                }
+                if (n) return "Missing closing brace.";
+                if (!/void\s+setup\s*\(/.test(c) || !/void\s+loop\s*\(/.test(c)) return "Sketch needs setup() and loop().";
+                return ""
+            }
+
+            function stop() {
+                if (runTimer) clearInterval(runTimer);
+                runTimer = null;
+                $("run").disabled = false;
+                $("stop").disabled = true;
+                $("status").textContent = "Stopped";
+                $("ledOut").textContent = "OFF";
+                $("buzzerOut").textContent = "OFF";
+                parts.filter(p => p.userData.meta.type === "led").forEach(p => p.traverse(o => {
+                    if (o.isMesh && o.material.emissive) o.material.emissiveIntensity = 0
+                }))
+            }
+            $("stop").onclick = stop;
+            $("run").onclick = () => {
+                let c = $("code").value,
+                    err = validate(c);
+                if (err) {
+                    $("serial").textContent = "Basic check: " + err;
+                    return
+                }
+                stop();
+                $("run").disabled = true;
+                $("stop").disabled = false;
+                $("status").textContent = "Running simulation";
+                $("serial").textContent = "Simulation started. This is a simplified browser model.\n";
+                let ledPin = /analogWrite\s*\(\s*LED_PIN/.test(c),
+                    digital = /digitalWrite\s*\(\s*LED_PIN/.test(c),
+                    button = /digitalRead\s*\(\s*BUTTON_PIN/.test(c),
+                    tone = /tone\s*\(\s*BUZZER_PIN/.test(c),
+                    tick = 0;
+                runTimer = setInterval(() => {
+                    tick++;
+                    let v = +$("potValue").value,
+                        pressed = $("pressButton").getAttribute("aria-pressed") === "true",
+                        bright = ledPin ? v / 1023 : digital ? (button ? (pressed ? 1 : 0) : Math.floor(tick / 10) % 2) : 0,
+                        buzz = tone && pressed ? (c.match(/tone\s*\(\s*BUZZER_PIN\s*,\s*(\d+)/)?.[1] || 1000) : 0;
+                    if (/tone\s*\(\s*BUZZER_PIN\s*,\s*map/.test(c)) buzz = pressed ? Math.round(200 + v / 1023 * 1800) : 0;
+                    $("ledOut").textContent = bright > 0 ? Math.round(bright * 100) + "%" : "OFF";
+                    $("buzzerOut").textContent = buzz ? buzz + " Hz" : "OFF";
+                    $("a0out").textContent = v;
+                    parts.filter(p => p.userData.meta.type === "led").forEach(p => p.traverse(o => {
+                        if (o.isMesh && o.material === M.led) o.material.emissiveIntensity = bright * 1.8
+                    }));
+                    if (tick % 5 === 0 && /Serial\.(print|println)/.test(c)) {
+                        $("serial").textContent = ($("serial").textContent + "\nA0: " + v + " | LED: " + Math.round(bright * 255) + " | Buzzer: " + buzz + " Hz").split("\n").slice(-14).join("\n")
+                    }
+                }, 100)
+            };
+
+            function animate() {
+                requestAnimationFrame(animate);
+                let w = stage.clientWidth,
+                    h = stage.clientHeight;
+                if (!w || !h) return;
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                camera.position.set(dist * Math.sin(yaw) * Math.cos(pitch), dist * Math.sin(pitch), dist * Math.cos(yaw) * Math.cos(pitch));
+                camera.lookAt(0, .2, 0);
+                renderer.render(scene, camera)
+            }
+            window.addEventListener("resize", () => renderer.setSize(stage.clientWidth, stage.clientHeight, false));
+            inspector(uno);
+            listWires();
+            animate();
         })();
     </script>
-
     <?php include 'globals/scripts.php'; ?>
 </body>
 
