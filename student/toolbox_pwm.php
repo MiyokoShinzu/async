@@ -47,8 +47,10 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     <label>Supply voltage (V) <input type="number" id="vs" min="1" max="48" value="5"></label>
                     <label>Series resistor (Ω) <input type="number" id="res" min="1" value="220"></label>
                     <label>LED forward voltage (V) <input type="number" id="vf" min="0" step="0.1" value="2"></label>
+                    <label>LED rated power (mW) <input type="number" id="rated" min="1" value="40"></label>
                     <label>Animation: seconds per cycle <b id="slowOut"></b><input type="range" id="slow" min="0.5" max="8" step="0.5" value="2"></label>
                     <label class="pwm-check">Show LED as the eye sees it <input type="checkbox" id="eye" checked></label>
+                    <button type="button" id="replace" hidden>Replace LED</button>
                     <div class="pwm-buttons">
                         <button type="button" id="play">Pause</button>
                         <button type="button" id="sweep" aria-pressed="false">Auto sweep</button>
@@ -60,6 +62,7 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                         <div class="pwm-head">3D circuit <span id="state">ON</span></div>
                         <div id="stage">Drag to rotate</div>
                     </div>
+                    <div id="alert" role="alert"></div>
                     <div class="pwm-main">
                         <div>Average voltage output<strong id="avgV"></strong></div>
                         <div>Average LED power<strong id="avgP"></strong></div>
@@ -295,6 +298,23 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
             height: 100%;
             background: var(--pred)
         }
+
+        #alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: var(--pred);
+            color: #fff;
+            font-size: .82rem;
+            font-weight: 700
+        }
+
+        #alert:empty {
+            display: none
+        }
+
+        .pwm button[hidden] {
+            display: none
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -305,6 +325,8 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                 last = 0,
                 playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
             let sweeping = false,
+                burned = false,
+                heat = 0,
                 dir = 1,
                 s = {};
 
@@ -316,7 +338,7 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     Vf = Math.max(+$('vf').value || 0, 0);
                 const T = 1 / f,
                     on = D * T;
-                const I = Math.max(0, V - Vf) / R; // current while ON
+                const I = burned ? 0 : Math.max(0, V - Vf) / R; // a burnt LED is an open circuit
                 const P = I > 0 ? Vf * I : 0; // LED power while ON
                 s = {
                     D,
@@ -500,6 +522,17 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     length: 24
                 }, () => put(world, new T.SphereGeometry(.11, 10, 10), dot, 0, 0, 0));
 
+                const smoke = Array.from({
+                    length: 14
+                }, (_, i) => {
+                    const o = put(led, new T.SphereGeometry(.3, 12, 12), new T.MeshBasicMaterial({
+                        color: 0x9ca3af,
+                        transparent: true,
+                        depthWrite: false
+                    }), 0, 2, 0);
+                    o.userData.t = i / 14;
+                    return o;
+                });
                 let yaw = -.25,
                     drag = null,
                     flow = 0;
@@ -531,6 +564,18 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     lamp.intensity = glow * 3.5;
                     halo.opacity = glow * .13;
                     halos.forEach(h => h.scale.setScalar(.6 + glow * .4));
+                    bulb.color.set(burned ? 0x1c1917 : 0xfca5a5);
+                    if (!burned && heat > 0) {
+                        bulb.emissive.set(0xff7a00);
+                        bulb.emissiveIntensity = 1.5 + Math.random();
+                    } else bulb.emissive.set(0xff2222);
+                    smoke.forEach((o, i) => {
+                        o.visible = burned;
+                        const t = o.userData.t = (o.userData.t + dt * .35) % 1;
+                        o.position.set(Math.sin(t * 7 + i) * t * .7, 1.9 + t * 2.6, Math.cos(i) * t * .5);
+                        o.scale.setScalar(.4 + t * 1.6);
+                        o.material.opacity = .55 * (1 - t);
+                    });
                     if (on) flow = (flow + dt * .12) % 1;
                     charges.forEach((c, i) => {
                         c.position.copy(path.getPointAt((flow + i / 24) % 1));
@@ -557,6 +602,19 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     read();
                 }
                 if (playing) phase = (phase + dt / +$('slow').value) % 2;
+                const rated = Math.max(+$('rated').value || 1, 1),
+                    avg = s.D * s.P * 1000;
+                const over = !burned && avg > rated;
+                heat = over ? heat + dt : Math.max(0, heat - dt);
+                if (heat >= 1) {
+                    burned = true;
+                    heat = 0;
+                    read();
+                }
+                const message = burned ? 'LED burnt out. Lower the power, then replace the LED.' :
+                    over ? `Overheating: ${avg.toFixed(1)} mW is above the ${rated} mW rating.` : '';
+                if ($('alert').textContent !== message) $('alert').textContent = message;
+                $('replace').hidden = !burned;
                 const on = phase % 1 < s.D;
                 $('state').textContent = on ? 'ON' : 'OFF';
                 $('state').classList.toggle('on', on);
@@ -575,6 +633,11 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
             $('sweep').addEventListener('click', () => {
                 sweeping = !sweeping;
                 $('sweep').setAttribute('aria-pressed', sweeping);
+            });
+            $('replace').addEventListener('click', () => {
+                burned = false;
+                heat = 0;
+                read();
             });
             label();
             read();
