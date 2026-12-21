@@ -42,19 +42,13 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
 
             <div class="pwm">
                 <div class="pwm-card pwm-controls">
-                    <label>Load
-                        <select id="load">
-                            <option value="led">LED brightness</option>
-                            <option value="motor">DC motor speed</option>
-                            <option value="servo">Servo position</option>
-                        </select>
-                    </label>
                     <label>Duty cycle <b id="dutyOut"></b><input type="range" id="duty" min="0" max="100" step="0.1" value="50"></label>
                     <label>Frequency (Hz) <input type="number" id="freq" min="1" max="100000" value="100"></label>
                     <label>Supply voltage (V) <input type="number" id="vs" min="1" max="48" value="5"></label>
-                    <label>RC filter time constant (ms) <input type="number" id="tau" min="0.01" step="any" value="10"></label>
+                    <label>Series resistor (Ω) <input type="number" id="res" min="1" value="220"></label>
+                    <label>LED forward voltage (V) <input type="number" id="vf" min="0" step="0.1" value="2"></label>
                     <label>Animation: seconds per cycle <b id="slowOut"></b><input type="range" id="slow" min="0.5" max="8" step="0.5" value="2"></label>
-                    <label class="pwm-check">Show LED as the eye sees it <input type="checkbox" id="eye"></label>
+                    <label class="pwm-check">Show LED as the eye sees it <input type="checkbox" id="eye" checked></label>
                     <div class="pwm-buttons">
                         <button type="button" id="play">Pause</button>
                         <button type="button" id="sweep" aria-pressed="false">Auto sweep</button>
@@ -66,14 +60,19 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                         <div class="pwm-head">3D circuit <span id="state">ON</span></div>
                         <div id="stage">Drag to rotate</div>
                     </div>
+                    <div class="pwm-main">
+                        <div>Average voltage output<strong id="avgV"></strong></div>
+                        <div>Average LED power<strong id="avgP"></strong></div>
+                        <div>LED brightness<strong id="bright"></strong><span><i id="meter"></i></span></div>
+                    </div>
                     <div class="pwm-stats" id="stats"></div>
                     <div class="pwm-card">
                         <div class="pwm-head">PWM signal <small>dashed line: average voltage</small></div>
                         <canvas id="wave"></canvas>
                     </div>
                     <div class="pwm-card">
-                        <div class="pwm-head">RC filtered output <small>steady state</small></div>
-                        <canvas id="filtered"></canvas>
+                        <div class="pwm-head">LED power <small>dashed line: average power</small></div>
+                        <canvas id="power"></canvas>
                     </div>
                 </div>
             </div>
@@ -250,7 +249,7 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
         }
 
         #wave,
-        #filtered {
+        #power {
             display: block;
             width: 100%;
             height: 220px
@@ -260,6 +259,41 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
             .pwm {
                 grid-template-columns: 1fr
             }
+        }
+
+        .pwm-main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px
+        }
+
+        .pwm-main>div {
+            background: var(--pbg);
+            border: 1px solid var(--pblue);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: .72rem;
+            color: var(--pmuted)
+        }
+
+        .pwm-main strong {
+            display: block;
+            font-size: 1.6rem;
+            color: var(--ptext)
+        }
+
+        .pwm-main span {
+            display: block;
+            height: 6px;
+            border-radius: 9px;
+            background: var(--pline);
+            overflow: hidden
+        }
+
+        .pwm-main i {
+            display: block;
+            height: 100%;
+            background: var(--pred)
         }
     </style>
 
@@ -272,52 +306,50 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                 playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
             let sweeping = false,
                 dir = 1,
-                level = .5,
-                spin = 0,
                 s = {};
 
             function read() {
-                const servo = $('load').value === 'servo';
-                if (servo) $('freq').value = 50;
-                $('freq').disabled = servo;
                 const D = +$('duty').value / 100,
                     f = Math.max(+$('freq').value || 1, .1),
                     V = Math.max(+$('vs').value || 0, 0);
+                const R = Math.max(+$('res').value || 1, 1),
+                    Vf = Math.max(+$('vf').value || 0, 0);
                 const T = 1 / f,
-                    on = D * T,
-                    tau = Math.max(+$('tau').value || .01, .001) / 1000;
-                const den = 1 - Math.exp(-T / tau);
-                const hi = V * (1 - Math.exp(-on / tau)) / den,
-                    lo = hi * Math.exp(-(T - on) / tau);
-                const angle = Math.min(180, Math.max(0, (on * 1000 - 1) * 180));
+                    on = D * T;
+                const I = Math.max(0, V - Vf) / R; // current while ON
+                const P = I > 0 ? Vf * I : 0; // LED power while ON
                 s = {
                     D,
                     V,
                     T,
                     on,
-                    tau,
-                    hi,
-                    lo,
-                    angle,
-                    load: $('load').value
+                    I,
+                    P,
+                    glow: I > 0 ? D : 0
                 };
                 $('dutyOut').textContent = (D * 100).toFixed(1) + '%';
                 $('slowOut').textContent = $('slow').value + ' s';
-                const ms = t => (t * 1000).toFixed(3) + ' ms';
+                const mw = w => (w * 1000).toFixed(2) + ' mW',
+                    ms = t => (t * 1000).toFixed(3) + ' ms';
+                $('avgV').textContent = (D * V).toFixed(2) + ' V';
+                $('avgP').textContent = mw(D * P);
+                $('bright').textContent = (s.glow * 100).toFixed(0) + '%';
+                $('meter').style.width = s.glow * 100 + '%';
                 const items = [
                     ['Period', ms(T)],
                     ['ON time', ms(on)],
                     ['OFF time', ms(T - on)],
-                    ['Average voltage', (D * V).toFixed(2) + ' V'],
-                    ['RMS voltage', (V * Math.sqrt(D)).toFixed(2) + ' V'],
-                    ['Filter ripple', (hi - lo).toFixed(3) + ' V']
+                    ['Peak current', (I * 1000).toFixed(2) + ' mA'],
+                    ['Average current', (D * I * 1000).toFixed(2) + ' mA'],
+                    ['Resistor avg. power', mw(D * I * I * R)],
+                    ['Total avg. power', mw(D * V * I)],
+                    ['RMS voltage', (V * Math.sqrt(D)).toFixed(2) + ' V']
                 ];
-                if (servo) items.push(['Servo angle', angle.toFixed(0) + '°']);
                 $('stats').innerHTML = items.map(([a, b]) => `<div>${a}<strong>${b}</strong></div>`).join('');
             }
 
             // Graphs: two periods with a moving time cursor
-            function plot(id, value, average) {
+            function plot(id, value, average, max, unit) {
                 const c = $(id),
                     w = c.clientWidth,
                     h = c.clientHeight,
@@ -329,8 +361,8 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                 const g = c.getContext('2d'),
                     css = getComputedStyle(document.documentElement);
                 const col = n => css.getPropertyValue(n).trim();
-                const X = p => 46 + p / 2 * (w - 60),
-                    Y = v => h - 30 - v / (s.V || 1) * (h - 50);
+                const X = p => 60 + p / 2 * (w - 74),
+                    Y = v => h - 30 - v / (max || 1) * (h - 50);
                 g.setTransform(dpr, 0, 0, dpr, 0, 0);
                 g.clearRect(0, 0, w, h);
                 g.font = '11px sans-serif';
@@ -339,11 +371,11 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                 g.lineWidth = 1;
                 for (const k of [0, .5, 1]) {
                     g.beginPath();
-                    g.moveTo(46, Y(k * s.V));
-                    g.lineTo(w - 14, Y(k * s.V));
+                    g.moveTo(60, Y(k * max));
+                    g.lineTo(w - 14, Y(k * max));
                     g.stroke();
                     g.textAlign = 'right';
-                    g.fillText((k * s.V).toFixed(1) + ' V', 40, Y(k * s.V) + 4);
+                    g.fillText((k * max).toFixed(1) + ' ' + unit, 54, Y(k * max) + 4);
                 }
                 g.textAlign = 'center';
                 for (const p of [0, 1, 2]) g.fillText((p * s.T * 1000).toPrecision(3) + ' ms', Math.min(X(p), w - 30), h - 10);
@@ -358,9 +390,9 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     g.stroke();
                 };
                 line(col('--pblue'), 2.5, value);
-                if (average) {
+                if (average !== null) {
                     g.setLineDash([6, 5]);
-                    line(col('--pred'), 1.5, () => s.D * s.V);
+                    line(col('--pred'), 1.5, () => average);
                     g.setLineDash([]);
                 }
                 g.fillStyle = col('--pred');
@@ -375,12 +407,9 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                 g.stroke();
             }
             const square = p => p < s.D ? s.V : 0;
-            const rc = p => {
-                const t = p * s.T;
-                return t < s.on ? s.V + (s.lo - s.V) * Math.exp(-t / s.tau) : s.hi * Math.exp(-(t - s.on) / s.tau);
-            };
+            const power = p => p < s.D ? s.P * 1000 : 0;
 
-            // 3D scene: battery, switching transistor, load, and current flow
+            // 3D scene: battery, switching transistor, LED, and current flow
             let draw3d = () => {};
             try {
                 const T = THREE,
@@ -428,43 +457,30 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     color: 0x475569
                 }), -.5, 1, .3);
 
-                const groups = {};
-                for (const n of ['led', 'motor', 'servo']) {
-                    groups[n] = new T.Group();
-                    groups[n].position.x = 3;
-                    world.add(groups[n]);
-                }
+                const led = new T.Group();
+                led.position.x = 3;
+                world.add(led);
                 const bulb = mat(0xfca5a5, {
                     transparent: true,
                     opacity: .85,
                     emissive: 0xff2222,
                     emissiveIntensity: 0
                 });
-                put(groups.led, C(.7, .7, 1), bulb, 0, 1.1, 0);
-                put(groups.led, new T.SphereGeometry(.7, 32, 16, 0, 7, 0, Math.PI / 2), bulb, 0, 1.6, 0);
-                put(groups.led, C(.85, .85, .2), metal, 0, .55, 0);
-                for (const x of [-.3, .3]) put(groups.led, C(.06, .06, .6), metal, x, .25, 0);
+                put(led, C(.7, .7, 1), bulb, 0, 1.1, 0);
+                put(led, new T.SphereGeometry(.7, 32, 16, 0, 7, 0, Math.PI / 2), bulb, 0, 1.6, 0);
+                put(led, C(.85, .85, .2), metal, 0, .55, 0);
+                for (const x of [-.3, .3]) put(led, C(.06, .06, .6), metal, x, .25, 0);
                 const lamp = new T.PointLight(0xff3333, 0, 9);
                 lamp.position.set(0, 2, .5);
-                groups.led.add(lamp);
-                put(groups.motor, C(.8, .8, 1.5), metal, 0, .95, -.3).rotation.x = Math.PI / 2;
-                const fan = new T.Group();
-                fan.position.set(0, .95, .75);
-                groups.motor.add(fan);
-                put(fan, C(.2, .2, .4), dark, 0, 0, 0).rotation.x = Math.PI / 2;
-                for (let i = 0; i < 4; i++) {
-                    const arm = new T.Group();
-                    arm.rotation.z = i * Math.PI / 2;
-                    fan.add(arm);
-                    put(arm, B(.4, 1, .08), amber, 0, .65, 0).rotation.y = .5;
-                }
-                put(groups.servo, B(1.7, 1.2, 1), blue, 0, .65, 0);
-                const horn = new T.Group();
-                horn.position.set(0, 1.35, 0);
-                groups.servo.add(horn);
-                put(horn, C(.3, .3, .2), metal, 0, 0, 0);
-                put(horn, B(1.5, .12, .25), amber, .6, .15, 0);
-
+                led.add(lamp);
+                const halo = new T.MeshBasicMaterial({
+                    color: 0xff3333,
+                    transparent: true,
+                    opacity: 0,
+                    blending: T.AdditiveBlending,
+                    depthWrite: false
+                });
+                const halos = [1.1, 1.5, 2].map(r => put(led, new T.SphereGeometry(r, 32, 24), halo, 0, 1.4, 0));
                 const path = new T.CatmullRomCurve3([
                     [-3.5, 1.9, 0],
                     [-2, 2.6, 0],
@@ -509,20 +525,16 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     cam.position.set(0, dist * .45, dist);
                     cam.lookAt(0, .9, 0);
                     world.rotation.y += (yaw - world.rotation.y) * .12;
-                    for (const n in groups) groups[n].visible = n === s.load;
                     gate.material.color.set(on ? 0x22d3ee : 0x475569);
-                    const eye = $('eye').checked;
-                    const glow = eye ? s.D : +on;
-                    bulb.emissiveIntensity = glow * 1.3;
-                    lamp.intensity = glow * 2.5;
-                    level += (s.D - level) * Math.min(dt * 3, 1);
-                    spin += dt * level * s.V * 3;
-                    fan.rotation.z = -spin;
-                    horn.rotation.y += (s.angle * Math.PI / 180 - horn.rotation.y) * Math.min(dt * 5, 1);
+                    const glow = $('eye').checked ? s.glow : (on && s.I > 0 ? 1 : 0);
+                    bulb.emissiveIntensity = glow * 1.5;
+                    lamp.intensity = glow * 3.5;
+                    halo.opacity = glow * .13;
+                    halos.forEach(h => h.scale.setScalar(.6 + glow * .4));
                     if (on) flow = (flow + dt * .12) % 1;
                     charges.forEach((c, i) => {
                         c.position.copy(path.getPointAt((flow + i / 24) % 1));
-                        c.visible = on;
+                        c.visible = on && s.I > 0;
                     });
                     renderer.render(scene, cam);
                 };
@@ -549,21 +561,12 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                 $('state').textContent = on ? 'ON' : 'OFF';
                 $('state').classList.toggle('on', on);
                 draw3d(playing ? dt : 0, on);
-                plot('wave', square, true);
-                plot('filtered', rc, true);
+                plot('wave', square, s.D * s.V, s.V, 'V');
+                plot('power', power, s.D * s.P * 1000, s.P * 1000, 'mW');
                 requestAnimationFrame(frame);
             }
 
-            $('load').addEventListener('change', () => {
-                const servo = $('load').value === 'servo',
-                    d = $('duty');
-                d.min = servo ? 5 : 0;
-                d.max = servo ? 10 : 100;
-                d.value = servo ? 7.5 : 50;
-                if (!servo) $('freq').value = 100;
-                read();
-            });
-            ['duty', 'freq', 'vs', 'tau', 'slow'].forEach(id => $(id).addEventListener('input', read));
+            ['duty', 'freq', 'vs', 'res', 'vf', 'slow'].forEach(id => $(id).addEventListener('input', read));
             const label = () => $('play').textContent = playing ? 'Pause' : 'Play';
             $('play').addEventListener('click', () => {
                 playing = !playing;
