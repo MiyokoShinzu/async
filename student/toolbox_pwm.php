@@ -43,8 +43,8 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
             <div class="pwm">
                 <div class="pwm-card pwm-controls">
                     <label>Duty cycle <b id="dutyOut"></b><input type="range" id="duty" min="0" max="100" step="0.1" value="50"></label>
-                    <label>Frequency (Hz) <input type="number" id="freq" min="1" max="100000" value="100"></label>
-                    <label>Supply voltage (V) <input type="number" id="vs" min="1" max="48" value="5"></label>
+                    <label>Frequency (Hz) <input type="number" id="freq" min="1" max="100000" value="490"></label>
+                    <label>Arduino 5V supply (V) <input type="number" id="vs" value="5" readonly></label>
                     <label>Series resistor (Ω) <input type="number" id="res" min="1" value="220"></label>
                     <label>LED forward voltage (V) <input type="number" id="vf" min="0" step="0.1" value="2"></label>
                     <label>LED rated power (mW) <input type="number" id="rated" min="1" value="40"></label>
@@ -76,6 +76,11 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     <div class="pwm-card">
                         <div class="pwm-head">LED power <small>dashed line: average power</small></div>
                         <canvas id="power"></canvas>
+                    </div>
+                    <div class="pwm-card">
+                        <div class="pwm-head">Arduino Uno sketch <button type="button" id="copy">Copy</button></div>
+                        <pre id="code"></pre>
+                        <p class="pwm-note">Wiring: 5V → resistor → LED anode. LED cathode → MOSFET drain. Source → GND. D9 → gate, with 10 kΩ from gate to GND.</p>
                     </div>
                 </div>
             </div>
@@ -315,6 +320,23 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
         .pwm button[hidden] {
             display: none
         }
+
+        #code {
+            margin: 0;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: .75rem;
+            line-height: 1.6;
+            color: var(--ptext)
+        }
+
+        .pwm-note {
+            margin: 0;
+            padding: 12px 16px;
+            border-top: 1px solid var(--pline);
+            font-size: .75rem;
+            color: var(--pmuted)
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -367,8 +389,51 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     ['Total avg. power', mw(D * V * I)],
                     ['RMS voltage', (V * Math.sqrt(D)).toFixed(2) + ' V']
                 ];
+                sketch();
                 $('stats').innerHTML = items.map(([a, b]) => `<div>${a}<strong>${b}</strong></div>`).join('');
             }
+
+            function sketch() {
+                const clock = 16000000,
+                    f = Math.min(Math.max(+$('freq').value || 1, 1), 100000);
+                const [n, bits] = [
+                    [1, '_BV(CS10)'],
+                    [8, '_BV(CS11)'],
+                    [64, '_BV(CS11) | _BV(CS10)'],
+                    [256, '_BV(CS12)'],
+                    [1024, '_BV(CS12) | _BV(CS10)']
+                ]
+                .find(([n]) => clock / (n * f) <= 65536);
+                const top = Math.round(clock / (n * f)) - 1,
+                    compare = Math.round(s.D * (top + 1)) - 1;
+                let body;
+                if (compare < 0) body = '  digitalWrite(LED_PIN, LOW);   // 0% duty: always off';
+                else if (compare >= top) body = '  digitalWrite(LED_PIN, HIGH);  // 100% duty: always on';
+                else body = `  // Timer1 fast PWM on D9, ${(clock / (n * (top + 1))).toFixed(2)} Hz
+  TCCR1A = _BV(COM1A1) | _BV(WGM11);
+  TCCR1B = _BV(WGM13) | _BV(WGM12) | ${bits};
+  ICR1 = ${top};     // sets the frequency
+  OCR1A = ${compare};    // sets the duty cycle`;
+                $('code').textContent = `// Duty cycle: ${(s.D * 100).toFixed(1)}%
+const int LED_PIN = 9;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+${body}
+}
+
+void loop() {
+  // The hardware keeps the PWM running
+}`;
+            }
+            $('copy').addEventListener('click', () => {
+                const done = text => {
+                    $('copy').textContent = text;
+                    setTimeout(() => $('copy').textContent = 'Copy', 1500);
+                };
+                if (!navigator.clipboard) return done('Select the text');
+                navigator.clipboard.writeText($('code').textContent).then(() => done('Copied'), () => done('Select the text'));
+            });
 
             // Graphs: two periods with a moving time cursor
             function plot(id, value, average, max, unit) {
@@ -431,7 +496,7 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
             const square = p => p < s.D ? s.V : 0;
             const power = p => p < s.D ? s.P * 1000 : 0;
 
-            // 3D scene: battery, switching transistor, LED, and current flow
+            // 3D scene: Arduino, switching transistor, LED, and current flow
             let draw3d = () => {};
             try {
                 const T = THREE,
@@ -470,8 +535,10 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     amber = mat(0xf59e0b);
 
                 put(world, B(10, .25, 5), mat(0x14532d), 0, -.15, 0);
-                put(world, B(1.4, 1.6, 1.2), blue, -3.5, .8, 0);
-                put(world, C(.2, .2, .3), metal, -3.5, 1.75, 0);
+                put(world, B(2.2, .2, 2.6), mat(0x00878f), -3.1, .15, .1); // Arduino board
+                put(world, B(.7, .45, .7), metal, -3.8, .45, -.65); // USB port
+                put(world, B(.5, .2, 1.3), dark, -2.85, .35, .25); // ATmega328P
+                for (const x of [-4.05, -2.15]) put(world, B(.15, .3, 2), dark, x, .4, .2); // pin headers
                 put(world, B(1, 1.1, .4), dark, -.5, 1, 0);
                 put(world, B(1, .5, .15), metal, -.5, 1.8, -.1);
                 for (const x of [-.8, -.5, -.2]) put(world, C(.05, .05, .5), metal, x, .25, 0);
@@ -520,11 +587,11 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                 const red = 0xef4444,
                     black = 0x050505;
                 wire(red, [
-                    [-3.5, 1.9, 0],
-                    [-3.5, 2.8, 0],
+                    [-3.5, .3, -.8],
+                    [-3.5, 2.8, -.8],
                     [-3.5, 2.8, -1.5],
                     [.9, 2.8, -1.5]
-                ]); // battery + to resistor
+                ]); // Arduino 5V to resistor
                 wire(red, [
                     [2.1, 2.8, -1.5],
                     [3.3, 2.8, -1.5],
@@ -541,18 +608,12 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     [-.2, .08, 0],
                     [-.2, .08, 1.8],
                     [-3.5, .08, 1.8],
-                    [-3.5, .35, .65]
-                ]); // source to battery -
-                wire(black, [
-                    [-2, .08, .4],
-                    [-2, .08, 1.8]
-                ]); // PWM ground
+                    [-3.5, .3, 1.1]
+                ]); // source to Arduino GND
                 wire(0xfacc15, [
-                    [-1.55, .3, 0],
+                    [-2.15, .3, 0],
                     [-.8, .3, 0]
-                ]); // PWM signal to gate
-                put(world, B(.9, .8, .8), dark, -2, .5, 0); // PWM source
-                put(world, C(.15, .15, .2), metal, -3.5, .35, .65).rotation.x = Math.PI / 2; // battery - terminal
+                ]); // D9 to gate
                 put(world, C(.22, .22, 1.2), mat(0xd6b88a), 1.5, 2.8, -1.5).rotation.z = Math.PI / 2;
                 [0xef4444, 0xef4444, 0x78350f].forEach((c, i) => // resistor bands
                     put(world, C(.23, .23, .1), mat(c), 1.2 + i * .25, 2.8, -1.5).rotation.z = Math.PI / 2);
@@ -576,17 +637,18 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     o.scale.set(1.5, .375, 1);
                     world.add(o);
                 };
-                tag('+V', -3.5, 3.2, 0);
+                tag('5V', -3.5, 3.2, -.8);
                 tag('RESISTOR', 1.5, 3.3, -1.5);
                 tag('LED', 3, 3.2, 0);
                 tag('MOSFET', -.5, 2.35, 0);
-                tag('PWM', -2, 1.25, 0);
+                tag('ARDUINO UNO', -3.2, 1.2, .2);
+                tag('D9', -1.6, .75, 0);
                 tag('GND', -2.7, .3, 2.3);
 
                 const path = new T.CurvePath();
                 const loop = [
-                    [-3.5, 1.9, 0],
-                    [-3.5, 2.8, 0],
+                    [-3.5, .3, -.8],
+                    [-3.5, 2.8, -.8],
                     [-3.5, 2.8, -1.5],
                     [3.3, 2.8, -1.5],
                     [3.3, .12, -1.5],
@@ -601,8 +663,8 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     [-.2, .08, 0],
                     [-.2, .08, 1.8],
                     [-3.5, .08, 1.8],
-                    [-3.5, .35, .65],
-                    [-3.5, 1.9, 0]
+                    [-3.5, .3, 1.1],
+                    [-3.5, .3, -.8]
                 ];
                 loop.slice(1).forEach((p, i) => path.add(new T.LineCurve3(V3(loop[i]), V3(p))));
                 const dot = new T.MeshBasicMaterial({
