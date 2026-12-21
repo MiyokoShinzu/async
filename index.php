@@ -28,7 +28,7 @@ $rules = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="ETS-Async — Asynchronous Learning Portal for students of the College of Engineering and Architecture.">
-    <meta name="theme-color" content="#0b1626">
+    <meta name="theme-color" content="#04100f">
     <meta name="author" content="ETS-DEV">
     <title>ASYNC</title>
     <link rel="icon" type="image/png" href="./assets/pubmat/head.png">
@@ -36,16 +36,16 @@ $rules = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
-            --bg: #0b1626;
-            --panel: #11213a;
-            --line: #24395a;
+            --bg: #04100f;
+            --panel: #0a1f1ccc;
+            --line: #1c443c;
             --text: #eef4ff;
-            --muted: #9fb0cb;
-            --blue: #5aa2ff;
-            --cyan: #62dbe0;
+            --muted: #94b5ad;
+            --blue: #3df5b0;
+            --cyan: #f2b84b;
             --ease: cubic-bezier(.2, .8, .2, 1)
         }
 
@@ -105,7 +105,7 @@ $rules = [
             position: fixed;
             inset: 0 0 auto;
             z-index: 10;
-            background: #0b1626d9;
+            background: #04100fcc;
             backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--line)
         }
@@ -172,7 +172,7 @@ $rules = [
             display: flex;
             align-items: center;
             padding: 110px 0 60px;
-            background: linear-gradient(#5aa2ff12 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, #5aa2ff12 1px, transparent 1px) 0 0/40px 40px
+            background: linear-gradient(#3df5b012 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, #3df5b012 1px, transparent 1px) 0 0/40px 40px
         }
 
         .grid {
@@ -240,7 +240,7 @@ $rules = [
         }
 
         .ghost:hover {
-            background: #5aa2ff22
+            background: #3df5b022
         }
 
         #drawing {
@@ -375,7 +375,7 @@ $rules = [
 
         .cta {
             text-align: center;
-            background: radial-gradient(ellipse at 50% 100%, #2f6fd055, transparent 70%)
+            background: radial-gradient(ellipse at 50% 100%, #12906644, transparent 70%)
         }
 
         .cta p {
@@ -467,10 +467,50 @@ $rules = [
                 scroll-behavior: auto !important
             }
         }
+
+        #gl {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none
+        }
+
+        h1 span:last-child {
+            color: var(--blue);
+            text-shadow: 0 0 40px #3df5b066
+        }
+
+        .feature,
+        .rule {
+            transition: transform .3s var(--ease), background .3s, opacity .7s var(--ease)
+        }
+
+        .feature {
+            padding: 28px
+        }
+
+        .feature:hover,
+        .rule:hover {
+            background: #3df5b012
+        }
+
+        .rule {
+            padding: 24px 16px
+        }
+
+        @media(max-width:860px) {
+            .hero {
+                align-items: flex-start;
+                padding-bottom: 46svh
+            }
+        }
     </style>
 </head>
 
 <body>
+    <canvas id="gl" aria-hidden="true"></canvas>
     <header>
         <div class="wrap nav">
             <a href="#" class="brand"><img src="./assets/pubmat/head.png" alt="">ASYNC</a>
@@ -498,13 +538,7 @@ $rules = [
                     </div>
                 </div>
 
-                <svg id="drawing" viewBox="0 0 480 460" role="img" aria-label="Line drawing of a building">
-                    <path class="fine" d="M20 345 240 455 460 345 240 235Z M75 318 295 428 M130 290 350 400 M75 373 295 263 M130 400 350 290" />
-                    <path d="M100 330 240 400 380 330 240 260Z M100 330V170L240 240V400 M240 240 380 170V330 M100 170 240 100 380 170" />
-                    <path d="M170 135V70L240 35 310 70V135 M170 70 240 105 310 70 M240 105V170" />
-                    <path class="fine" d="M100 210 240 280 380 210 M100 250 240 320 380 250 M100 290 240 360 380 290 M135 188V348 M170 205V365 M205 223V383 M275 223V383 M310 205V365 M345 188V348" />
-                    <path class="fine" d="M60 170V330 M52 170H68 M52 330H68 M170 20H310 M170 12V28 M310 12V28" />
-                </svg>
+                <div aria-hidden="true"></div>
             </div>
         </section>
 
@@ -631,42 +665,222 @@ $rules = [
                 passive: true
             });
 
-            if (calm) return;
-
-            // The building draws itself
-            if (window.anime) {
-                anime({
-                    targets: '#drawing path',
-                    strokeDashoffset: [anime.setDashoffset, 0],
-                    delay: anime.stagger(350),
-                    duration: 1800,
-                    easing: 'easeInOutSine'
+            // 3D tilt on cards
+            if (!calm) document.querySelectorAll('.feature,.rule').forEach(c => {
+                c.addEventListener('pointermove', e => {
+                    const r = c.getBoundingClientRect();
+                    c.style.transform = `perspective(700px) rotateY(${((e.clientX - r.left) / r.width - .5) * 8}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 8}deg)`;
                 });
+                c.addEventListener('pointerleave', () => c.style.transform = '');
+            });
+        })();
+    </script>
+    <script>
+        (() => {
+            if (!window.THREE) return;
+            const T = THREE,
+                canvas = document.getElementById('gl');
+            let renderer;
+            try {
+                renderer = new T.WebGLRenderer({
+                    canvas,
+                    antialias: true,
+                    alpha: true
+                });
+            } catch (e) {
+                return;
+            }
+            renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+            const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const scene = new T.Scene(),
+                cam = new T.PerspectiveCamera(40, 1, .1, 100);
+            cam.position.z = 14;
+            scene.add(new T.AmbientLight(0xffffff, .55));
+            const sun = new T.DirectionalLight(0xffffff, .8);
+            sun.position.set(4, 8, 6);
+            scene.add(sun);
+            const glow = new T.PointLight(0x3df5b0, 1.6, 14);
+            glow.position.set(0, 2, 0);
+
+            const board = new T.Group(),
+                parts = [],
+                pulses = [];
+            scene.add(board);
+            board.add(glow);
+            const mat = (color, extra) => new T.MeshStandardMaterial(Object.assign({
+                color,
+                metalness: .5,
+                roughness: .4
+            }, extra));
+            const gold = mat(0xf2b84b, {
+                    metalness: .8
+                }),
+                black = mat(0x111918),
+                green = mat(0x0b4a38);
+
+            function add(geo, m, x, y, z, lift = 0) {
+                const o = new T.Mesh(geo, m);
+                o.position.set(x, y, z);
+                board.add(o);
+                if (lift) parts.push({
+                    o,
+                    y,
+                    lift
+                });
+                return o;
+            }
+            const box = (w, h, d) => new T.BoxGeometry(w, h, d);
+
+            // PCB
+            const slab = add(box(8, .25, 8), green, 0, 0, 0);
+            slab.add(new T.LineSegments(new T.EdgesGeometry(slab.geometry), new T.LineBasicMaterial({
+                color: 0x3df5b0
+            })));
+
+            // CPU: package, die with label, pins
+            add(box(2.6, .35, 2.6), black, 0, .4, 0, 1.6);
+            const c = document.createElement('canvas');
+            c.width = c.height = 256;
+            const g = c.getContext('2d');
+            g.fillStyle = '#0d211d';
+            g.fillRect(0, 0, 256, 256);
+            g.strokeStyle = g.fillStyle = '#3df5b0';
+            g.lineWidth = 6;
+            g.strokeRect(14, 14, 228, 228);
+            g.font = 'bold 54px sans-serif';
+            g.textAlign = 'center';
+            g.fillText('ASYNC', 128, 146);
+            const tex = new T.CanvasTexture(c);
+            add(box(1.8, .2, 1.8), [black, black, new T.MeshBasicMaterial({
+                map: tex
+            }), black, black, black], 0, .7, 0, 2.6);
+            for (let i = -5; i <= 5; i++)
+                for (const s of [-1, 1]) {
+                    add(box(.35, .08, .1), gold, s * 1.45, .28, i * .22, .8);
+                    add(box(.1, .08, .35), gold, i * .22, .28, s * 1.45, .8);
+                }
+
+            // RAM sticks, capacitors, resistors
+            for (const x of [2.5, 3.1]) {
+                add(box(.15, .9, 3.6), green, x, .6, -.4, 1.2);
+                for (let i = 0; i < 4; i++) add(box(.25, .5, .6), black, x, .65, -1.6 + i * .8, 1.2);
+            }
+            const cap = new T.CylinderGeometry(.27, .27, .8, 24),
+                silver = mat(0xb9c7c4, {
+                    metalness: .9
+                });
+            [
+                [-3, -3],
+                [-2.3, -3],
+                [-1.6, -3],
+                [-3, 2.8],
+                [-2.3, 2.8]
+            ].forEach(([x, z], i) => add(cap, silver, x, .52, z, .7 + i * .2));
+            for (let i = 0; i < 10; i++) add(box(.5, .14, .2), i % 2 ? black : gold, 1 + (i % 5) * .65, .2, i < 5 ? 2.7 : 3.3, .4);
+
+            // Copper traces with travelling data pulses
+            const trace = new T.LineBasicMaterial({
+                color: 0xf2b84b
+            });
+            const bit = new T.SphereGeometry(.07, 8, 8),
+                lit = new T.MeshBasicMaterial({
+                    color: 0x9dffd8
+                });
+            for (let side = 0; side < 4; side++)
+                for (let i = -3; i <= 3; i++) {
+                    const pts = [
+                        [1.5, i * .22],
+                        [2.1, i * .22],
+                        [2.7, i * .55],
+                        [3.9, i * .55]
+                    ].map(([x, z]) =>
+                        new T.Vector3(x, .15, z).applyAxisAngle(new T.Vector3(0, 1, 0), side * Math.PI / 2));
+                    board.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), trace));
+                    if ((i + side) % 2 === 0) pulses.push({
+                        o: add(bit, lit, 0, 0, 0),
+                        pts,
+                        t: Math.random()
+                    });
+                }
+
+            // Floating wireframe solids and particle field
+            const solids = [new T.IcosahedronGeometry(.8), new T.OctahedronGeometry(.7), new T.TorusKnotGeometry(.5, .14, 64, 8), new T.BoxGeometry(1, 1, 1)]
+                .map((geo, i) => {
+                    const o = new T.Mesh(geo, new T.MeshBasicMaterial({
+                        color: i % 2 ? 0xf2b84b : 0x3df5b0,
+                        wireframe: true,
+                        transparent: true,
+                        opacity: .3
+                    }));
+                    o.position.set([-9, 9, -6, 7][i], [3, -3, -4, 4][i], -4);
+                    scene.add(o);
+                    return o;
+                });
+            const xyz = new Float32Array(1500).map(() => (Math.random() - .5) * 30);
+            const stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(xyz, 3)),
+                new T.PointsMaterial({
+                    color: 0x3df5b0,
+                    size: .05,
+                    transparent: true,
+                    opacity: .6
+                }));
+            scene.add(stars);
+
+            let narrow, visW, visH = 2 * 14 * Math.tan(Math.PI / 9),
+                mx = 0,
+                my = 0,
+                sx = 0,
+                sy = 0,
+                sc = 0,
+                boost = 0,
+                last = 0;
+
+            function resize() {
+                renderer.setSize(innerWidth, innerHeight, false);
+                cam.aspect = innerWidth / innerHeight;
+                cam.updateProjectionMatrix();
+                narrow = innerWidth <= 860;
+                visW = visH * cam.aspect;
+                board.scale.setScalar(narrow ? visW / 12 : Math.min(.85, visW / 21));
+                if (calm) frame(0);
             }
 
-            // Smooth pointer parallax
-            const art = document.getElementById('drawing');
-            let tx = 0,
-                ty = 0,
-                x = 0,
-                y = 0,
-                running = false;
-            const tick = () => {
-                x += (tx - x) * .08;
-                y += (ty - y) * .08;
-                art.style.transform = `perspective(900px) rotateY(${x}deg) rotateX(${y}deg)`;
-                running = Math.abs(tx - x) + Math.abs(ty - y) > .01;
-                if (running) requestAnimationFrame(tick);
-            };
+            function frame(now) {
+                const dt = Math.min((now - last) / 1000, .05) || 0,
+                    time = now / 1000;
+                last = now;
+                sx += (mx - sx) * .05;
+                sy += (my - sy) * .05;
+                sc += (scrollY / innerHeight - sc) * .08;
+                const open = Math.min(Math.max(sc, 0), 1);
+                boost *= .97;
+                board.position.set(narrow ? 0 : visW * .23, narrow ? -visH * .24 + sc * visH : Math.sin(time * .8) * .15, 0);
+                board.rotation.set(.62 + sy * .25, -.7 + time * .08 + sx * .6 + sc * .9, 0);
+                parts.forEach(p => p.o.position.y = p.y + p.lift * open * .9);
+                pulses.forEach(p => {
+                    p.t = (p.t + dt * (.35 + boost)) % 1;
+                    const f = p.t * 3,
+                        k = Math.floor(f);
+                    p.o.position.lerpVectors(p.pts[k], p.pts[k + 1], f - k);
+                });
+                solids.forEach((o, i) => {
+                    o.rotation.x = time * .2 + i;
+                    o.rotation.y = time * .3;
+                });
+                stars.rotation.y = time * .015 + sx * .1;
+                stars.position.y = sc * .6;
+                canvas.style.opacity = narrow ? 1 - open * .6 : 1 - open * .72;
+                renderer.render(scene, cam);
+                if (!calm) requestAnimationFrame(frame);
+            }
+            addEventListener('resize', resize);
             addEventListener('pointermove', e => {
-                if (e.pointerType !== 'mouse') return;
-                tx = (e.clientX / innerWidth - .5) * 14;
-                ty = (.5 - e.clientY / innerHeight) * 10;
-                if (!running) {
-                    running = true;
-                    requestAnimationFrame(tick);
-                }
+                mx = e.clientX / innerWidth - .5;
+                my = e.clientY / innerHeight - .5;
             });
+            addEventListener('pointerdown', () => boost = 1.5);
+            resize();
+            if (!calm) requestAnimationFrame(frame);
         })();
     </script>
 </body>
