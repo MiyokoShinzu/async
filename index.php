@@ -28,7 +28,7 @@ $rules = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="ETS-Async — Asynchronous Learning Portal for students of the College of Engineering and Architecture.">
-    <meta name="theme-color" content="#04100f">
+    <meta name="theme-color" content="#071226">
     <meta name="author" content="ETS-DEV">
     <title>ASYNC</title>
     <link rel="icon" type="image/png" href="./assets/pubmat/head.png">
@@ -39,13 +39,13 @@ $rules = [
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
-            --bg: #04100f;
-            --panel: #0a1f1ccc;
-            --line: #1c443c;
+            --bg: #071226;
+            --panel: #0e2142cc;
+            --line: #223f6e;
             --text: #eef4ff;
-            --muted: #94b5ad;
-            --blue: #3df5b0;
-            --cyan: #f2b84b;
+            --muted: #9fb4d6;
+            --blue: #4d9fff;
+            --cyan: #6fe3ff;
             --ease: cubic-bezier(.2, .8, .2, 1)
         }
 
@@ -105,7 +105,7 @@ $rules = [
             position: fixed;
             inset: 0 0 auto;
             z-index: 10;
-            background: #04100fcc;
+            background: #071226cc;
             backdrop-filter: blur(14px);
             border-bottom: 1px solid var(--line)
         }
@@ -172,7 +172,7 @@ $rules = [
             display: flex;
             align-items: center;
             padding: 110px 0 60px;
-            background: linear-gradient(#3df5b012 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, #3df5b012 1px, transparent 1px) 0 0/40px 40px
+            background: linear-gradient(#4d9fff12 1px, transparent 1px) 0 0/40px 40px, linear-gradient(90deg, #4d9fff12 1px, transparent 1px) 0 0/40px 40px
         }
 
         .grid {
@@ -240,7 +240,7 @@ $rules = [
         }
 
         .ghost:hover {
-            background: #3df5b022
+            background: #4d9fff22
         }
 
         #drawing {
@@ -375,7 +375,7 @@ $rules = [
 
         .cta {
             text-align: center;
-            background: radial-gradient(ellipse at 50% 100%, #12906644, transparent 70%)
+            background: radial-gradient(ellipse at 50% 100%, #2f6fd066, transparent 70%)
         }
 
         .cta p {
@@ -479,7 +479,7 @@ $rules = [
 
         h1 span:last-child {
             color: var(--blue);
-            text-shadow: 0 0 40px #3df5b066
+            text-shadow: 0 0 40px #4d9fff66
         }
 
         .feature,
@@ -493,7 +493,7 @@ $rules = [
 
         .feature:hover,
         .rule:hover {
-            background: #3df5b012
+            background: #4d9fff12
         }
 
         .rule {
@@ -505,6 +505,47 @@ $rules = [
                 align-items: flex-start;
                 padding-bottom: 46svh
             }
+        }
+
+        .hero .grid>div:first-child {
+            text-shadow: 0 2px 18px #071226, 0 0 6px #071226
+        }
+
+        .btn {
+            text-shadow: none
+        }
+
+        .primary:hover {
+            box-shadow: 0 12px 32px #4d9fff66
+        }
+
+        .links a.on {
+            color: var(--cyan)
+        }
+
+        #top {
+            position: fixed;
+            right: 18px;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            z-index: 9;
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--blue);
+            color: #061020;
+            font-size: 1.3rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(12px);
+            transition: .35s var(--ease)
+        }
+
+        #top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: none
         }
     </style>
 </head>
@@ -621,6 +662,8 @@ $rules = [
         </section>
     </main>
 
+    <a href="#" id="top" aria-label="Back to top"><i class="bi bi-arrow-up"></i></a>
+
     <footer>
         <div class="wrap"><strong>ASYNC</strong>
             <p>© <?= $currentYear ?> ETS-DEV. Asynchronous Learning Portal.</p>
@@ -658,6 +701,18 @@ $rules = [
                 if (e.key === 'Escape') setMenu(false);
             });
 
+            // Highlight the section in view, show back-to-top
+            const spy = () => {
+                document.getElementById('top').classList.toggle('show', scrollY > innerHeight * .8);
+                links.querySelectorAll('a[href^="#"]').forEach(a => {
+                    const r = document.querySelector(a.hash).getBoundingClientRect();
+                    a.classList.toggle('on', r.top < innerHeight / 2 && r.bottom > innerHeight / 2);
+                });
+            };
+            addEventListener('scroll', spy, {
+                passive: true
+            });
+
             // Scroll progress
             const bar = document.getElementById('bar');
             const progress = () => bar.style.transform = `scaleX(${scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)})`;
@@ -690,7 +745,7 @@ $rules = [
             } catch (e) {
                 return;
             }
-            renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+            renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth <= 860 ? 1.5 : 2));
             const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const scene = new T.Scene(),
                 cam = new T.PerspectiveCamera(40, 1, .1, 100);
@@ -699,7 +754,7 @@ $rules = [
             const sun = new T.DirectionalLight(0xffffff, .8);
             sun.position.set(4, 8, 6);
             scene.add(sun);
-            const glow = new T.PointLight(0x3df5b0, 1.6, 14);
+            const glow = new T.PointLight(0x4d9fff, 1.6, 14);
             glow.position.set(0, 2, 0);
 
             const board = new T.Group(),
@@ -712,11 +767,11 @@ $rules = [
                 metalness: .5,
                 roughness: .4
             }, extra));
-            const gold = mat(0xf2b84b, {
+            const gold = mat(0x6fe3ff, {
                     metalness: .8
                 }),
-                black = mat(0x111918),
-                green = mat(0x0b4a38);
+                black = mat(0x0c1528),
+                green = mat(0x0d3575);
 
             function add(geo, m, x, y, z, lift = 0) {
                 const o = new T.Mesh(geo, m);
@@ -734,7 +789,7 @@ $rules = [
             // PCB
             const slab = add(box(8, .25, 8), green, 0, 0, 0);
             slab.add(new T.LineSegments(new T.EdgesGeometry(slab.geometry), new T.LineBasicMaterial({
-                color: 0x3df5b0
+                color: 0x4d9fff
             })));
 
             // CPU: package, die with label, pins
@@ -742,9 +797,9 @@ $rules = [
             const c = document.createElement('canvas');
             c.width = c.height = 256;
             const g = c.getContext('2d');
-            g.fillStyle = '#0d211d';
+            g.fillStyle = '#0a1c3d';
             g.fillRect(0, 0, 256, 256);
-            g.strokeStyle = g.fillStyle = '#3df5b0';
+            g.strokeStyle = g.fillStyle = '#4d9fff';
             g.lineWidth = 6;
             g.strokeRect(14, 14, 228, 228);
             g.font = 'bold 54px sans-serif';
@@ -780,11 +835,11 @@ $rules = [
 
             // Copper traces with travelling data pulses
             const trace = new T.LineBasicMaterial({
-                color: 0xf2b84b
+                color: 0x6fe3ff
             });
             const bit = new T.SphereGeometry(.07, 8, 8),
                 lit = new T.MeshBasicMaterial({
-                    color: 0x9dffd8
+                    color: 0xd6f4ff
                 });
             for (let side = 0; side < 4; side++)
                 for (let i = -3; i <= 3; i++) {
@@ -807,7 +862,7 @@ $rules = [
             const solids = [new T.IcosahedronGeometry(.8), new T.OctahedronGeometry(.7), new T.TorusKnotGeometry(.5, .14, 64, 8), new T.BoxGeometry(1, 1, 1)]
                 .map((geo, i) => {
                     const o = new T.Mesh(geo, new T.MeshBasicMaterial({
-                        color: i % 2 ? 0xf2b84b : 0x3df5b0,
+                        color: i % 2 ? 0x6fe3ff : 0x4d9fff,
                         wireframe: true,
                         transparent: true,
                         opacity: .3
@@ -816,10 +871,10 @@ $rules = [
                     scene.add(o);
                     return o;
                 });
-            const xyz = new Float32Array(1500).map(() => (Math.random() - .5) * 30);
+            const xyz = new Float32Array(innerWidth <= 860 ? 600 : 1800).map(() => (Math.random() - .5) * 30);
             const stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(xyz, 3)),
                 new T.PointsMaterial({
-                    color: 0x3df5b0,
+                    color: 0x4d9fff,
                     size: .05,
                     transparent: true,
                     opacity: .6
