@@ -503,18 +503,108 @@ $initials = strtoupper(substr($firstName, 0, 1) . substr($lastName, 0, 1));
                     depthWrite: false
                 });
                 const halos = [1.1, 1.5, 2].map(r => put(led, new T.SphereGeometry(r, 32, 24), halo, 0, 1.4, 0));
-                const path = new T.CatmullRomCurve3([
+                // Low-side switch: V+ -> resistor -> LED -> MOSFET drain, source -> GND
+                const V3 = p => new T.Vector3(...p);
+                const wire = (color, pts) => pts.forEach((p, i) => {
+                    const m = mat(color, {
+                        metalness: .1
+                    });
+                    put(world, new T.SphereGeometry(.065, 10, 10), m, ...p);
+                    if (!i) return;
+                    const a = V3(pts[i - 1]),
+                        d = V3(p).sub(a);
+                    const seg = put(world, C(.055, .055, d.length()), m, 0, 0, 0);
+                    seg.position.copy(a).addScaledVector(d, .5);
+                    seg.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
+                });
+                const red = 0xef4444,
+                    black = 0x050505;
+                wire(red, [
                     [-3.5, 1.9, 0],
-                    [-2, 2.6, 0],
-                    [-.5, 2.1, 0],
-                    [1, 2.8, 0],
-                    [3, 2.7, 0],
-                    [4.4, 1.2, 0],
-                    [3, .15, 1.8],
-                    [-.5, .15, 1.8],
-                    [-3.5, .15, 1]
-                ].map(p => new T.Vector3(...p)), true);
-                put(world, new T.TubeGeometry(path, 160, .045, 8, true), amber, 0, 0, 0);
+                    [-3.5, 2.8, 0],
+                    [-3.5, 2.8, -1.5],
+                    [.9, 2.8, -1.5]
+                ]); // battery + to resistor
+                wire(red, [
+                    [2.1, 2.8, -1.5],
+                    [3.3, 2.8, -1.5],
+                    [3.3, .12, -1.5],
+                    [3.3, .12, 0]
+                ]); // resistor to LED anode
+                wire(0x38bdf8, [
+                    [2.7, .45, 0],
+                    [2.7, .45, .8],
+                    [-.5, .45, .8],
+                    [-.5, .45, 0]
+                ]); // LED cathode to drain
+                wire(black, [
+                    [-.2, .08, 0],
+                    [-.2, .08, 1.8],
+                    [-3.5, .08, 1.8],
+                    [-3.5, .35, .65]
+                ]); // source to battery -
+                wire(black, [
+                    [-2, .08, .4],
+                    [-2, .08, 1.8]
+                ]); // PWM ground
+                wire(0xfacc15, [
+                    [-1.55, .3, 0],
+                    [-.8, .3, 0]
+                ]); // PWM signal to gate
+                put(world, B(.9, .8, .8), dark, -2, .5, 0); // PWM source
+                put(world, C(.15, .15, .2), metal, -3.5, .35, .65).rotation.x = Math.PI / 2; // battery - terminal
+                put(world, C(.22, .22, 1.2), mat(0xd6b88a), 1.5, 2.8, -1.5).rotation.z = Math.PI / 2;
+                [0xef4444, 0xef4444, 0x78350f].forEach((c, i) => // resistor bands
+                    put(world, C(.23, .23, .1), mat(c), 1.2 + i * .25, 2.8, -1.5).rotation.z = Math.PI / 2);
+
+                const tag = (text, x, y, z) => {
+                    const c = document.createElement('canvas');
+                    c.width = 256;
+                    c.height = 64;
+                    const g = c.getContext('2d');
+                    g.fillStyle = '#0f172acc';
+                    g.fillRect(0, 0, 256, 64);
+                    g.fillStyle = '#fff';
+                    g.font = 'bold 34px sans-serif';
+                    g.textAlign = 'center';
+                    g.fillText(text, 128, 44);
+                    const o = new T.Sprite(new T.SpriteMaterial({
+                        map: new T.CanvasTexture(c),
+                        depthTest: false
+                    }));
+                    o.position.set(x, y, z);
+                    o.scale.set(1.5, .375, 1);
+                    world.add(o);
+                };
+                tag('+V', -3.5, 3.2, 0);
+                tag('RESISTOR', 1.5, 3.3, -1.5);
+                tag('LED', 3, 3.2, 0);
+                tag('MOSFET', -.5, 2.35, 0);
+                tag('PWM', -2, 1.25, 0);
+                tag('GND', -2.7, .3, 2.3);
+
+                const path = new T.CurvePath();
+                const loop = [
+                    [-3.5, 1.9, 0],
+                    [-3.5, 2.8, 0],
+                    [-3.5, 2.8, -1.5],
+                    [3.3, 2.8, -1.5],
+                    [3.3, .12, -1.5],
+                    [3.3, .12, 0],
+                    [3.3, .55, 0],
+                    [2.7, .55, 0],
+                    [2.7, .45, 0],
+                    [2.7, .45, .8],
+                    [-.5, .45, .8],
+                    [-.5, .45, 0],
+                    [-.2, .45, 0],
+                    [-.2, .08, 0],
+                    [-.2, .08, 1.8],
+                    [-3.5, .08, 1.8],
+                    [-3.5, .35, .65],
+                    [-3.5, 1.9, 0]
+                ];
+                loop.slice(1).forEach((p, i) => path.add(new T.LineCurve3(V3(loop[i]), V3(p))));
                 const dot = new T.MeshBasicMaterial({
                     color: 0x67e8f9
                 });
