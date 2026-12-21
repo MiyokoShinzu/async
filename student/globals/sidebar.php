@@ -119,21 +119,7 @@ function sidebarActive($page)
         </a>
 
 
-        <!-- =================================================
-             Shout Box
-        ================================================== -->
 
-        <a
-            href="student_shout_box.php"
-            class="sidebar-link <?= sidebarActive('student_shout_box.php') ?>">
-
-            <i class="bi bi-chat-dots"></i>
-
-            <span>
-                Shout Box
-            </span>
-
-        </a>
         <!-- =================================================
              Class Code
         ================================================== -->
