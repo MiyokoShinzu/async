@@ -547,6 +547,36 @@ $rules = [
             visibility: visible;
             transform: none
         }
+
+        #fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px
+        }
+
+        #fields[hidden] {
+            display: none
+        }
+
+        #fields button {
+            font: inherit;
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: #0e2142cc;
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: .3s var(--ease)
+        }
+
+        #fields button[aria-pressed="true"] {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #061020
+        }
     </style>
 </head>
 
@@ -573,6 +603,7 @@ $rules = [
                     <p class="college reveal">College of Engineering and Architecture</p>
                     <h1 class="reveal" style="--d:.1s"><span>Learn.</span><span>Build.</span><span>Complete.</span></h1>
                     <p class="lead reveal" style="--d:.2s">Access learning materials, academic activities, and progress resources in one focused platform, on your own schedule.</p>
+                    <div id="fields" role="group" aria-label="Choose an engineering field" hidden><button type="button" aria-pressed="true">Computer</button><button type="button" aria-pressed="false">Civil</button><button type="button" aria-pressed="false">Mechanical</button><button type="button" aria-pressed="false">Electrical</button><button type="button" aria-pressed="false">Architecture</button></div>
                     <div class="btns reveal" style="--d:.3s">
                         <a href="login.php" class="btn primary">Login <i class="bi bi-box-arrow-in-right"></i></a>
                         <a href="register.php" class="btn ghost">Register Now <i class="bi bi-person-plus"></i></a>
@@ -858,6 +889,147 @@ $rules = [
                     });
                 }
 
+            // One 3D model per field, all inside a shared stage
+            const stage = new T.Group();
+            scene.add(stage);
+            stage.add(board);
+            const steel = mat(0x4d9fff),
+                ice = mat(0x6fe3ff, {
+                    metalness: .8
+                }),
+                navy = mat(0x0d3575);
+            const group = () => {
+                const m = new T.Group();
+                m.scale.setScalar(.001);
+                m.visible = false;
+                stage.add(m);
+                return m;
+            };
+            const put = (m, geo, material, x, y, z) => {
+                const o = new T.Mesh(geo, material);
+                o.position.set(x, y, z);
+                m.add(o);
+                return o;
+            };
+            const beam = (m, a, b, r = .08, material = steel) => {
+                const v = new T.Vector3(...a),
+                    d = new T.Vector3(...b).sub(v);
+                const o = put(m, new T.CylinderGeometry(r, r, d.length(), 8), material, 0, 0, 0);
+                o.position.copy(v).addScaledVector(d, .5);
+                o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
+            };
+
+            // Civil: truss bridge
+            const civil = group();
+            put(civil, box(8.4, .2, 2.2), navy, 0, -1, 0);
+            for (const z of [-1, 1]) {
+                beam(civil, [-4, -.9, z], [-3, .9, z]);
+                beam(civil, [3, .9, z], [4, -.9, z]);
+                beam(civil, [-3, .9, z], [3, .9, z]);
+                for (let x = -3; x <= 3; x += 1.5) {
+                    beam(civil, [x, -.9, z], [x, .9, z]);
+                    if (x < 3) beam(civil, [x, -.9, z], [x + 1.5, .9, z], .06, ice);
+                }
+            }
+            for (let x = -3; x <= 3; x += 1.5) beam(civil, [x, .9, -1], [x, .9, 1], .05);
+            for (const x of [-2.5, 2.5]) put(civil, box(.6, 1.8, 1.8), steel, x, -2, 0);
+
+            // Mechanical: meshing gears
+            const mech = group(),
+                gears = [];
+            [
+                [-1.3, 0, 2, 20, steel],
+                [1.85, 0, 1.1, 11, ice],
+                [1.85, 2, .8, 8, steel]
+            ].forEach(([x, y, r, n, material], i) => {
+                const gear = new T.Group();
+                gear.position.set(x, y, 0);
+                mech.add(gear);
+                put(gear, new T.TorusGeometry(r * .8, r * .18, 10, 40), material, 0, 0, 0);
+                put(gear, new T.CylinderGeometry(r * .2, r * .2, .8, 20), navy, 0, 0, 0).rotation.x = Math.PI / 2;
+                for (let k = 0; k < n; k++) {
+                    const a = k / n * Math.PI * 2;
+                    put(gear, box(.34, .28, .4), material, Math.cos(a) * r, Math.sin(a) * r, 0).rotation.z = a;
+                    if (k % Math.ceil(n / 5) === 0) beam(gear, [0, 0, 0], [Math.cos(a) * r * .8, Math.sin(a) * r * .8, 0], .09, material);
+                }
+                gears.push({
+                    gear,
+                    speed: (i === 1 ? -1 : 1) * 8 / n
+                });
+            });
+
+            // Electrical: transmission tower with power lines
+            const elec = group();
+            const corner = (y, sx, sz) => {
+                const w = 1.5 - (y + 3) * .2;
+                return [sx * w, y, sz * w];
+            };
+            const ring = [
+                [1, 1],
+                [-1, 1],
+                [-1, -1],
+                [1, -1]
+            ];
+            for (let y = -3; y < 3; y += 1.5) ring.forEach(([a, b], i) => {
+                const [c, d] = ring[(i + 1) % 4];
+                beam(elec, corner(y, a, b), corner(y + 1.5, a, b));
+                beam(elec, corner(y, a, b), corner(y + 1.5, c, d), .04, ice);
+                beam(elec, corner(y + 1.5, a, b), corner(y + 1.5, c, d), .04);
+            });
+            for (const y of [1.5, 3]) {
+                beam(elec, [-2.4, y, 0], [2.4, y, 0]);
+                for (const x of [-2.4, 2.4]) {
+                    beam(elec, [x, y, -4], [x, y, 4], .025, ice);
+                    put(elec, new T.SphereGeometry(.18, 12, 12), ice, x, y - .2, 0);
+                }
+            }
+
+            // Architecture: tiered building
+            const arch = group();
+            put(arch, box(7, .2, 5), navy, 0, -2.6, 0);
+            [
+                [-1.4, 4, 2],
+                [.9, 3, 2.2],
+                [2.6, 1.4, 1.2]
+            ].forEach(([x, h, w]) => {
+                for (let k = 0; k * .6 < h; k++) {
+                    const floor = put(arch, box(w, .45, w), mat(0x4d9fff, {
+                        transparent: true,
+                        opacity: .55
+                    }), x, -2.2 + k * .6, 0);
+                    floor.add(new T.LineSegments(new T.EdgesGeometry(floor.geometry), new T.LineBasicMaterial({
+                        color: 0x6fe3ff
+                    })));
+                }
+            });
+
+            const models = [board, civil, mech, elec, arch];
+            const buttons = [...document.querySelectorAll('#fields button')];
+            let active = 0,
+                timer;
+
+            function show(n) {
+                active = n;
+                buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+                if (calm) {
+                    models.forEach((m, i) => {
+                        m.visible = i === n;
+                        m.scale.setScalar(1);
+                    });
+                    renderer.render(scene, cam);
+                }
+            }
+            const cycle = () => {
+                clearInterval(timer);
+                if (!calm) timer = setInterval(() => show((active + 1) % models.length), 5000);
+            };
+            buttons.forEach((b, i) => b.addEventListener('click', () => {
+                show(i);
+                cycle();
+            }));
+            document.getElementById('fields').hidden = false;
+            cycle();
+
             // Floating wireframe solids and particle field
             const solids = [new T.IcosahedronGeometry(.8), new T.OctahedronGeometry(.7), new T.TorusKnotGeometry(.5, .14, 64, 8), new T.BoxGeometry(1, 1, 1)]
                 .map((geo, i) => {
@@ -896,7 +1068,7 @@ $rules = [
                 cam.updateProjectionMatrix();
                 narrow = innerWidth <= 860;
                 visW = visH * cam.aspect;
-                board.scale.setScalar(narrow ? visW / 12 : Math.min(.85, visW / 21));
+                stage.scale.setScalar(narrow ? visW / 12 : Math.min(.85, visW / 21));
                 if (calm) frame(0);
             }
 
@@ -909,8 +1081,15 @@ $rules = [
                 sc += (scrollY / innerHeight - sc) * .08;
                 const open = Math.min(Math.max(sc, 0), 1);
                 boost *= .97;
-                board.position.set(narrow ? 0 : visW * .23, narrow ? -visH * .24 + sc * visH : Math.sin(time * .8) * .15, 0);
-                board.rotation.set(.62 + sy * .25, -.7 + time * .08 + sx * .6 + sc * .9, 0);
+                stage.position.set(narrow ? 0 : visW * .23, narrow ? -visH * .24 + sc * visH : Math.sin(time * .8) * .15, 0);
+                stage.rotation.set(.45 + sy * .25, -.5 + Math.sin(time * .25) * .5 + sx * .6 + sc * .9, 0);
+                models.forEach((m, i) => {
+                    const k = calm ? +(i === active) : m.scale.x + ((i === active ? 1 : .001) - m.scale.x) * .09;
+                    m.scale.setScalar(Math.max(k, .001));
+                    m.visible = k > .02;
+                    m.rotation.y = (1 - k) * 2.5;
+                });
+                gears.forEach(g => g.gear.rotation.z += dt * g.speed);
                 parts.forEach(p => p.o.position.y = p.y + p.lift * open * .9);
                 pulses.forEach(p => {
                     p.t = (p.t + dt * (.35 + boost)) % 1;
