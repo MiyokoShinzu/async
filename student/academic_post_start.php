@@ -319,76 +319,74 @@ if ($redirectUrlJson === false) {
             padding: 0;
         }
 
-        /* Every ad gets a fluid white frame. The frame grows to fit its content
-           while preventing fixed-width creatives from breaking the page. */
+        /* One full-size 300 x 250 ad, positioned beside the content. */
         .async-ad-box {
+            grid-area: ad-left;
+            width: 300px;
+            min-width: 300px;
+            padding: 0;
+            margin: 0;
             display: flex;
             flex-direction: column;
-            align-items: stretch;
+            align-items: center;
             justify-content: flex-start;
-            gap: 10px;
-            width: 100%;
-            min-width: 0;
-            min-height: 120px;
-            padding: 12px;
-            overflow: hidden;
-            background: var(--async-ad-bg);
-            border: 1px solid var(--async-ad-border);
-            border-radius: 16px;
-            box-shadow: var(--async-ad-shadow);
-            backdrop-filter: blur(18px) saturate(135%);
-            -webkit-backdrop-filter: blur(18px) saturate(135%);
-        }
-
-        .async-ad-box--left {
-            grid-area: ad-left;
+            gap: 8px;
+            overflow: visible;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
         }
 
         .async-ad-label {
-            align-self: flex-start;
+            display: block;
+            width: 100%;
+            padding: 0 0 7px;
             color: var(--async-ad-label);
+            border-bottom: 1px solid var(--async-ad-divider);
             font-size: 10px;
             font-weight: 800;
             letter-spacing: 1.2px;
             line-height: 1;
+            text-align: left;
         }
 
-        .async-ad-box script,
-        .async-ad-box img,
-        .async-ad-box iframe,
-        .async-ad-box video {
-            max-width: 100% !important;
-        }
-
-        .async-ad-label {
-            display: block;
-            width: 100%;
-            padding-bottom: 7px;
-            border-bottom: 1px solid var(--async-ad-divider);
-        }
-
+        /* The creative slot itself is exactly 300 x 250: no padding,
+           scaling, cropping, or max-width rule that removes ad pixels. */
         .async-ad-frame-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            min-width: 0;
-            min-height: 60px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            overscroll-behavior-x: contain;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .async-ad-frame-wrap>*,
-        .async-ad-box>*:not(.async-ad-label) {
-            max-width: 100%;
-        }
-
-        .async-ad-frame-wrap iframe {
             display: block;
-            max-width: 100% !important;
+            flex: 0 0 250px;
+            width: 300px;
+            min-width: 300px;
+            height: 250px;
+            min-height: 250px;
+            max-height: 250px;
+            padding: 0;
+            margin: 0;
+            overflow: visible;
+            line-height: 0;
+        }
+
+        .async-ad-frame-wrap iframe,
+        .async-ad-box iframe,
+        .async-ad-box img,
+        .async-ad-box video {
+            display: block;
+            width: 300px !important;
+            min-width: 300px !important;
+            max-width: none !important;
+            height: 250px !important;
+            min-height: 250px !important;
+            max-height: 250px !important;
+            margin: 0;
+            padding: 0;
             border: 0;
+        }
+
+        .async-ad-box script {
+            display: none;
         }
 
         /* A centered dialog card, not a full-screen modal/backdrop. */
@@ -665,19 +663,22 @@ if ($redirectUrlJson === false) {
             }
 
             .async-ad-box {
-                min-height: 0;
-                padding: 10px;
-                border-radius: 13px;
-            }
-
-            .async-ad-box--left {
                 grid-area: ad-left;
-                width: min(100%, 324px);
+                width: 300px;
+                min-width: 300px;
+                max-width: 300px;
                 justify-self: center;
+                padding: 0;
+                margin-inline: auto;
             }
 
             .async-ad-frame-wrap {
-                min-height: 50px;
+                width: 300px;
+                min-width: 300px;
+                height: 250px;
+                min-height: 250px;
+                flex-basis: 250px;
+                overflow: visible;
             }
         }
 
@@ -768,16 +769,18 @@ if ($redirectUrlJson === false) {
     <div class="async-page-shell">
         <aside class="async-ad-box async-ad-box--left" aria-label="Advertisement">
             <span class="async-ad-label">ADVERTISEMENT</span>
-            <script>
-                atOptions = {
-                    'key': 'cd3ce2cfd6fc9f0020dc158a1d07d66d',
-                    'format': 'iframe',
-                    'height': 250,
-                    'width': 300,
-                    'params': {}
-                };
-            </script>
-            <script src="https://bauval.org/22/cd3ce2cfd6fc9f0020dc158a1d07d66d"></script>
+            <div class="async-ad-frame-wrap">
+                <script>
+                    atOptions = {
+                        'key': 'cd3ce2cfd6fc9f0020dc158a1d07d66d',
+                        'format': 'iframe',
+                        'height': 250,
+                        'width': 300,
+                        'params': {}
+                    };
+                </script>
+                <script src="https://bauval.org/22/cd3ce2cfd6fc9f0020dc158a1d07d66d"></script>
+            </div>
         </aside>
 
         <main class="async-loader-card" role="dialog" aria-modal="false" aria-labelledby="asyncLoaderTitle">
