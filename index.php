@@ -500,11 +500,49 @@ $rules = [
             padding: 24px 16px
         }
 
-        @media(max-width:860px) {
+        @media(max-width:860px) and (orientation:portrait) {
             .hero {
                 align-items: flex-start;
-                padding-bottom: 46svh
+                padding-bottom: 44svh
             }
+        }
+
+        @media(max-width:860px) and (orientation:landscape) {
+            .grid {
+                grid-template-columns: 1.1fr .9fr
+            }
+
+            h1 {
+                font-size: 2.8rem
+            }
+        }
+
+        @media(max-width:380px) {
+            h1 {
+                font-size: 2.6rem
+            }
+
+            .wrap {
+                width: calc(100% - 28px)
+            }
+        }
+
+        #field {
+            position: fixed;
+            left: 16px;
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+            z-index: 9;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #071226d9;
+            color: var(--cyan);
+            font-size: .8rem;
+            font-weight: 600;
+            pointer-events: none
+        }
+
+        #field:empty {
+            display: none
         }
 
         .hero .grid>div:first-child {
@@ -547,93 +585,6 @@ $rules = [
             visibility: visible;
             transform: none
         }
-
-        #fields {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 24px
-        }
-
-        #fields[hidden] {
-            display: none
-        }
-
-        #fields button {
-            font: inherit;
-            font-size: .85rem;
-            font-weight: 600;
-            color: var(--muted);
-            background: #0e2142cc;
-            border: 1px solid var(--line);
-            border-radius: 99px;
-            padding: 8px 14px;
-            cursor: pointer;
-            transition: .3s var(--ease)
-        }
-
-        #fields button[aria-pressed="true"] {
-            background: var(--blue);
-            border-color: var(--blue);
-            color: #061020
-        }
-
-        .hero.pin {
-            display: block;
-            height: 800svh;
-            padding: 0
-        }
-
-        .pin .grid {
-            position: sticky;
-            top: 0;
-            height: 100svh;
-            padding-top: 68px;
-            align-content: center
-        }
-
-        @media(max-width:860px) {
-            .pin .grid {
-                align-content: start;
-                gap: 0;
-                padding-top: 84px
-            }
-
-            .pin h1 {
-                font-size: 2.5rem;
-                margin-bottom: 14px
-            }
-
-            .pin h1 span {
-                display: inline;
-                margin-right: .25em
-            }
-
-            .pin .lead {
-                display: none
-            }
-
-            .pin .college {
-                font-size: .85rem;
-                margin-bottom: 8px
-            }
-
-            .pin #fields {
-                gap: 6px;
-                margin-bottom: 14px
-            }
-
-            .pin #fields button {
-                font-size: .75rem;
-                padding: 6px 10px
-            }
-
-            .pin .btn {
-                width: auto;
-                padding: 10px 16px;
-                font-size: .85rem
-            }
-        }
     </style>
 </head>
 
@@ -660,7 +611,6 @@ $rules = [
                     <p class="college reveal">College of Engineering and Architecture</p>
                     <h1 class="reveal" style="--d:.1s"><span>Learn.</span><span>Build.</span><span>Complete.</span></h1>
                     <p class="lead reveal" style="--d:.2s">Access learning materials, academic activities, and progress resources in one focused platform, on your own schedule.</p>
-                    <div id="fields" role="group" aria-label="Choose a field" hidden><button type="button" aria-pressed="true">Computer</button><button type="button" aria-pressed="false">Electronics</button><button type="button" aria-pressed="false">Electrical</button><button type="button" aria-pressed="false">Civil</button><button type="button" aria-pressed="false">Geodetic</button><button type="button" aria-pressed="false">Chemical</button><button type="button" aria-pressed="false">Mechanical</button><button type="button" aria-pressed="false">Architecture</button></div>
                     <div class="btns reveal" style="--d:.3s">
                         <a href="login.php" class="btn primary">Login <i class="bi bi-box-arrow-in-right"></i></a>
                         <a href="register.php" class="btn ghost">Register Now <i class="bi bi-person-plus"></i></a>
@@ -750,6 +700,7 @@ $rules = [
         </section>
     </main>
 
+    <div id="field"></div>
     <a href="#" id="top" aria-label="Back to top"><i class="bi bi-arrow-up"></i></a>
 
     <footer>
@@ -1119,16 +1070,15 @@ $rules = [
             });
 
             const models = [board, ece, elec, civil, geod, chem, mech, arch];
-            const buttons = [...document.querySelectorAll('#fields button')];
-            const hero = document.querySelector('.hero');
-            hero.classList.add('pin');
-            const pinEnd = () => hero.offsetHeight - innerHeight;
-            const step = () => pinEnd() / (models.length - 1);
+            const names = ['Computer', 'Electronics', 'Electrical', 'Civil', 'Geodetic', 'Chemical', 'Mechanical', 'Architecture'];
+            const label = document.getElementById('field');
+            const progress01 = () => Math.min(1, Math.max(0, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
             let active = 0;
 
             function show(n) {
                 active = n;
-                buttons.forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+                label.textContent = names[n] + ' Engineering';
+                if (n === names.length - 1) label.textContent = 'Architecture';
                 if (calm) {
                     models.forEach((m, i) => {
                         m.visible = i === n;
@@ -1138,17 +1088,12 @@ $rules = [
                 }
             }
             const pick = () => {
-                const n = Math.min(models.length - 1, Math.max(0, Math.round(scrollY / step())));
+                const n = Math.min(models.length - 1, Math.floor(progress01() * models.length));
                 if (n !== active) show(n);
             };
             addEventListener('scroll', pick, {
                 passive: true
             });
-            buttons.forEach((b, i) => b.addEventListener('click', () => scrollTo({
-                top: i * step(),
-                behavior: calm ? 'auto' : 'smooth'
-            })));
-            document.getElementById('fields').hidden = false;
 
             // Floating wireframe solids and particle field
             const solids = [new T.IcosahedronGeometry(.8), new T.OctahedronGeometry(.7), new T.TorusKnotGeometry(.5, .14, 64, 8), new T.BoxGeometry(1, 1, 1)]
@@ -1186,9 +1131,9 @@ $rules = [
                 renderer.setSize(innerWidth, innerHeight, false);
                 cam.aspect = innerWidth / innerHeight;
                 cam.updateProjectionMatrix();
-                narrow = innerWidth <= 860;
+                narrow = innerWidth <= 860 && innerHeight > innerWidth;
                 visW = visH * cam.aspect;
-                stage.scale.setScalar(narrow ? visW / 12 : Math.min(.85, visW / 21));
+                stage.scale.setScalar(narrow ? Math.min(visW / 12, .6) : Math.min(.85, visW / 21));
                 if (calm) frame(0);
             }
 
@@ -1198,11 +1143,11 @@ $rules = [
                 last = now;
                 sx += (mx - sx) * .05;
                 sy += (my - sy) * .05;
-                sc += (Math.max(0, scrollY - pinEnd()) / innerHeight - sc) * .08;
-                const boom = Math.min(Math.max(scrollY / (step() * .45), 0), 1);
+                sc += (scrollY / innerHeight - sc) * .08;
+                const boom = Math.min(progress01() * models.length / .8, 1);
                 const open = Math.min(Math.max(sc, 0), 1);
                 boost *= .97;
-                stage.position.set(narrow ? 0 : visW * .23, narrow ? -visH * .24 + sc * visH : Math.sin(time * .8) * .15, 0);
+                stage.position.set(narrow ? 0 : visW * .23, narrow ? -visH * .24 * (1 - open) : Math.sin(time * .8) * .15, 0);
                 stage.rotation.set(.45 + sy * .25, -.5 + Math.sin(time * .25) * .5 + sx * .6 + sc * .9, 0);
                 models.forEach((m, i) => {
                     const k = calm ? +(i === active) : m.scale.x + ((i === active ? 1 : .001) - m.scale.x) * .09;
@@ -1232,7 +1177,7 @@ $rules = [
                 });
                 stars.rotation.y = time * .015 + sx * .1;
                 stars.position.y = sc * .6;
-                canvas.style.opacity = narrow ? 1 - open * .6 : 1 - open * .72;
+                canvas.style.opacity = narrow ? 1 - open * .75 : 1 - open * .72;
                 renderer.render(scene, cam);
                 if (!calm) requestAnimationFrame(frame);
             }
@@ -1243,6 +1188,7 @@ $rules = [
             });
             addEventListener('pointerdown', () => boost = 1.5);
             resize();
+            show(0);
             pick();
             if (!calm) requestAnimationFrame(frame);
         })();
