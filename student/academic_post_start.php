@@ -306,17 +306,16 @@ if ($redirectUrlJson === false) {
         }
 
         .async-page-shell {
-            width: min(100%, 1500px);
+            width: min(100%, 780px);
             min-width: 0;
             min-height: calc(100svh - 48px);
             margin: 0 auto;
             display: grid;
-            grid-template-columns: minmax(0, 300px) minmax(320px, 440px) minmax(0, 468px);
-            grid-template-areas:
-                "ad-left dialog ad-right";
+            grid-template-columns: minmax(0, 300px) minmax(320px, 440px);
+            grid-template-areas: "ad-left dialog";
             align-items: center;
             justify-content: center;
-            gap: clamp(12px, 1.6vw, 24px);
+            gap: clamp(14px, 2vw, 24px);
             padding: 0;
         }
 
@@ -341,46 +340,8 @@ if ($redirectUrlJson === false) {
             -webkit-backdrop-filter: blur(18px) saturate(135%);
         }
 
-        /* This extra ad is reserved for phone/small-screen layouts only. */
-        .async-ad-slot--top {
-            display: none;
-            grid-area: ad-top;
-            width: min(100%, 728px);
-            justify-self: center;
-        }
-
         .async-ad-box--left {
             grid-area: ad-left;
-        }
-
-        /* Keep the two right-side ads stacked beside the centered loader. */
-        .async-right-ads {
-            grid-area: ad-right;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            justify-content: center;
-            gap: 16px;
-            width: 100%;
-            min-width: 0;
-        }
-
-        .async-ad-slot--bottom {
-            width: 100%;
-        }
-
-        .async-ad-slot--second {
-            width: 100%;
-        }
-
-        .async-ad-slot--second #container-9432329e47d7c152de6660b387e159a1 {
-            width: 100%;
-            min-width: 0;
-        }
-
-        .async-ad-slot--small,
-        .async-ad-slot--large {
-            width: 100%;
         }
 
         .async-ad-label {
@@ -680,76 +641,17 @@ if ($redirectUrlJson === false) {
             }
         }
 
-        @media (max-width: 1100px) {
+        @media (max-width: 760px) {
             .async-page-shell {
-                width: min(100%, 760px);
-                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-                grid-template-areas:
-                    "dialog dialog"
-                    "ad-left ad-right";
-                align-content: center;
-                gap: 16px;
-            }
-
-            .async-loader-card {
-                grid-area: dialog;
-                justify-self: center;
-            }
-
-            .async-ad-box {
-                min-height: 110px;
-            }
-
-        }
-
-        @media (max-width: 600px) {
-            .async-ad-slot--top {
-                display: flex;
-            }
-
-            body {
-                padding: 12px;
-            }
-
-            .async-page-shell {
-                width: 100%;
-                min-height: calc(100svh - 24px);
+                width: min(100%, 460px);
+                min-height: calc(100svh - 48px);
                 grid-template-columns: minmax(0, 1fr);
                 grid-template-areas:
-                    "ad-top"
                     "dialog"
-                    "ad-left"
-                    "ad-large"
-                    "ad-bottom";
+                    "ad-left";
                 justify-items: center;
                 align-content: center;
-                gap: 12px;
-            }
-
-            .async-right-ads {
-                display: contents;
-            }
-
-            .async-ad-slot--second {
-                grid-area: ad-large;
-                width: min(100%, 520px);
-                justify-self: center;
-            }
-
-            .async-ad-slot--bottom {
-                grid-area: ad-bottom;
-                width: min(100%, 520px);
-                justify-self: center;
-            }
-
-            .async-ad-box {
-                min-height: 100px;
-                padding: 10px;
-                border-radius: 13px;
-            }
-
-            .async-ad-frame-wrap {
-                min-height: 50px;
+                gap: 16px;
             }
 
             .async-loader-card {
@@ -762,17 +664,20 @@ if ($redirectUrlJson === false) {
                 border-radius: 21px;
             }
 
-            .async-loader-subtitle {
-                margin-bottom: 22px;
-                font-size: 13px;
+            .async-ad-box {
+                min-height: 0;
+                padding: 10px;
+                border-radius: 13px;
             }
 
-            .async-loader-steps {
-                gap: 12px;
+            .async-ad-box--left {
+                grid-area: ad-left;
+                width: min(100%, 324px);
+                justify-self: center;
             }
 
-            .async-loader-step {
-                font-size: 12px;
+            .async-ad-frame-wrap {
+                min-height: 50px;
             }
         }
 
@@ -861,20 +766,6 @@ if ($redirectUrlJson === false) {
 
 <body>
     <div class="async-page-shell">
-        <aside class="async-ad-box async-ad-slot--top" aria-label="Advertisement before loader">
-            <span class="async-ad-label">ADVERTISEMENT</span>
-            <script>
-                atOptions = {
-                    'key': 'cd3ce2cfd6fc9f0020dc158a1d07d66d',
-                    'format': 'iframe',
-                    'height': 250,
-                    'width': 300,
-                    'params': {}
-                };
-            </script>
-            <script src="https://bauval.org/22/cd3ce2cfd6fc9f0020dc158a1d07d66d"></script>
-        </aside>
-
         <aside class="async-ad-box async-ad-box--left" aria-label="Advertisement">
             <span class="async-ad-label">ADVERTISEMENT</span>
             <script>
@@ -936,28 +827,7 @@ if ($redirectUrlJson === false) {
                 View Post <span aria-hidden="true">→</span>
             </button>
         </main>
-        <div class="async-right-ads">
-            <aside class="async-ad-box async-ad-slot--second" aria-label="Second advertisement">
-                <span class="async-ad-label">ADVERTISEMENT</span>
-                <script async="async" data-cfasync="false" src="https://bauval.org/21/9432329e47d7c152de6660b387e159a1"></script>
-                <div id="container-9432329e47d7c152de6660b387e159a1"></div>
-            </aside>
-            <aside class="async-ad-box async-ad-slot--bottom" aria-label="Third advertisement">
-                <span class="async-ad-label">ADVERTISEMENT</span>
-                <div class="async-ad-frame-wrap">
-                    <script>
-                        atOptions = {
-                            'key': 'c71a07de0372b420f0fed4572e53eb04',
-                            'format': 'iframe',
-                            'height': 60,
-                            'width': 468,
-                            'params': {}
-                        };
-                    </script>
-                    <script src="https://bauval.org/22/c71a07de0372b420f0fed4572e53eb04"></script>
-                </div>
-            </aside>
-        </div>
+
     </div>
 
 
@@ -965,8 +835,8 @@ if ($redirectUrlJson === false) {
         (function() {
             "use strict";
 
-            // Random preparation duration: 10 to 20 seconds per visit.
-            const minimumWait = Math.floor(Math.random() * 10001) + 10000;
+            // Fixed preparation duration: exactly 10 seconds per visit.
+            const minimumWait = 10000;
             const startedAt = Date.now();
             const destination = <?= $redirectUrlJson ?>;
 
